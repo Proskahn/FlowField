@@ -1090,6 +1090,14 @@ Both options also support `--kind mean-convergence`; its mean and standard
 deviation use the capped histories and stop at each optimizer's shortest seed.
 The default remains to require completed runs.
 
+To average across seeds, use the same inputs and options with
+`--kind mean-convergence` and an output such as `plots/mean-convergence-first-200.png`.
+Each optimizer has one curve: the arithmetic mean of each seed's best feasible
+objective at that evaluation count. The shaded band is ±1 sample standard
+deviation across seeds. At least two seeds per optimizer are required, with
+matching physical objective/configuration and failure policy. Both convergence
+plot types place the legend below the axes, outside the data area.
+
 ## Plot objective histories
 
 Plot the scalar score and every named raw objective against evaluation attempts:

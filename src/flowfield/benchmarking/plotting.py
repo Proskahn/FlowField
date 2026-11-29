@@ -73,6 +73,15 @@ def _style(ax, title, xlabel, ylabel):
     ax.grid(axis='y', alpha=.2)
 
 
+def _convergence_legend(ax):
+    """Reserve space below the axes so labels cannot obscure convergence curves."""
+    handles, labels = ax.get_legend_handles_labels()
+    labels = [textwrap.fill(label, width=70, break_long_words=False,
+                            break_on_hyphens=False) for label in labels]
+    ax.legend(handles, labels, loc='upper center', bbox_to_anchor=(.5, -.20),
+              borderaxespad=0, fontsize='small', frameon=False)
+
+
 def _convergence(report, ax):
     for index, (algorithm, group) in enumerate(report['algorithms'].items()):
         runs = group['runs']
@@ -93,7 +102,7 @@ def _convergence(report, ax):
         title += f' · first {report["max_evaluations"]} attempts'
     _style(ax, title, 'Evaluation attempts', 'Best feasible objective ↓')
     ax.set_xlim(.5, report['plot_budget'] + .5)
-    ax.legend(fontsize='small')
+    _convergence_legend(ax)
 
 
 def _mean_convergence(report, ax):
@@ -133,7 +142,7 @@ def _mean_convergence(report, ax):
         title += f'\nFirst {report["max_evaluations"]} attempts'
     _style(ax, title, 'Evaluation attempts', 'Mean best feasible objective ↓')
     ax.set_xlim(.5, report['plot_budget'] + .5)
-    ax.legend(fontsize='small')
+    _convergence_legend(ax)
 
 
 def _evaluations(report, ax, *, objective=None):
@@ -237,7 +246,8 @@ def _plot(directories, draw, *, targets=(), ax=None, output=None, allow_unequal_
                          allow_different_failure_policies=allow_different_failure_policies,
                          allow_incomplete=allow_incomplete, max_evaluations=max_evaluations)
     if ax is None:
-        ax = _figure((7, 4.5)).subplots()
+        figsize = (9, 6) if draw in (_convergence, _mean_convergence) else (7, 4.5)
+        ax = _figure(figsize).subplots()
     draw(report, ax)
     _save(ax.figure, output)
     return ax
