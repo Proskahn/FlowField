@@ -1,0 +1,171 @@
+{
+  "date": "2026-11-29",
+  "problem": "P011",
+  "model_revision": "tapered-pemfc-two-phase-v5",
+  "wheel": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/packaging-audit-v5/wheels/flowfield_benchmarks-0.8.0-py3-none-any.whl",
+  "wheel_sha256": "19c3b5e742ba4e76fb4c4ca172094cbca9643ee1e5caf647da060550b335d782",
+  "wheel_size_bytes": 649133,
+  "exercise": {
+    "isolated_flags": [
+      "-I",
+      "-S"
+    ],
+    "imported_case_module": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/packaging-audit-v5/wheel-unpacked/flowfield/problems/level1_small_continuous/p011/case.py",
+    "model_revision": "tapered-pemfc-two-phase-v5",
+    "wheel_p011_frozen_source_files_verified": 20,
+    "new_headers_packaged_and_copied": true,
+    "fresh_case_manifest_valid": true,
+    "fresh_case_cells": 9360,
+    "fresh_case_mesh_policy": "body-fitted-fixed-topology-v2",
+    "complete_v3_case_rejection": {
+      "error": "Invalid P011 manifest",
+      "files_unchanged": 33,
+      "runtime_calls": 0
+    },
+    "initial_v4_case": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/packaging-audit/fresh-v4-case",
+    "initial_v4_rejection": {
+      "error": "Invalid P011 manifest",
+      "files_unchanged": 35,
+      "runtime_calls": 0
+    },
+    "qualified_v4_case": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/pilot-003/baseline-coarse",
+    "qualified_v4_rejection": {
+      "error": "Invalid P011 manifest",
+      "files_unchanged": 101,
+      "runtime_calls": 0
+    },
+    "old_v3_case": "/Users/zhuang/Desktop/p011/single-b100-seeds42-46-20261128-160546/random/P011/random/seed-42/cases/P011-5b36a870eaab48e094a9c5670a8dde22",
+    "old_v3_rejection": {
+      "error": "Invalid P011 manifest",
+      "files_unchanged": 8,
+      "runtime_calls": 0
+    },
+    "tampered_header_hash_rejection": {
+      "error": "Case input changed: solver/NonOrth.H; generate a fresh case",
+      "files_unchanged": 35,
+      "runtime_calls": 0
+    },
+    "tampered_header_rehashed_manifest_rejection": {
+      "error": "Solver sources changed; generate a fresh case",
+      "files_unchanged": 35,
+      "runtime_calls": 0
+    },
+    "no_cfd_or_runtime_preflight_executed": true
+  },
+  "provenance": {
+    "wheel_built_from": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/source-v5",
+    "p011_frozen_source_files_verified": 20,
+    "p006_restoration_commit": "d87cd54dcb572cce998fd79c663497c83ed1c0be",
+    "p006_restored_files_verified": 18,
+    "p006_restoration_mismatches": [],
+    "actual_checkout_p006_absent_and_unchanged": true,
+    "scope": "Isolated packaging verification with the documented historical P006 restoration; no production edits or CFD."
+  },
+  "solver_constants_review": {
+    "date": "2026-11-29",
+    "scope": "Read-only comparison of final v5 against frozen initial v4 source. No production modifications, CFD or runtime preflight.",
+    "material_findings": [],
+    "changed_frozen_files": [
+      "config.py",
+      "geometry.py"
+    ],
+    "checks": {
+      "all_20_production_isolated_and_wheel_files_match_v5_manifest": true,
+      "remaining_18_p011_files_byte_identical_to_v4": true,
+      "all_10_solver_inputs_byte_identical_to_v4": true,
+      "config_AST_identical_except_MODEL_REVISION": true,
+      "geometry_AST_identical_except_MESH_POLICY_and_RESOLUTION": true,
+      "physics_constants_and_default_dataclass_unchanged": true,
+      "objective_extraction_and_acceptance_unchanged": true,
+      "mesh_quality_gates_unchanged": true,
+      "charge_Newton_and_coupled_convergence_gates_unchanged": true
+    },
+    "changes": {
+      "model_revision": [
+        "tapered-pemfc-two-phase-v4",
+        "tapered-pemfc-two-phase-v5"
+      ],
+      "mesh_policy": [
+        "body-fitted-fixed-topology-v1",
+        "body-fitted-fixed-topology-v2"
+      ],
+      "resolution": {
+        "coarse": {
+          "v4": [
+            20,
+            8,
+            2,
+            8,
+            4,
+            3,
+            1,
+            2
+          ],
+          "v5": [
+            20,
+            8,
+            2,
+            8,
+            4,
+            4,
+            2,
+            3
+          ]
+        },
+        "medium": {
+          "v4": [
+            32,
+            12,
+            3,
+            12,
+            6,
+            4,
+            1,
+            3
+          ],
+          "v5": [
+            32,
+            12,
+            3,
+            12,
+            6,
+            6,
+            3,
+            4
+          ]
+        },
+        "fine": {
+          "v4": [
+            48,
+            16,
+            4,
+            16,
+            8,
+            5,
+            2,
+            4
+          ],
+          "v5": [
+            48,
+            16,
+            4,
+            16,
+            8,
+            8,
+            4,
+            5
+          ]
+        }
+      }
+    },
+    "old_reports_preserved_under_initial_policy_sha256": {
+      "packaging-immutable-verification.json": "e074875a444afaf7c687d972d4eb8b10abfbea02f20f76d636ce112836cddbd3",
+      "final-solver-patch-review.json": "47ed7b4cd3ebebc525496b095efcb6854c35cc3947563724900ed34f6da7d05d"
+    },
+    "exact_source_diff": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/packaging-audit-v5/v4-to-v5-source.diff",
+    "interpretation_limits": [
+      "This verifies packaging, immutable-case enforcement and unchanged physics/acceptance; mesh convergence and ranking evidence belongs to the separate v5 CFD matrix.",
+      "The isolated wheel includes the explicitly documented historical P006 dependency; the actual checkout P006 directory remains absent."
+    ]
+  }
+}

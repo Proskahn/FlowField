@@ -1,0 +1,14 @@
+test_actual_channel_faces_follow_the_prescribed_continuous_walls (test_p011_geometry.TaperedGeometryTests.test_actual_channel_faces_follow_the_prescribed_continuous_walls) ... ok
+test_all_designs_share_material_and_mesh_topology (test_p011_geometry.TaperedGeometryTests.test_all_designs_share_material_and_mesh_topology) ... ok
+test_catalyst_interfaces_preserve_the_unchanged_face_weight_limit (test_p011_geometry.TaperedGeometryTests.test_catalyst_interfaces_preserve_the_unchanged_face_weight_limit) ... ok
+test_channels_remain_connected_and_coordinate_intervals_positive (test_p011_geometry.TaperedGeometryTests.test_channels_remain_connected_and_coordinate_intervals_positive) ... ok
+test_continuous_section_and_exact_volume (test_p011_geometry.TaperedGeometryTests.test_continuous_section_and_exact_volume) ... ok
+test_every_porous_layer_is_actually_refined_at_each_mesh_level (test_p011_geometry.TaperedGeometryTests.test_every_porous_layer_is_actually_refined_at_each_mesh_level) ... ok
+test_infinitesimal_changes_move_vertices_continuously_everywhere (test_p011_geometry.TaperedGeometryTests.test_infinitesimal_changes_move_vertices_continuously_everywhere) ... ok
+test_rectangular_baseline_remains_exact_under_refinement (test_p011_geometry.TaperedGeometryTests.test_rectangular_baseline_remains_exact_under_refinement) ... ok
+test_written_fitted_mesh_orientation_closure_and_channel_volume (test_p011_geometry.TaperedGeometryTests.test_written_fitted_mesh_orientation_closure_and_channel_volume) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 10.271s
+
+OK

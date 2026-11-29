@@ -1,0 +1,45 @@
+{
+  "status": "passed",
+  "wheel_sha256": "19c3b5e742ba4e76fb4c4ca172094cbca9643ee1e5caf647da060550b335d782",
+  "relevant_files_verified": 38,
+  "p011_files_verified": 20,
+  "historical_p006_files_verified": 18,
+  "relevant_python_module_origins_verified": 21,
+  "all_loaded_flowfield_module_origins_count": 74,
+  "existing_target_refused_without_changes": true,
+  "literal_shell_metacharacters_in_paths_verified": true,
+  "staged_tamper_rejected": true,
+  "stage_restored_and_reverified": true,
+  "production_p011_20_files_unchanged": true,
+  "production_p006_remains_absent": true,
+  "installed_virtualenv_distribution_files_unchanged": 27,
+  "no_campaign_output_created": true,
+  "cli_plans": [
+    "benchmark-single",
+    "benchmark-multi",
+    "optimize-single"
+  ],
+  "cfd_executed": false,
+  "remote_access": false,
+  "native_runtime_validated": false,
+  "paper_validated": false,
+  "local_stage": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/transfer-v5/local stage $(not-executed)",
+  "config_scope": "Exact config_by_level from frozen ranking-plan-v5.json",
+  "installed_python": "/Users/zhuang/FlowField/.venv/bin/python",
+  "artifact": {
+    "path": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/transfer-v5/p011-v5-runtime.zip",
+    "sha256": "70e0b72fbb33f047733f0f720b2a7965d1b79127f50bcae7e6ddc264c1fe5d56",
+    "bytes": 631836,
+    "entries": 7,
+    "archive_contents_verified": true
+  },
+  "bundle_files_sha256": {
+    "INSTRUCTIONS.txt": "a98df17f0a9f799e569cd08a0cc089830bf5458060b2ecf5dff8bbeeec10f631",
+    "configs/coarse.json": "b4e86a1f02f910ec492eb81199a56b5a4277f3aab983cbf54e52573d91f69d85",
+    "configs/fine.json": "25cc35ed6e70e0fe0b93572dc12c5118afad710e0341ebee0bb6fef9a774600e",
+    "configs/medium.json": "64f7c47b55df6c20b77c683237d557e9c6b309f671da81bfe0c3af8673c1527c",
+    "flowfield_benchmarks-0.8.0-py3-none-any.whl": "19c3b5e742ba4e76fb4c4ca172094cbca9643ee1e5caf647da060550b335d782",
+    "manifest.json": "e93939fc7971aba04979fc70fdd85c15ad126c585c99f00cec67f4cff3b6b745",
+    "stage.py": "10c9f2646dae239224d30bd62b5f5416c1d931e6248fc358d917242aff2a8f52"
+  }
+}

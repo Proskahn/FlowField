@@ -16,6 +16,163 @@ R=8.314462618
 MW=.018
 BALANCES=('gas_balance','species_balance','liquid_balance','membrane_balance','momentum_residual','energy_balance')
 
+def polyhedral_geometry(points, faces, owner, neighbour, cell_count):
+    """Independently reconstruct OpenFOAM polygon and cell geometry.
+
+    A mapped hexahedron is not an axis-aligned box, and a warped quad is not
+    a parallelogram. Face centroids use a triangle fan about the vertex mean;
+    cell centroids use signed face pyramids about an estimated cell centre.
+    The construction follows OpenCFD's primitiveMesh geometry convention.
+    Distances are projections onto the face normal, as required by the
+    corrected diffusion operator, rather than Euclidean centre distances.
+    """
+    import numpy as np
+    points=np.asarray(points,dtype=float);o=np.asarray(owner,dtype=int)
+    n=np.asarray(neighbour,dtype=int);inter=n>=0
+    if len(faces)!=len(o) or len(n)!=len(o):
+        raise ValueError('Face/owner/neighbour mismatch')
+    if not np.isfinite(points).all() or np.any(o<0) or np.any(o>=cell_count) or np.any(n>=cell_count):
+        raise ValueError('Invalid polyMesh geometry')
+    fc=np.empty((len(faces),3));sf=np.empty_like(fc)
+    groups={}
+    for i,face in enumerate(faces):
+        if len(face)<3:raise ValueError('A face requires at least three points')
+        groups.setdefault(len(face),[]).append(i)
+    for size,indices in groups.items():
+        xyz=points[np.asarray([faces[i] for i in indices],dtype=int)]
+        middle=xyz.mean(axis=1);following=np.roll(xyz,-1,axis=1)
+        triangles=np.cross(following-xyz,middle[:,None,:]-xyz)
+        weights=np.linalg.norm(triangles,axis=2);total=weights.sum(axis=1)
+        if np.any(total<=0):raise ValueError('Zero-area polyMesh face')
+        sf[indices]=triangles.sum(axis=1)/2
+        fc[indices]=((xyz+following+middle[:,None,:])*weights[:,:,None]).sum(axis=1)/(3*total[:,None])
+    area=np.linalg.norm(sf,axis=1)
+    if np.any(area<=0):raise ValueError('Zero-area polyMesh face')
+    count=np.bincount(o,minlength=cell_count)+np.bincount(n[inter],minlength=cell_count)
+    if np.any(count==0):raise ValueError('Empty polyMesh cell')
+    estimate=np.column_stack([np.bincount(o,weights=fc[:,d],minlength=cell_count)+
+        np.bincount(n[inter],weights=fc[inter,d],minlength=cell_count) for d in range(3)])/count[:,None]
+    owner_pyramid=np.einsum('ij,ij->i',sf,fc-estimate[o])
+    neighbour_pyramid=np.einsum('ij,ij->i',sf[inter],estimate[n[inter]]-fc[inter])
+    triple_volume=np.bincount(o,weights=owner_pyramid,minlength=cell_count)+np.bincount(
+        n[inter],weights=neighbour_pyramid,minlength=cell_count)
+    if np.any(triple_volume<=0):raise ValueError('Nonpositive polyMesh cell volume')
+    centers=np.column_stack([np.bincount(o,weights=owner_pyramid*(.75*fc[:,d]+.25*estimate[o,d]),minlength=cell_count)+
+        np.bincount(n[inter],weights=neighbour_pyramid*(.75*fc[inter,d]+.25*estimate[n[inter],d]),minlength=cell_count)
+        for d in range(3)])/triple_volume[:,None]
+    normal=sf/area[:,None]
+    do=np.einsum('ij,ij->i',normal,fc-centers[o]);dn=np.zeros(len(o))
+    dn[inter]=np.einsum('ij,ij->i',normal[inter],centers[n[inter]]-fc[inter])
+    if np.any(do<=0) or np.any(dn[inter]<=0):
+        raise ValueError('Nonpositive projected face distance')
+    return dict(area=area,do=do,dn=dn,normal=normal,area_vectors=sf,
+                face_centers=fc,volumes=triple_volume/3,centers=centers)
+
+def least_squares_gradient(a, value, active, fixed=None, boundary_value=None,
+                           coefficient=None, driving_flux=None):
+    """Reconstruct a gradient with the solver's sealed-domain constraints.
+
+    Active neighbours provide inverse-distance-squared weighted differences.
+    Across a conductivity jump, the normal part of the displacement follows
+    continuity of normal diffusive flux; tangential derivatives are shared.
+    This recovers each material's one-sided gradient, including single-cell
+    catalyst layers, without mixing discontinuous normal derivatives.
+    An optional driving flux supplies the inhomogeneous jump for a total
+    flux H-k*grad(value), as in the pressure equation.
+    A fixed external value supplies its face-centre difference; all remaining
+    one-sided faces impose zero outward derivative. The rank-revealing solve
+    also covers thin or disconnected active regions without inventing a
+    gradient in an unconstrained direction.
+    """
+    import numpy as np
+    x=np.asarray(value,dtype=float);mask=np.asarray(active,dtype=bool)
+    o,n=a['o'],a['n'];inter=n>=0;nf=len(o);nc=len(x)
+    fixed=np.zeros(nf,dtype=bool) if fixed is None else np.asarray(fixed,dtype=bool)
+    bc=np.zeros(nf) if boundary_value is None else np.asarray(boundary_value,dtype=float)
+    paired=inter&mask[o]&mask[np.maximum(n,0)]
+    ii=np.flatnonzero(paired);delta=a['centers'][n[ii]]-a['centers'][o[ii]]
+    owner_delta=delta.copy();neighbour_delta=-delta
+    if coefficient is not None:
+        k=np.asarray(coefficient,dtype=float)
+        if np.any(k[mask]<=0) or not np.isfinite(k[mask]).all():
+            raise ValueError('Active diffusion coefficient must be positive and finite')
+        owner_delta+=((k[o[ii]]/k[n[ii]]-1)*a['dn'][ii])[:,None]*a['normal'][ii]
+        neighbour_delta-=((k[n[ii]]/k[o[ii]]-1)*a['do'][ii])[:,None]*a['normal'][ii]
+    difference=x[n[ii]]-x[o[ii]]
+    owner_difference=difference.copy();neighbour_difference=-difference
+    if driving_flux is not None:
+        if coefficient is None:raise ValueError('A driving flux requires diffusion coefficients')
+        driving=np.asarray(driving_flux,dtype=float)
+        jump=np.einsum('ij,ij->i',driving[o[ii]]-driving[n[ii]],a['normal'][ii])
+        owner_difference+=a['dn'][ii]*jump/k[n[ii]]
+        neighbour_difference+=a['do'][ii]*jump/k[o[ii]]
+    owner_only=np.flatnonzero(mask[o]&~paired)
+    odelta=a['normal'][owner_only].copy();odifference=np.zeros(len(owner_only))
+    dirichlet=fixed[owner_only]&(n[owner_only]<0)
+    boundary=owner_only[dirichlet]
+    odelta[dirichlet]=a['face_centers'][boundary]-a['centers'][o[boundary]]
+    odifference[dirichlet]=bc[boundary]-x[o[boundary]]
+    neighbour_only=np.flatnonzero(inter&mask[np.maximum(n,0)]&~mask[o])
+    cell=np.concatenate((o[ii],n[ii],o[owner_only],n[neighbour_only]))
+    direction=np.concatenate((owner_delta,neighbour_delta,odelta,-a['normal'][neighbour_only]))
+    difference=np.concatenate((owner_difference,neighbour_difference,odifference,np.zeros(len(neighbour_only))))
+    norm2=np.einsum('ij,ij->i',direction,direction)
+    if np.any(norm2<=0):raise ValueError('Degenerate least-squares stencil')
+    moments=np.empty((nc,3,3));rhs=np.empty((nc,3))
+    for i in range(3):
+        rhs[:,i]=np.bincount(cell,weights=direction[:,i]*difference/norm2,minlength=nc)
+        for j in range(3):
+            moments[:,i,j]=np.bincount(cell,weights=direction[:,i]*direction[:,j]/norm2,minlength=nc)
+    gradient=np.zeros((nc,3));eigenvalues,eigenvectors=np.linalg.eigh(moments[mask])
+    cutoff=1e-12*np.maximum(eigenvalues[:,-1],0)
+    inverse=np.zeros_like(eigenvalues)
+    np.divide(1.,eigenvalues,out=inverse,where=eigenvalues>cutoff[:,None])
+    projected=np.einsum('nij,nj->ni',np.swapaxes(eigenvectors,1,2),rhs[mask])
+    gradient[mask]=np.einsum('nij,nj->ni',eigenvectors,inverse*projected)
+    return gradient
+
+def diffusive_flux(a, coefficient, value, active, fixed=None, boundary_value=None):
+    """Conservative harmonic diffusion including tangential corrections."""
+    import numpy as np
+    k=np.asarray(coefficient,dtype=float);x=np.asarray(value,dtype=float)
+    mask=np.asarray(active,dtype=bool);o,n=a['o'],a['n'];inter=n>=0
+    gradient=least_squares_gradient(a,x,mask,fixed,boundary_value,k)
+    result=np.zeros(len(o));ii=np.flatnonzero(inter&mask[o]&mask[np.maximum(n,0)])
+    if np.any(k[o[ii]]<=0) or np.any(k[n[ii]]<=0):
+        raise ValueError('Active diffusion coefficient must be positive')
+    owner_tangent=a['face_centers'][ii]-a['centers'][o[ii]]-a['do'][ii,None]*a['normal'][ii]
+    neighbour_tangent=a['face_centers'][ii]-a['centers'][n[ii]]+a['dn'][ii,None]*a['normal'][ii]
+    correction=np.einsum('ij,ij->i',gradient[o[ii]],owner_tangent)-np.einsum('ij,ij->i',gradient[n[ii]],neighbour_tangent)
+    conductance=a['area'][ii]/(a['do'][ii]/k[o[ii]]+a['dn'][ii]/k[n[ii]])
+    result[ii]=conductance*(x[o[ii]]-x[n[ii]]+correction)
+    if fixed is not None:
+        jj=np.flatnonzero(np.asarray(fixed,dtype=bool)&~inter&mask[o])
+        bc=np.asarray(boundary_value,dtype=float)
+        tangent=a['face_centers'][jj]-a['centers'][o[jj]]-a['do'][jj,None]*a['normal'][jj]
+        correction=np.einsum('ij,ij->i',gradient[o[jj]],tangent)
+        result[jj]=k[o[jj]]*a['area'][jj]/a['do'][jj]*(x[o[jj]]-bc[jj]+correction)
+    return result
+
+def bounded_channel_gradient(a, value, channel):
+    """Limit channel-only reconstruction without changing cell inventories."""
+    import numpy as np
+    s=np.asarray(value,dtype=float);channel=np.asarray(channel,dtype=bool)
+    gradient=least_squares_gradient(a,s,channel);factor=np.ones(len(s))
+    for side in (0,1):
+        cells=a['o'] if side==0 else a['n']
+        indices=np.flatnonzero((cells>=0)&channel[np.maximum(cells,0)])
+        cells=cells[indices];delta=a['face_centers'][indices]-a['centers'][cells]
+        normal=a['normal'][indices]
+        tangent=delta-np.einsum('ij,ij->i',delta,normal)[:,None]*normal
+        for displacement in (delta,tangent):
+            change=np.einsum('ij,ij->i',gradient[cells],displacement)
+            bound=np.ones(len(cells));lower=(change<0)&(s[cells]+change<0)
+            upper=(change>0)&(s[cells]+change>.98)
+            bound[lower]=s[cells[lower]]/(-change[lower])
+            bound[upper]=(.98-s[cells[upper]])/change[upper]
+            np.minimum.at(factor,cells,bound)
+    return gradient*np.maximum(factor,0)[:,None]
+
 def mesh_arrays(case,g,config):
     import numpy as np
     m=build_geometry(g,config);poly=case/'constant/polyMesh'
@@ -24,21 +181,20 @@ def mesh_arrays(case,g,config):
         if not match:raise ValueError(f'Invalid polyMesh {name}')
         return match[1]
     points=np.fromstring(body('points').replace('(',' ').replace(')',' '),sep=' ').reshape(-1,3)
-    faces=np.array([[int(v) for v in row.split()] for row in re.findall(r'4\(([^)]+)\)',body('faces'))])
+    faces=[]
+    for size,row in re.findall(r'(\d+)\s*\(([^)]+)\)',body('faces')):
+        face=[int(v) for v in row.split()]
+        if len(face)!=int(size):raise ValueError('Invalid polyMesh face')
+        faces.append(face)
     o=np.fromstring(body('owner'),sep=' ',dtype=int);ni=np.fromstring(body('neighbour'),sep=' ',dtype=int)
     if len(faces)!=len(o):raise ValueError('Face/owner mismatch')
     n=np.full(len(o),-1,dtype=int);n[:len(ni)]=ni
-    xyz=points[faces];fc=xyz.mean(axis=1);sf=np.cross(xyz[:,1]-xyz[:,0],xyz[:,3]-xyz[:,0]);area=np.linalg.norm(sf,axis=1)
-    idx=np.asarray(m['cells']);edges=[np.asarray(m[k])*1e-3 for k in ('x','y','z')]
-    centers=np.column_stack([((e[1:]+e[:-1])/2)[idx[:,i]] for i,e in enumerate(edges)])
-    volume=np.prod(np.column_stack([np.diff(e)[idx[:,i]] for i,e in enumerate(edges)]),axis=1)
-    do=np.linalg.norm(fc-centers[o],axis=1);dn=np.zeros(len(o));dn[:len(ni)]=np.linalg.norm(fc[:len(ni)]-centers[ni],axis=1)
+    geometry=polyhedral_geometry(points,faces,o,n,len(m['ids']))
     patches={};boundary=(poly/'boundary').read_text()
     for name in PATCHES:
         text=block(boundary,name);start=int(re.search(r'startFace\s+(\d+)',text)[1]);count=int(re.search(r'nFaces\s+(\d+)',text)[1])
         patches[name]=np.arange(start,start+count)
-    return dict(o=o,n=n,ni=len(ni),area=area,do=do,dn=dn,normal=sf/area[:,None],
-                volumes=volume,centers=centers,material=np.asarray(m['ids']),patches=patches)
+    return dict(o=o,n=n,ni=len(ni),**geometry,material=np.asarray(m['ids']),patches=patches)
 
 def saved_audit(case,config,last,latest):
     import numpy as np
@@ -47,7 +203,7 @@ def saved_audit(case,config,last,latest):
     gas=np.isin(mat,(1,2,3,5,6,7));ion=np.isin(mat,(3,4,5));cl=np.isin(mat,(3,5));an=mat>=5
     channel=np.isin(mat,(1,7));electronic=~np.isin(mat,(1,4,7));v=a['volumes'];checks={}
     names=('p','T','s','lambda','yr','yw','phiS','phiE','iVol','material','heatSource',
-           'srcGas','srcReact','srcVapor','srcLiquid','srcMembrane','srcHeat')
+           'srcGas','srcReact','srcVapor','srcLiquid','srcMembrane','srcHeat','liquidBaseMobility')
     texts={k:(latest/k).read_text() for k in names}
     f={k:values(t,'internalField',nc) for k,t in texts.items()}
     utext=(latest/'U').read_text();values(utext,'internalField',nc,3)
@@ -98,13 +254,8 @@ def saved_audit(case,config,last,latest):
     checks['latent_heat_source']=float(v@np.abs(f['srcHeat']-f['heatSource']-f['srcLiquid']*MW*config.latent_heat)/heat_scale)
     checks['current_continuity']=abs(Ia-Ic)/Ic
     checks['anode_composition']=float(np.max(np.abs(yr[gas&an]+yw[gas&an]-1)))
-    def conductance(k,mask):
-        out=np.zeros(nf);active=inter&mask[o]&mask[np.maximum(n,0)]
-        out[active]=a['area'][active]/(a['do'][active]/k[o[active]]+a['dn'][active]/k[n[active]])
-        return out
     def diff_flux(k,x,mask):
-        q=np.zeros(nf);indices=np.flatnonzero(inter);q[indices]=conductance(k,mask)[indices]*(x[o[indices]]-x[n[indices]])
-        return q
+        return diffusive_flux(a,k,x,mask)
     def adv_flux(q,x,bc):
         result=q*x[np.where((q<0)&inter,n,o)]
         for patch,idx in a['patches'].items():
@@ -112,6 +263,59 @@ def saved_audit(case,config,last,latest):
             elif patch.endswith('Outlet'):result[idx]=q[idx]*np.where(q[idx]>=0,x[o[idx]],bc[an[o[idx]].astype(int)])
             else:result[idx]=0
         return result
+    # The water update precedes the final flow update. Its exact base mobility
+    # is saved; independently compare it with the final momentum diagonal to
+    # verify that this iteration lag has vanished at the accepted steady state.
+    mobility=f['liquidBaseMobility'];permeability=np.where(cl,config.permeability_cl,config.permeability_gdl)
+    if not np.isfinite(mobility).all() or np.any(mobility[gas]<=0) or np.any(mobility[~gas]!=0):
+        raise ValueError('Invalid saved liquid base mobility')
+    porous=gas&~channel;porous_expected=permeability[porous]/(eps[porous]**2*config.liquid_viscosity)
+    checks['liquid_porous_mobility']=float(np.max(np.abs(mobility[porous]/porous_expected-1)))
+    mu=np.where(an,config.hydrogen_viscosity,config.air_viscosity)
+    molar=np.where(an,yr*.002+yw*MW,yr*.032+yw*MW+(1-yr-yw)*.028)
+    rho=ct*np.maximum(molar,.002);face_ct=ct[o].copy()
+    face_ct[inter]=2/(1/ct[o[inter]]+1/ct[n[inter]])
+    donor=np.where((flux['Gas']<0)&inter,n,o);mass=flux['Gas']/face_ct*rho[donor]
+    diagonal=np.zeros(nc);both=inter&channel[o]&channel[np.maximum(n,0)]
+    idx=np.flatnonzero(both);viscous=a['area'][idx]/(a['do'][idx]/mu[o[idx]]+a['dn'][idx]/mu[n[idx]])
+    np.add.at(diagonal,o[idx],viscous+np.maximum(mass[idx],0))
+    np.add.at(diagonal,n[idx],viscous+np.maximum(-mass[idx],0))
+    outlet=np.zeros(nf,dtype=bool)
+    for patch,idx in a['patches'].items():
+        if patch.endswith('Outlet'):outlet[idx]=True
+    for side in (0,1):
+        cells=o if side==0 else n
+        single=(cells>=0)&channel[np.maximum(cells,0)]&~both;idx=np.flatnonzero(single)
+        cc=cells[idx];distance=a['do'][idx] if side==0 else a['dn'][idx]
+        viscous=np.where(outlet[idx],0.,mu[cc]*a['area'][idx]/distance)
+        np.add.at(diagonal,cc,viscous+np.maximum((1 if side==0 else -1)*mass[idx],0))
+    channel_expected=v[channel]*config.velocity_relaxation/diagonal[channel]*mu[channel]/config.liquid_viscosity
+    checks['liquid_channel_mobility_momentum']=float(np.max(np.abs(mobility[channel]/channel_expected-1)))
+    # Reconstruct the physical liquid flux at final saved fields, including
+    # bounded channel dispersion and upwind Darcy relative permeability s^3.
+    grad_s=bounded_channel_gradient(a,s,channel)
+    capillary=np.zeros(nc)
+    capillary[porous]=-config.surface_tension*math.cos(math.radians(config.contact_angle_deg))*np.sqrt(eps[porous]/permeability[porous])
+    pc=capillary*(1.417*s-2.120*s*s+1.263*s*s*s);potential=f['p']+pc
+    grad_p=least_squares_gradient(a,potential,gas,coefficient=mobility)
+    expected=np.zeros(nf);mol_liquid=config.liquid_density/MW
+    idx=np.flatnonzero(inter&gas[o]&gas[np.maximum(n,0)])
+    owner_tangent=a['face_centers'][idx]-a['centers'][o[idx]]-a['do'][idx,None]*a['normal'][idx]
+    neighbour_tangent=a['face_centers'][idx]-a['centers'][n[idx]]+a['dn'][idx,None]*a['normal'][idx]
+    in_channel=channel[o[idx]]&channel[n[idx]];jj=idx[in_channel]
+    ot=owner_tangent[in_channel];nt=neighbour_tangent[in_channel]
+    face_s_o=np.maximum(0.,s[o[jj]]+np.einsum('ij,ij->i',grad_s[o[jj]],ot))
+    face_s_n=np.maximum(0.,s[n[jj]]+np.einsum('ij,ij->i',grad_s[n[jj]],nt))
+    conductance=config.channel_liquid_dispersion*mol_liquid*a['area'][jj]/(a['do'][jj]+a['dn'][jj])
+    expected[jj]=flux['Gas'][jj]/face_ct[jj]*mol_liquid*s[donor[jj]]/(1-s[donor[jj]])+conductance*(face_s_o-face_s_n)
+    jj=idx[~in_channel];ot=owner_tangent[~in_channel];nt=neighbour_tangent[~in_channel]
+    drive=potential[o[jj]]-potential[n[jj]]+np.einsum('ij,ij->i',grad_p[o[jj]],ot)-np.einsum('ij,ij->i',grad_p[n[jj]],nt)
+    darcy_donor=np.where(drive>=0,o[jj],n[jj])
+    scale=mol_liquid*a['area'][jj]/(a['do'][jj]/mobility[o[jj]]+a['dn'][jj]/mobility[n[jj]])
+    expected[jj]=scale*s[darcy_donor]**3*drive
+    idx=np.flatnonzero(outlet&gas[o]);expected[idx]=np.maximum(flux['Gas'][idx],0)/face_ct[idx]*mol_liquid*s[o[idx]]/(1-s[o[idx]])
+    checks['liquid_constitutive_divergence']=float(np.abs(div(expected-flux['Liquid'])).sum()/water_scale)
+    checks['liquid_constitutive_face']=float(np.max(np.abs(expected-flux['Liquid']))/water_scale)
     for key,x in (('React',yr),('Vapor',yw)):
         nitrogen=np.maximum(1-yr-yw,0)
         numerator=yr+nitrogen if key=='Vapor' else yw+nitrogen
@@ -130,14 +334,17 @@ def saved_audit(case,config,last,latest):
         checks[key.lower()+'_constitutive_face']=float(np.max(np.abs(expected-flux[key]))/scale)
     sigmaS=np.where(np.isin(mat,(0,8)),config.electronic_conductivity_bp,np.where(cl,config.electronic_conductivity_cl,config.electronic_conductivity_gdl))
     sigmaE=np.where(ion,(.5139*lam-.326)*np.exp(1268*(1/303-1/T))*np.where(mat==4,1,config.ionomer_fraction**1.5),1)
-    qs=diff_flux(sigmaS,f['phiS'],electronic);qe=diff_flux(sigmaE,f['phiE'],ion)
+    terminal_fixed=np.zeros(nf,dtype=bool);terminal_bc=np.zeros(nf)
+    for patch,potential in (('cathodeTerminal',config.cell_voltage),('anodeTerminal',0)):
+        idx=a['patches'][patch];terminal_fixed[idx]=True;terminal_bc[idx]=potential
+    qs=diffusive_flux(a,sigmaS,f['phiS'],electronic,terminal_fixed,terminal_bc)
+    qe=diff_flux(sigmaE,f['phiE'],ion)
     joule=np.zeros(nc)
     for q,x in ((qs,f['phiS']),(qe,f['phiE'])):
         power=q[inter]*(x[o[inter]]-x[n[inter]])
         joule+=np.bincount(o[inter],weights=power/2,minlength=nc)+np.bincount(n[inter],weights=power/2,minlength=nc)
     for patch,potential in (('cathodeTerminal',config.cell_voltage),('anodeTerminal',0)):
         idx=a['patches'][patch];delta=f['phiS'][o[idx]]-potential
-        qs[idx]=sigmaS[o[idx]]*a['area'][idx]/a['do'][idx]*delta
         joule+=np.bincount(o[idx],weights=qs[idx]*delta,minlength=nc)
     current_scale=max(Ic,1e-10)
     checks['electronic_charge_balance']=float(np.abs(div(qs)+iv*v).sum()/current_scale)
@@ -168,10 +375,11 @@ def saved_audit(case,config,last,latest):
     conductivity=np.where(gas,(1-eps)*solid_k+eps*((1-s)*np.where(an,.19,.028)+s*config.liquid_conductivity),solid_k)
     carrier=flux['Gas'];donor=np.where((carrier<0)&inter,n,o)
     heat_adv=carrier*(29+5*yw[donor])+flux['Liquid']*MW*4180
-    expected=diff_flux(conductivity,T,np.ones(nc,dtype=bool))+adv_flux(heat_adv,T-g['temperature_K'],np.zeros(2))
+    heat_fixed=np.zeros(nf,dtype=bool);heat_bc=np.full(nf,g['temperature_K'])
     for patch,idx in a['patches'].items():
         if not patch.endswith(('Inlet','Outlet')):
-            expected[idx]+=conductivity[o[idx]]*a['area'][idx]/a['do'][idx]*(T[o[idx]]-g['temperature_K'])
+            heat_fixed[idx]=True
+    expected=diffusive_flux(a,conductivity,T,np.ones(nc,dtype=bool),heat_fixed,heat_bc)+adv_flux(heat_adv,T-g['temperature_K'],np.zeros(2))
     checks['heat_transport']=float(np.abs(div(expected-flux['Heat'])).sum()/heat_scale)
     in_idx=a['patches']['cathodeInlet'];out_idx=a['patches']['cathodeOutlet']
     pin=values(block(texts['p'],'cathodeInlet'),'value',len(in_idx));pout=values(block(texts['p'],'cathodeOutlet'),'value',len(out_idx))

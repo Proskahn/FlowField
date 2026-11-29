@@ -1,0 +1,362 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2312                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _c39a0f64-20231220 OPENFOAM=2312 version=2312
+Arch   : "LSB;label=32;scalar=64"
+Exec   : /case/bin/flowfieldP011Foam -case /case
+Date   : Nov 29 2026
+Time   : 13:43:23
+Host   : c3548b8a38cd
+PID    : 7
+I/O    : uncollated
+Case   : /case
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+P011: 9360 cells; steady 3D PEMFC. First build/solve diagnostics every 10 iterations.
+P011: iteration=1 charge block
+P011: iteration=1 water block
+P011: iteration=1 flow block
+P011: iteration=1 species block
+P011: iteration=1 heat block
+P011: iteration=1; V=1.17025; I=2.1609799246911e-09 A; net power=1.9366205909401e-05 W; change=1.5249197459615; balances gas/species/liquid/membrane/energy=4.6166875776587e-10,0.00014178765572411,1.8396904571739e-10,0.00057845949379645,0.96379955700331; momentum=0.56706507259318
+P011: iteration=2 charge block
+P011: iteration=2 water block
+P011: iteration=2 flow block
+P011: iteration=2 species block
+P011: iteration=2 heat block
+P011: iteration=3 charge block
+P011: iteration=3 water block
+P011: iteration=3 flow block
+P011: iteration=3 species block
+P011: iteration=3 heat block
+P011: iteration=10 charge block
+P011: iteration=10 water block
+P011: iteration=10 flow block
+P011: iteration=10 species block
+P011: iteration=10 heat block
+P011: iteration=10; V=1.0825; I=3.2670941105185e-08 A; net power=-2.5019240931657e-06 W; change=0.035640693640427; balances gas/species/liquid/membrane/energy=1.417122905016e-10,0.0028756970484144,0.0007812584369885,0.0048392911869631,0.40136696780051; momentum=0.033608622890072
+P011: iteration=20 charge block
+P011: iteration=20 water block
+P011: iteration=20 flow block
+P011: iteration=20 species block
+P011: iteration=20 heat block
+P011: iteration=20; V=0.985; I=1.7617133029499e-07 A; net power=-1.6849244794816e-06 W; change=0.0020017222332795; balances gas/species/liquid/membrane/energy=1.8010792072834e-10,0.014107879374665,0.0050376609058713,0.024733017379631,0.32602471207236; momentum=0.0010656317548657
+P011: iteration=30 charge block
+P011: iteration=30 water block
+P011: iteration=30 flow block
+P011: iteration=30 species block
+P011: iteration=30 heat block
+P011: iteration=30; V=0.8875; I=9.1729207424457e-07 A; net power=-1.0275578076024e-06 W; change=0.0046773464995576; balances gas/species/liquid/membrane/energy=1.03178831494e-10,0.070576279025156,0.025703327930207,0.13076301314563,0.31679485982845; momentum=0.00011130776900468
+P011: iteration=40 charge block
+P011: iteration=40 water block
+P011: iteration=40 flow block
+P011: iteration=40 species block
+P011: iteration=40 heat block
+P011: iteration=40; V=0.79; I=4.7699866117892e-06 A; net power=1.9273169038815e-06 W; change=0.024319324391095; balances gas/species/liquid/membrane/energy=1.4919119275338e-10,0.35590934955344,0.1292502625266,0.69392948862666,0.31463595424921; momentum=1.3828446127532e-05
+P011: iteration=50 charge block
+P011: iteration=50 water block
+P011: iteration=50 flow block
+P011: iteration=50 species block
+P011: iteration=50 heat block
+P011: iteration=50; V=0.6925; I=2.4799672231282e-05 A; net power=1.5332828939451e-05 W; change=0.12642095512995; balances gas/species/liquid/membrane/energy=9.9954195227544e-11,1.3966485129383,0.5050133695047,2.8648470566771,0.31369529446461; momentum=2.0497804243839e-06
+P011: iteration=60 charge block
+P011: iteration=60 water block
+P011: iteration=60 flow block
+P011: iteration=60 species block
+P011: iteration=60 heat block
+P011: iteration=60; V=0.595; I=0.00012884290994857 A; net power=7.4820467468102e-05 W; change=0.15186786009758; balances gas/species/liquid/membrane/energy=9.8164577665468e-11,1.3565983560156,0.48759791248746,2.9218953316231,0.31338049065691; momentum=6.5086431807384e-06
+P011: iteration=70 charge block
+P011: iteration=70 water block
+P011: iteration=70 flow block
+P011: iteration=70 species block
+P011: iteration=70 heat block
+P011: iteration=70; V=0.4975; I=0.00066689064712844 A; net power=0.00032993638457336 W; change=0.15134926869918; balances gas/species/liquid/membrane/energy=9.922265363741e-11,1.3297027025696,0.47338729710488,2.9761688684159,0.31309162356476; momentum=3.29958317306e-05
+P011: iteration=80 charge block
+P011: iteration=80 water block
+P011: iteration=80 flow block
+P011: iteration=80 species block
+P011: iteration=80 heat block
+P011: iteration=80; V=0.4; I=0.0033874542978321 A; net power=0.0013531367383431 W; change=0.14876500127507; balances gas/species/liquid/membrane/energy=1.0546175295225e-10,1.3171496255068,0.46459717694612,3.0127602794806,0.31012428473855; momentum=0.00016225928077145
+P011: iteration=90 charge block
+P011: iteration=90 water block
+P011: iteration=90 flow block
+P011: iteration=90 species block
+P011: iteration=90 heat block
+P011: iteration=90; V=0.4; I=0.0033732443818054 A; net power=0.0013474566009947 W; change=0.00026703629010171; balances gas/species/liquid/membrane/energy=1.1161758040301e-10,1.0147316757417,1.1183242603563,0.89867600996948,0.043751717515342; momentum=3.1207049429692e-05
+P011: iteration=100 charge block
+P011: iteration=100 water block
+P011 liquid reconstruction: limited channel cells=2; update=0.3
+P011: iteration=100 flow block
+P011: iteration=100 species block
+P011: iteration=100 heat block
+P011: iteration=100; V=0.4; I=0.003371088085861 A; net power=0.0013465939132476 W; change=0.00021136450686783; balances gas/species/liquid/membrane/energy=1.1764052419162e-10,0.63454697074099,1.2408536536875,0.52807163589695,0.0088764829196869; momentum=7.4550814238558e-06
+P011: iteration=110 charge block
+P011: iteration=110 water block
+P011: iteration=110 flow block
+P011: iteration=110 species block
+P011: iteration=110 heat block
+P011: iteration=110; V=0.4; I=0.0033702022051891 A; net power=0.0013462395358419 W; change=0.00019362249612594; balances gas/species/liquid/membrane/energy=1.4114609855094e-10,0.48724419557042,1.235622332624,0.36746954004689,0.00090311305900806; momentum=3.8421953430002e-06
+P011: iteration=120 charge block
+P011: iteration=120 water block
+P011: iteration=120 flow block
+P011: iteration=120 species block
+P011: iteration=120 heat block
+P011: iteration=120; V=0.4; I=0.0033701007177215 A; net power=0.0013461989519818 W; change=0.00017829217634738; balances gas/species/liquid/membrane/energy=1.1214514593691e-10,0.43880935938156,1.1885078597721,0.29018122437042,0.0018499197059029; momentum=2.662304385951e-06
+P011: iteration=130 charge block
+P011: iteration=130 water block
+P011: iteration=130 flow block
+P011: iteration=130 species block
+P011: iteration=130 heat block
+P011: iteration=130; V=0.4; I=0.0033702412571451 A; net power=0.001346255179503 W; change=0.00015218637406167; balances gas/species/liquid/membrane/energy=9.3561842115158e-11,0.39450852381563,1.0887382388698,0.25126389602386,0.0024311828498163; momentum=2.0611422485808e-06
+P011: iteration=140 charge block
+P011: iteration=140 water block
+P011: iteration=140 flow block
+P011: iteration=140 species block
+P011: iteration=140 heat block
+P011: iteration=140; V=0.4; I=0.0033704160625417 A; net power=0.001346325112185 W; change=0.000124094377269; balances gas/species/liquid/membrane/energy=1.7340729609526e-10,0.34769008139879,0.92566391897176,0.21949139865633,0.0024260359476366; momentum=1.6984242605737e-06
+P011: iteration=150 charge block
+P011: iteration=150 water block
+P011: iteration=150 flow block
+P011: iteration=150 species block
+P011: iteration=150 heat block
+P011: iteration=150; V=0.4; I=0.0033705836048193 A; net power=0.0013463921392534 W; change=9.6201046044886e-05; balances gas/species/liquid/membrane/energy=1.4573226361555e-10,0.30360385150452,0.72021283415595,0.19113138452074,0.0022181988463181; momentum=1.4454697536474e-06
+P011: iteration=160 charge block
+P011: iteration=160 water block
+P011: iteration=160 flow block
+P011: iteration=160 species block
+P011: iteration=160 heat block
+P011: iteration=160; V=0.4; I=0.0033707417399719 A; net power=0.001346455403405 W; change=8.701300456406e-05; balances gas/species/liquid/membrane/energy=1.227244599352e-10,0.26397594720402,0.51209932799032,0.16627242883587,0.001960180299532; momentum=1.2460068560554e-06
+P011: iteration=170 charge block
+P011: iteration=170 water block
+P011: iteration=170 flow block
+P011: iteration=170 species block
+P011: iteration=170 heat block
+P011: iteration=170; V=0.4; I=0.0033708920571403 A; net power=0.0013465155402051 W; change=7.553314224788e-05; balances gas/species/liquid/membrane/energy=1.0321160533107e-10,0.22904978913386,0.33319114631289,0.14455358486811,0.0017092426111475; momentum=1.0756285967239e-06
+P011: iteration=180 charge block
+P011: iteration=180 water block
+P011: iteration=180 flow block
+P011: iteration=180 species block
+P011: iteration=180 heat block
+P011: iteration=180; V=0.4; I=0.0033710343204279 A; net power=0.0013465724549703 W; change=4.4038697783925e-05; balances gas/species/liquid/membrane/energy=2.0043816654808e-10,0.19851592761678,0.19867806385469,0.12557555664118,0.0014825637756349; momentum=9.2680288086413e-07
+P011: iteration=190 charge block
+P011: iteration=190 water block
+P011: iteration=190 flow block
+P011: iteration=190 species block
+P011: iteration=190 heat block
+P011: iteration=190; V=0.4; I=0.0033711671732848 A; net power=0.0013466256048406 W; change=2.6145965378138e-05; balances gas/species/liquid/membrane/energy=1.6754750280594e-10,0.17191335435532,0.10810576534954,0.10898747015427,0.0012827773761013; momentum=7.9891662183485e-07
+P011: iteration=200 charge block
+P011: iteration=200 water block
+P011 liquid reconstruction: limited channel cells=4; update=0.3
+P011: iteration=200 flow block
+P011: iteration=200 species block
+P011: iteration=200 heat block
+P011: iteration=200; V=0.4; I=0.003371289239288 A; net power=0.0013466744390556 W; change=2.3360495139466e-05; balances gas/species/liquid/membrane/energy=1.3977151155596e-10,0.14876721449913,0.052351413301804,0.094492863766468,0.0011084809109398; momentum=6.8759105646643e-07
+P011: iteration=210 charge block
+P011: iteration=210 water block
+P011: iteration=210 flow block
+P011: iteration=210 species block
+P011: iteration=210 heat block
+P011: iteration=210; V=0.4; I=0.0033713997175794 A; net power=0.0013467186372652 W; change=2.0838954592905e-05; balances gas/species/liquid/membrane/energy=1.1981915060049e-10,0.1286423303834,0.026756604322476,0.081839073284135,0.00095685911630441; momentum=5.9094137084955e-07
+P011: iteration=220 charge block
+P011: iteration=220 water block
+P011: iteration=220 flow block
+P011: iteration=220 species block
+P011: iteration=220 heat block
+P011: iteration=220; V=0.4; I=0.0033714984985347 A; net power=0.0013467581556726 W; change=1.8560913200172e-05; balances gas/species/liquid/membrane/energy=9.7326860482672e-11,0.11115409128192,0.019353429964534,0.070806002312547,0.00082509658928731; momentum=5.0716448363549e-07
+P011: iteration=230 charge block
+P011: iteration=230 water block
+P011: iteration=230 flow block
+P011: iteration=230 species block
+P011: iteration=230 heat block
+P011: iteration=230; V=0.4; I=0.0033715860066278 A; net power=0.0013467931641474 W; change=1.6506681975076e-05; balances gas/species/liquid/membrane/energy=1.915380831727e-10,0.095966676366651,0.018960865333448,0.061198829612345,0.00071070421688805; momentum=4.3466621085663e-07
+P011: iteration=240 charge block
+P011: iteration=240 water block
+P011: iteration=240 flow block
+P011: iteration=240 species block
+P011: iteration=240 heat block
+P011: iteration=240; V=0.4; I=0.0033716629949966 A; net power=0.0013468239640271 W; change=1.4657561655714e-05; balances gas/species/liquid/membrane/energy=1.6279135941428e-10,0.082786983371641,0.019442750988241,0.052844062759541,0.00061150657012776; momentum=3.7216639181087e-07
+P011: iteration=250 charge block
+P011: iteration=250 water block
+P011: iteration=250 flow block
+P011: iteration=250 species block
+P011: iteration=250 heat block
+P011: iteration=250; V=0.4; I=0.0033717303784324 A; net power=0.0013468509213127 W; change=1.299595982708e-05; balances gas/species/liquid/membrane/energy=1.3621767972507e-10,0.071358791947475,0.019309292043458,0.045587278127536,0.00052559532821184; momentum=3.1822813196427e-07
+P011: iteration=260 charge block
+P011: iteration=260 water block
+P011: iteration=260 flow block
+P011: iteration=260 species block
+P011: iteration=260 heat block
+P011: iteration=260; V=0.4; I=0.0033717891218709 A; net power=0.0013468744220559 W; change=1.1505425985108e-05; balances gas/species/liquid/membrane/energy=1.1338487772315e-10,0.061457794045917,0.018523876050794,0.039291398405648,0.00045129409005666; momentum=2.7172214189697e-07
+P011: iteration=270 charge block
+P011: iteration=270 water block
+P011: iteration=270 flow block
+P011: iteration=270 species block
+P011: iteration=270 heat block
+P011: iteration=270; V=0.4; I=0.0033718401736839 A; net power=0.0013468948456758 W; change=1.0170640717965e-05; balances gas/species/liquid/membrane/energy=9.6057000899213e-11,0.052887336506419,0.017317652275401,0.033835123026077,0.00038712095588802; momentum=2.3173227996215e-07
+P011: iteration=280 charge block
+P011: iteration=280 water block
+P011: iteration=280 flow block
+P011: iteration=280 species block
+P011: iteration=280 heat block
+P011: iteration=280; V=0.4; I=0.0033718844288425 A; net power=0.0013469125502233 W; change=8.9773806560237e-06; balances gas/species/liquid/membrane/energy=1.9053157917834e-10,0.04547519621784,0.015882375982759,0.029111409234442,0.00033176609838123; momentum=1.9742486162959e-07
+P011: iteration=290 charge block
+P011: iteration=290 water block
+P011: iteration=290 flow block
+P011: iteration=290 species block
+P011: iteration=290 heat block
+P011: iteration=290; V=0.4; I=0.0033719227112618 A; net power=0.0013469278653201 W; change=7.912471727245e-06; balances gas/species/liquid/membrane/energy=1.5859527119471e-10,0.039070528608932,0.014320208831641,0.025026013761727,0.00028407609921999; momentum=1.6804476099111e-07
+P011: iteration=300 charge block
+P011: iteration=300 water block
+P011 liquid reconstruction: limited channel cells=4; update=0.3
+P011: iteration=300 flow block
+P011: iteration=300 species block
+P011: iteration=300 heat block
+P011: iteration=300; V=0.4; I=0.0033719557670185 A; net power=0.0013469410894455 W; change=6.9637389067227e-06; balances gas/species/liquid/membrane/energy=1.3358939605092e-10,0.033541315501695,0.012747486221491,0.02149613540212,0.00024303596012075; momentum=1.4292160538125e-07
+P011: iteration=310 charge block
+P011: iteration=310 water block
+P011: iteration=310 flow block
+P011: iteration=310 species block
+P011: iteration=310 heat block
+P011: iteration=310; V=0.4; I=0.0033719842641643 A; net power=0.0013469524898626 W; change=6.1199540197872e-06; balances gas/species/liquid/membrane/energy=1.1251550055605e-10,0.028772104874873,0.01124466547809,0.018449145383739,0.0002077568573225; momentum=1.2146444364741e-07
+P011: iteration=320 charge block
+P011: iteration=320 water block
+P011: iteration=320 flow block
+P011: iteration=320 species block
+P011: iteration=320 heat block
+P011: iteration=320; V=0.4; I=0.0033720087962707 A; net power=0.0013469623040371 W; change=5.3707846065224e-06; balances gas/species/liquid/membrane/energy=9.6032912783572e-11,0.024662033612122,0.0098530799756845,0.015821437423347,0.00017746136451404; momentum=1.031578338916e-07
+P011: iteration=330 charge block
+P011: iteration=330 water block
+P011: iteration=330 flow block
+P011: iteration=330 species block
+P011: iteration=330 heat block
+P011: iteration=330; V=0.4; I=0.003372029887488 A; net power=0.0013469707416611 W; change=4.7067437820895e-06; balances gas/species/liquid/membrane/energy=1.9189342069305e-10,0.021123073651762,0.008590272903232,0.013557387908277,0.00015146995559324; momentum=8.7553814741605e-08
+P011: iteration=340 charge block
+P011: iteration=340 water block
+P011: iteration=340 flow block
+P011: iteration=340 species block
+P011: iteration=340 heat block
+P011: iteration=340; V=0.4; I=0.0033720479988034 A; net power=0.0013469779871571 W; change=4.1191409200959e-06; balances gas/species/liquid/membrane/energy=1.6069772574246e-10,0.018078468797202,0.0074599544810507,0.011608413839263,0.00012919234518703; momentum=7.4264571225661e-08
+P011: iteration=350 charge block
+P011: iteration=350 water block
+P011: iteration=350 flow block
+P011: iteration=350 species block
+P011: iteration=350 heat block
+P011: iteration=350; V=0.4; I=0.0033720635339165 A; net power=0.0013469842020291 W; change=3.6000343060628e-06; balances gas/species/liquid/membrane/energy=1.3468645238884e-10,0.015461371650713,0.0064580340594519,0.0099321437574274,0.00011011368404141; momentum=6.2955771005724e-08
+P011: iteration=360 charge block
+P011: iteration=360 water block
+P011: iteration=360 flow block
+P011: iteration=360 species block
+P011: iteration=360 heat block
+P011: iteration=360; V=0.4; I=0.0033720768452747 A; net power=0.0013469895272765 W; change=3.1421840579984e-06; balances gas/species/liquid/membrane/energy=1.1293808723937e-10,0.013213621941506,0.0055762762458968,0.0084916629391347,9.3789830693998e-05; momentum=5.3338883833819e-08
+P011: iteration=370 charge block
+P011: iteration=370 water block
+P011: iteration=370 flow block
+P011: iteration=370 species block
+P011: iteration=370 heat block
+P011: iteration=370; V=0.4; I=0.0033720882399219 A; net power=0.0013469940857347 W; change=2.7390064275955e-06; balances gas/species/liquid/membrane/energy=9.6012151935465e-11,0.011284672254943,0.0048044897811133,0.0072548506124818,7.9833647109357e-05; momentum=4.5166363452048e-08
+P011: iteration=380 charge block
+P011: iteration=380 water block
+P011: iteration=380 flow block
+P011: iteration=380 species block
+P011: iteration=380 heat block
+P011: iteration=380; V=0.4; I=0.0033720979846702 A; net power=0.0013469979841437 W; change=2.3845293412642e-06; balances gas/species/liquid/membrane/energy=1.9684768047188e-10,0.009630637449479,0.0041318363401813,0.0061937907804046,6.7910495406393e-05; momentum=3.8225605952554e-08
+P011: iteration=390 charge block
+P011: iteration=390 water block
+P011: iteration=390 flow block
+P011: iteration=390 species block
+P011: iteration=390 heat block
+P011: iteration=390; V=0.4; I=0.0033721063109457 A; net power=0.0013470013150872 W; change=2.0733488493162e-06; balances gas/species/liquid/membrane/energy=1.6529852402677e-10,0.0082134544216845,0.0035475938125188,0.0052842471417077,5.7732784079523e-05; momentum=3.2335070619723e-08
+P011: iteration=400 charge block
+P011: iteration=400 water block
+P011 liquid reconstruction: limited channel cells=4; update=0.3
+P011: iteration=400 flow block
+P011: iteration=400 species block
+P011: iteration=400 heat block
+P011: iteration=400; V=0.4; I=0.0033721134193266 A; net power=0.0013470041588077 W; change=1.8005873832529e-06; balances gas/species/liquid/membrane/energy=1.3877977277697e-10,0.0070001492593952,0.0030415708382771,0.0045052039933603,4.9051604517118e-05; momentum=2.733847130966e-08
+P011: iteration=410 charge block
+P011: iteration=410 water block
+P011: iteration=410 flow block
+P011: iteration=410 species block
+P011: iteration=410 heat block
+P011: iteration=410; V=0.4; I=0.0033721194829249 A; net power=0.0013470065845594 W; change=1.5618533660248e-06; balances gas/species/liquid/membrane/energy=1.1663574857335e-10,0.005962181154347,0.002604339972058,0.0038384581587116,4.1651446849113e-05; momentum=2.3103209861139e-08
+P011: iteration=420 charge block
+P011: iteration=420 water block
+P011: iteration=420 flow block
+P011: iteration=420 species block
+P011: iteration=420 heat block
+P011: iteration=420; V=0.4; I=0.0033721246512484 A; net power=0.0013470086521538 W; change=1.3532020147382e-06; balances gas/species/liquid/membrane/energy=9.7719701713678e-11,0.0050748737775851,0.0022273248617924,0.0032682575331898,3.5347782032986e-05; momentum=1.9514585903156e-08
+P011: iteration=430 charge block
+P011: iteration=430 water block
+P011: iteration=430 flow block
+P011: iteration=430 species block
+P011: iteration=430 heat block
+P011: iteration=430; V=0.4; I=0.0033721290531696 A; net power=0.0013470104131471 W; change=1.1710983897206e-06; balances gas/species/liquid/membrane/energy=8.2110828788399e-11,0.0043169127949926,0.0019028157452975,0.0027809864391689,2.9981928923351e-05; momentum=1.6475772869053e-08
+P011: iteration=440 charge block
+P011: iteration=440 water block
+P011: iteration=440 flow block
+P011: iteration=440 species block
+P011: iteration=440 heat block
+P011: iteration=440; V=0.4; I=0.0033721327994881 A; net power=0.001347011911865 W; change=1.0123823092613e-06; balances gas/species/liquid/membrane/energy=1.7456745389845e-10,0.0036699063108464,0.001623948387972,0.0023648889418452,2.5417355960153e-05; momentum=1.3903793224435e-08
+P011: iteration=450 charge block
+P011: iteration=450 water block
+P011: iteration=450 flow block
+P011: iteration=450 species block
+P011: iteration=450 heat block
+P011: iteration=450; V=0.4; I=0.0033721359858519 A; net power=0.0013470131865718 W; change=8.7423415492883e-07; balances gas/species/liquid/membrane/energy=1.4716672090851e-10,0.0031179994437324,0.0013846435537933,0.002009821065881,2.1536643044009e-05; momentum=1.1728177795358e-08
+P011: iteration=460 charge block
+P011: iteration=460 water block
+P011: iteration=460 flow block
+P011: iteration=460 species block
+P011: iteration=460 heat block
+P011: iteration=460; V=0.4; I=0.0033721386940435 A; net power=0.001347014269985 W; change=7.5414499798401e-07; balances gas/species/liquid/membrane/energy=1.2333948891978e-10,0.0026475365021178,0.0011795578927204,0.0017070449510131,1.8239545381377e-05; momentum=9.8888663585563e-09
+P011: iteration=470 charge block
+P011: iteration=470 water block
+P011: iteration=470 flow block
+P011: iteration=470 species block
+P011: iteration=470 heat block
+P011: iteration=470; V=0.4; I=0.0033721409943114 A; net power=0.0013470151902078 W; change=6.4988623581531e-07; balances gas/species/liquid/membrane/energy=1.077486709964e-10,0.0022467681758293,0.0010040103566304,0.0014490357711907,1.5439873364311e-05; momentum=8.3343489006945e-09
+P011: iteration=480 charge block
+P011: iteration=480 water block
+P011: iteration=480 flow block
+P011: iteration=480 species block
+P011: iteration=480 heat block
+P011: iteration=480; V=0.4; I=0.0033721429468649 A; net power=0.0013470159713268 W; change=5.5948257490085e-07; balances gas/species/liquid/membrane/energy=8.8169474141653e-11,0.0019055957849345,0.00085391404890044,0.0012293214584946,1.306430334052e-05; momentum=7.0215574281574e-09
+P011: iteration=490 charge block
+P011: iteration=490 water block
+P011: iteration=490 flow block
+P011: iteration=490 species block
+P011: iteration=490 heat block
+P011: iteration=490; V=0.4; I=0.0033721446031547 A; net power=0.0013470166339254 W; change=4.8118704370297e-07; balances gas/species/liquid/membrane/energy=1.9341123051676e-10,0.0016153400300918,0.00072571356736454,0.0010423416004842,1.1049831208052e-05; momentum=5.9129178503301e-09
+P011: iteration=500 charge block
+P011: iteration=500 water block
+P011 liquid reconstruction: limited channel cells=4; update=0.3
+P011: iteration=500 flow block
+P011: iteration=500 species block
+P011: iteration=500 heat block
+P011: iteration=500; V=0.4; I=0.0033721460074444 A; net power=0.001347017195711 W; change=4.1345636611265e-07; balances gas/species/liquid/membrane/energy=1.5969246269789e-10,0.0013685617620917,0.00061631995254774,0.00088331782854444,9.3417464495032e-06; momentum=4.9778400647903e-09
+P011: iteration=510 charge block
+P011: iteration=510 water block
+P011: iteration=510 flow block
+P011: iteration=510 species block
+P011: iteration=510 heat block
+P011: iteration=510; V=0.4; I=0.0033721471973904 A; net power=0.0013470176717483 W; change=3.5493175751468e-07; balances gas/species/liquid/membrane/energy=1.3670899645856e-10,0.0011588744904466,0.00052305771147031,0.00074815678665127,7.8944423877085e-06; momentum=4.1887771032334e-09
+P011: iteration=520 charge block
+P011: iteration=520 water block
+P011: iteration=520 flow block
+P011: iteration=520 species block
+P011: iteration=520 heat block
+P011: iteration=520; V=0.4; I=0.0033721482051116 A; net power=0.0013470180748865 W; change=3.0441774086633e-07; balances gas/species/liquid/membrane/energy=1.1274988780422e-10,0.00098080927087775,0.00044361789048151,0.00063334745534582,6.669559591916e-06; momentum=3.5234090635423e-09
+CONVERGED: P011 full coupled model
+End

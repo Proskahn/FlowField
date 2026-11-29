@@ -1,0 +1,21 @@
+{
+  "scope": "Geometry and unchanged checkMesh gates only; no CFD execution or power/ranking qualification.",
+  "cases": 72,
+  "all_passed": true,
+  "production_source_unchanged": true,
+  "cells_by_level": {
+    "coarse": [
+      9360
+    ],
+    "medium": [
+      33408
+    ],
+    "fine": [
+      88704
+    ]
+  },
+  "maximum_nonorthogonality_degrees": 40.294273623211,
+  "maximum_skewness": 0.85137541639191,
+  "maximum_channel_volume_relative_error": 1.2301271112846734e-13,
+  "maximum_port_area_relative_error": 3.4416913763379853e-15
+}

@@ -1,16 +1,12 @@
-"""Conformal orthogonal full-cell mesh of Li et al.'s tapered channels.
+"""Conformal body-fitted hexahedra for the complete tapered PEMFC cell.
 
-Geometry construction uses mm and OpenFOAM output uses SI. Both width and
-height vary linearly along the 20 mm channel. The sloping surfaces are resolved
-as a staircase, which permits the solver's orthogonal finite-volume operators.
-Every design starts from the same transverse background lattice. Endpoint
-knots refine it locally instead of repartitioning every interval according to
-its length. Nearby knots are merged within 0.001 mm to avoid sliver cells.
-The remaining staircase/merging errors are recorded for every case; this is
-not a claim of mesh independence or globally smooth geometry discretization.
+All designs at a given level use the same logical mesh and material topology.
+Channel width and height are fitted at every axial plane, so linear tapered
+walls are actual mesh faces, rather than cell-center material assignments.
+The full porous stack joins the electrode grids through a continuous mapping.
+Coordinates are in mm here and converted to SI when written to OpenFOAM.
 """
 import math
-from bisect import bisect_right
 from collections import Counter
 from pathlib import Path
 
@@ -22,26 +18,24 @@ PATCHES = ('anodeInlet', 'anodeOutlet', 'cathodeInlet', 'cathodeOutlet',
            'anodeTerminal', 'cathodeTerminal', 'externalWalls')
 LENGTH_MM = 20.0
 PITCH_MM = 2.0
-KNOT_MERGE_MM = 0.001
-MESH_POLICY = 'anchored-transverse-lattice-v1'
+MESH_POLICY = 'body-fitted-fixed-topology-v2'
+# nx, cells across channel, cells across each rib, channel depth, plate,
+# GDL, catalyst layer and membrane. Counts never depend on the design.
 RESOLUTION = {
-    'coarse': (20, .125, 3, 1, 2),
-    'medium': (32, 1/12, 4, 1, 3),
-    'fine': (48, .0625, 5, 2, 4),
+    'coarse': (20, 8, 2, 8, 4, 4, 2, 3),
+    'medium': (32, 12, 3, 12, 6, 6, 3, 4),
+    'fine': (48, 16, 4, 16, 8, 8, 4, 5),
 }
 
 
 def section(g, electrode, position_mm):
-    """Continuous design section (width, height) before mesh approximation."""
+    """Continuous design section (width, height)."""
     fraction = position_mm / LENGTH_MM
     if not 0 <= fraction <= 1:
         raise ValueError('Section position must lie in [0, 20] mm')
-    values = []
-    for dimension in ('width', 'height'):
-        first = g[f'{electrode}_inlet_{dimension}_mm']
-        last = g[f'{electrode}_outlet_{dimension}_mm']
-        values.append(first + fraction * (last-first))
-    return tuple(values)
+    return tuple(g[f'{electrode}_inlet_{dimension}_mm'] + fraction * (
+        g[f'{electrode}_outlet_{dimension}_mm']-g[f'{electrode}_inlet_{dimension}_mm'])
+        for dimension in ('width', 'height'))
 
 
 def analytic_channel_volume(g, electrode):
@@ -51,149 +45,143 @@ def analytic_channel_volume(g, electrode):
     return LENGTH_MM * (2*w0*h0 + w0*h1 + w1*h0 + 2*w1*h1) / 6 * 1e-9
 
 
-def _axis(knots, spacing):
-    """Anchor resolution independently of the design; fit interfaces locally.
-
-    Repartitioning each interface interval with ceil(length/spacing) made an
-    infinitesimal departure from the square baseline refine whole channels.
-    Here background points stay at integer multiples of spacing. A physical
-    knot replaces only background points within the declared merge tolerance;
-    all other background points are retained. Grading only inserts points.
-    """
-    unique = sorted(set(knots))
-    groups = []
-    for value in unique:
-        if groups and value-groups[-1][0] < KNOT_MERGE_MM:
-            groups[-1].append(value)
-        else:
-            groups.append([value])
-    merged = [sum(group)/len(group) for group in groups]
-    merged[0], merged[-1] = unique[0], unique[-1]
-    background = [index*spacing for index in range(
-        math.ceil(unique[0]/spacing), math.floor(unique[-1]/spacing)+1)]
-    background = [point for point in background
-                  if all(abs(point-knot) >= KNOT_MERGE_MM for knot in merged)]
-    return _grade(sorted(merged+background))
-
-
-def _grade(out):
-    """Retain physical interfaces while bounding face interpolation weights."""
-    while True:
-        widths = [b-a for a, b in zip(out, out[1:])]
-        split = {i for i, width in enumerate(widths)
-                 if (i and width > 6*widths[i-1])
-                 or (i+1 < len(widths) and width > 6*widths[i+1])}
-        if not split:
-            return out
-        refined = [out[0]]
-        for i, (a, b) in enumerate(zip(out, out[1:])):
-            if i in split:
-                refined.append((a+b)/2)
-            refined.append(b)
-        out = refined
-
-
-def _layer(z, layers, thickness, count, material, *, reverse=False, graded=False):
-    weights = [1.5**i for i in range(count)] if graded else [1]*count
+def _fractions(count, *, reverse=False, expansion=1.):
+    """Fixed smooth grading with a level-independent end-to-end ratio."""
+    weights = [expansion**(i/max(count-1, 1)) for i in range(count)]
     if reverse:
         weights.reverse()
-    total = sum(weights)
+    total, values = sum(weights), [0.]
     for weight in weights:
-        z.append(z[-1]+thickness*weight/total)
-        layers.append(material)
+        values.append(values[-1]+weight/total)
+    values[-1] = 1.
+    return values
+
+
+def _mapped_y(width, channel_cells, rib_cells):
+    rib = (PITCH_MM-width)/2
+    return ([rib*j/rib_cells for j in range(rib_cells)]
+            + [rib+width*j/channel_cells for j in range(channel_cells)]
+            + [rib+width+rib*j/rib_cells for j in range(rib_cells+1)])
+
+
+def point(m, i, j, k):
+    """Physical mesh vertex in mm; x/y/z arrays are reference axes only."""
+    px, py, _ = m['point_shape']
+    return m['points_mm'][(k*py+j)*px+i]
 
 
 def build_geometry(g, config):
-    nx, spacing, ngdl, ncl, nmem = RESOLUTION[config.mesh]
+    nx, nw, nr, nh, np, ngdl, ncl, nmem = RESOLUTION[config.mesh]
     x = [LENGTH_MM*i/nx for i in range(nx+1)]
-    # Mirror the radial mesh to preserve exact transverse symmetry.
-    radial = _axis([0., PITCH_MM/2] + [g[f'{e}_{p}_width_mm']/2
-        for e in ('cathode', 'anode') for p in ('inlet', 'outlet')], spacing)
-    y = [PITCH_MM/2-v for v in reversed(radial)] + [PITCH_MM/2+v for v in radial[1:]]
-    heights = {e: _axis([0., g[f'{e}_inlet_height_mm'], g[f'{e}_outlet_height_mm']], spacing)
-               for e in ('cathode', 'anode')}
+    ny = nw+2*nr
+    electrode_sections = {e: [section(g, e, xi) for xi in x] for e in ('cathode', 'anode')}
     plate = config.plate_thickness_mm
-    z, layers = [0.], []
-    _layer(z, layers, plate, max(1, math.ceil(plate/spacing)), 0)
-    # On the cathode, depth is measured downwards from its GDL interface.
-    cathode_top = plate+heights['cathode'][-1]
-    z.extend(cathode_top-value for value in reversed(heights['cathode'][:-1]))
-    layers.extend([1]*(len(heights['cathode'])-1))
-    _layer(z, layers, .3, ngdl, 2, reverse=True, graded=True)
-    _layer(z, layers, .0129, ncl, 3)
-    _layer(z, layers, .108, nmem, 4)
-    _layer(z, layers, .0129, ncl, 5)
-    _layer(z, layers, .3, ngdl, 6, graded=True)
-    anode_bottom = z[-1]
-    z.extend(anode_bottom+value for value in heights['anode'][1:])
-    layers.extend([7]*(len(heights['anode'])-1))
-    _layer(z, layers, plate, max(1, math.ceil(plate/spacing)), 8)
-    # Channel endpoint knots can approach a plate or GDL boundary closely.
-    # Grade across those material interfaces as well as within each channel.
-    original_z, original_layers = z, layers
-    z = _grade(z)
-    layers = [original_layers[bisect_right(original_z, (a+b)/2)-1]
-              for a, b in zip(z, z[1:])]
-    ny = len(y)-1
-    samples = [(x[i]+x[i+1])/2 for i in range(nx)]
-    # Exact end sections make imposed boundary geometry independent of dx.
-    # This endpoint hold is a disclosed first/last-cell approximation.
-    samples[0], samples[-1] = 0., LENGTH_MM
-    sections = {e: [section(g, e, position) for position in samples]
-                for e in ('cathode', 'anode')}
+    cathode_interface = plate+max(g['cathode_inlet_height_mm'], g['cathode_outlet_height_mm'])
+    stack = .3+.0129+.108+.0129+.3
+    anode_interface = cathode_interface+stack
+    terminal = anode_interface+max(g['anode_inlet_height_mm'], g['anode_outlet_height_mm'])+plate
+    layers = ([0]*np+[1]*nh+[2]*ngdl+[3]*ncl+[4]*nmem
+              +[5]*ncl+[6]*ngdl+[7]*nh+[8]*np)
+    nz = len(layers)
+    z_planes = []
+    for i in range(nx+1):
+        ch = electrode_sections['cathode'][i][1]
+        ah = electrode_sections['anode'][i][1]
+        intervals = [(0., cathode_interface-ch, np, True, 3.375),
+                     (cathode_interface-ch, cathode_interface, nh, False, 1.),
+                     (cathode_interface, cathode_interface+.3, ngdl, True, 2.25),
+                     (cathode_interface+.3, cathode_interface+.3129, ncl, False, 1.),
+                     (cathode_interface+.3129, cathode_interface+.4209, nmem, False, 1.),
+                     (cathode_interface+.4209, cathode_interface+.4338, ncl, False, 1.),
+                     (cathode_interface+.4338, anode_interface, ngdl, False, 2.25),
+                     (anode_interface, anode_interface+ah, nh, False, 1.),
+                     (anode_interface+ah, terminal, np, False, 3.375)]
+        z = [0.]
+        for a, b, count, reverse, expansion in intervals:
+            z.extend(a+(b-a)*f for f in _fractions(count, reverse=reverse, expansion=expansion)[1:])
+        z_planes.append(z)
+    points = []
+    for k in range(nz+1):
+        rows = []
+        for i in range(nx+1):
+            zi = z_planes[i][k]
+            blend = max(0., min(1., (zi-cathode_interface)/stack))
+            width = ((1-blend)*electrode_sections['cathode'][i][0]
+                     +blend*electrode_sections['anode'][i][0])
+            rows.append(_mapped_y(width, nw, nr))
+        for j in range(ny+1):
+            points.extend((xi, rows[i][j], z_planes[i][k]) for i, xi in enumerate(x))
     cells, ids = [], []
-    volume = Counter()
-    areas = {e: [0.]*nx for e in ('cathode', 'anode')}
     for k, layer in enumerate(layers):
-        zz = (z[k]+z[k+1])/2
         for j in range(ny):
-            yy = (y[j]+y[j+1])/2
-            area = (y[j+1]-y[j])*(z[k+1]-z[k])*1e-6
+            material = layer
+            if layer in (1, 7) and not nr <= j < nr+nw:
+                material = 0 if layer == 1 else 8
             for i in range(nx):
-                material = layer
-                if layer in (1, 7):
-                    electrode = 'cathode' if layer == 1 else 'anode'
-                    width, height = sections[electrode][i]
-                    depth = cathode_top-zz if layer == 1 else zz-anode_bottom
-                    if abs(yy-PITCH_MM/2) > width/2 or depth > height:
-                        material = 0 if layer == 1 else 8
-                    else:
-                        areas[electrode][i] += area
-                        volume[electrode] += area*(x[i+1]-x[i])*1e-3
                 cells.append((i, j, k))
                 ids.append(material)
-    port_areas = {e+port: areas[e][0 if port == 'Inlet' else -1]
-                  for e in areas for port in ('Inlet', 'Outlet')}
-    exact_volume = {e: analytic_channel_volume(g, e) for e in areas}
-    approximation = dict(
-        representation='orthogonal staircase of linearly tapered width and height',
+    m = dict(x=x, y=_mapped_y(electrode_sections['cathode'][0][0], nw, nr),
+             z=z_planes[0], points_mm=points, point_shape=(nx+1, ny+1, nz+1),
+             cells=cells, ids=ids, area=LENGTH_MM*PITCH_MM*1e-6,
+             layer_materials=layers, channel_band=(nr, nr+nw),
+             channel_interfaces_mm={'cathode': cathode_interface, 'anode': anode_interface})
+    volume, ports = Counter(), Counter()
+    areas = {e: [0.]*nx for e in electrode_sections}
+    # Channel cell widths and heights are linear in x. These exact prism
+    # integrals measure the written fitted cells, independently of the
+    # analytical full-channel expression above.
+    for cell, (i, j, k) in enumerate(cells):
+        if ids[cell] not in (1, 7):
+            continue
+        electrode = 'cathode' if ids[cell] == 1 else 'anode'
+        p0, p1 = point(m, i, j, k), point(m, i+1, j, k)
+        w0 = point(m, i, j+1, k)[1]-p0[1]
+        w1 = point(m, i+1, j+1, k)[1]-p1[1]
+        h0 = point(m, i, j, k+1)[2]-p0[2]
+        h1 = point(m, i+1, j, k+1)[2]-p1[2]
+        volume[electrode] += (p1[0]-p0[0])*(2*w0*h0+w0*h1+w1*h0+2*w1*h1)/6*1e-9
+        areas[electrode][i] += (w0+w1)*(h0+h1)/4*1e-6
+        if i == 0:
+            ports[electrode+'Inlet'] += w0*h0*1e-6
+        if i == nx-1:
+            ports[electrode+'Outlet'] += w1*h1*1e-6
+    ports = dict(ports)
+    exact = {e: analytic_channel_volume(g, e) for e in electrode_sections}
+    spacings = {axis: [] for axis in ('x', 'y', 'z')}
+    for axis, dimension in (('x', 0), ('y', 1), ('z', 2)):
+        ranges = (range(nx+1-(axis == 'x')), range(ny+1-(axis == 'y')), range(nz+1-(axis == 'z')))
+        for k in ranges[2]:
+            for j in ranges[1]:
+                for i in ranges[0]:
+                    p0 = point(m, i, j, k)
+                    p1 = point(m, i+(axis == 'x'), j+(axis == 'y'), k+(axis == 'z'))
+                    spacings[axis].append(p1[dimension]-p0[dimension])
+    m.update(port_areas=ports, channel_sections_m2=areas)
+    m['approximation'] = dict(
+        representation='conformal body-fitted hexahedra with linear tapered channel walls',
         mesh_policy=MESH_POLICY,
-        transverse_background_spacing_mm=spacing,
-        endpoint_fitting='local knot insertion; background points within merge tolerance are replaced',
-        geometry_limitations='staircase material boundaries and knot merging remain discretization errors; shared transverse refinements affect both electrodes',
-        axial_sampling='cell centers; exact endpoint sections held in first and last cells',
-        knot_merge_threshold_mm=KNOT_MERGE_MM,
-        cells_per_axis=[nx, ny, len(z)-1],
-        minimum_spacing_mm={axis: min(b-a for a, b in zip(values, values[1:]))
-                            for axis, values in (('x', x), ('y', y), ('z', z))},
-        maximum_spacing_mm={axis: max(b-a for a, b in zip(values, values[1:]))
-                            for axis, values in (('x', x), ('y', y), ('z', z))},
-        target_port_area_m2=1e-6,
-        port_areas_m2=port_areas,
-        port_area_relative_errors={name: abs(value/1e-6-1) for name, value in port_areas.items()},
-        analytical_channel_volume_m3=exact_volume,
-        meshed_channel_volume_m3=dict(volume),
-        channel_volume_relative_errors={e: abs(volume[e]/exact_volume[e]-1) for e in areas},
-        maximum_section_area_relative_errors={e: max(abs(a/(w*h*1e-6)-1)
-            for a, (w, h) in zip(areas[e], sections[e])) for e in areas},
-        plate_thickness_mm=plate,
-        active_area_m2=LENGTH_MM*PITCH_MM*1e-6,
-    )
-    if max(approximation['port_area_relative_errors'].values()) > .005:
-        raise ValueError('P011 mesh port-area error exceeds 0.5%; refine geometry regularization')
-    return dict(x=x, y=y, z=z, cells=cells, ids=ids, area=LENGTH_MM*PITCH_MM*1e-6,
-                approximation=approximation, port_areas=port_areas,
-                channel_sections_m2=areas, layer_materials=layers)
+        topology='fixed across all designs at a given mesh level',
+        endpoint_fitting='exact channel rectangles at both ends',
+        geometry_limitations='mapped porous-stack faces can be nonplanar; corrected nonorthogonal operators and mesh refinement are required',
+        axial_sampling='channel walls fitted at every axial vertex plane; no endpoint hold or voxel classification',
+        cells_per_axis=[nx, ny, nz],
+        channel_width_cells=nw, rib_width_cells=nr, channel_height_cells=nh,
+        minimum_spacing_mm={axis: min(values) for axis, values in spacings.items()},
+        maximum_spacing_mm={axis: max(values) for axis, values in spacings.items()},
+        maximum_channel_wall_slope=max(abs(section(g, e, LENGTH_MM)[d]-section(g, e, 0)[d])/LENGTH_MM
+                                       for e in electrode_sections for d in (0, 1)),
+        target_port_area_m2=1e-6, port_areas_m2=ports,
+        port_area_relative_errors={name: abs(value/1e-6-1) for name, value in ports.items()},
+        analytical_channel_volume_m3=exact, meshed_channel_volume_m3=dict(volume),
+        channel_volume_relative_errors={e: abs(volume[e]/exact[e]-1) for e in exact},
+        maximum_section_area_relative_errors={e: max(abs(area/(math.prod(section(g, e, (x[i]+x[i+1])/2))*1e-6)-1)
+            for i, area in enumerate(areas[e])) for e in electrode_sections},
+        plate_thickness_mm=plate, active_area_m2=m['area'])
+    if min(min(values) for values in spacings.values()) <= 0:
+        raise ValueError('P011 body-fitted mapping produced a nonpositive coordinate interval')
+    if max(m['approximation']['channel_volume_relative_errors'].values()) > 1e-10:
+        raise ValueError('P011 fitted channel volume differs from its prescribed taper')
+    return m
 
 
 def boundary_patch(m, cell, side):
@@ -204,10 +192,9 @@ def boundary_patch(m, cell, side):
 
 
 def mesh(case, m):
-    """Write an owner-oriented conformal hexahedral OpenFOAM polyMesh."""
+    """Write owner-oriented conformal mapped hexahedra as OpenFOAM polyMesh."""
     case = Path(case)
-    x, y, z = (m[name] for name in ('x', 'y', 'z'))
-    nx, ny, nz = (len(axis)-1 for axis in (x, y, z))
+    nx, ny, nz = (size-1 for size in m['point_shape'])
     points, point_ids, internal = [], {}, []
     boundary = {name: [] for name in PATCHES}
     directions = [((-1,0,0), ((0,0,0),(0,0,1),(0,1,1),(0,1,0))),
@@ -229,7 +216,7 @@ def mesh(case, m):
                 key = i+a, j+b, k+d
                 if key not in point_ids:
                     point_ids[key] = len(points)
-                    points.append(key)
+                    points.append(point(m, *key))
                 face.append(point_ids[key])
             if neighbour >= 0:
                 internal.append((face, cell, neighbour))
@@ -237,13 +224,15 @@ def mesh(case, m):
                 patch = boundary_patch(m, cell, side)
                 boundary[patch].append((face, cell, -1))
                 if patch.endswith('Inlet'):
-                    area = (y[j+1]-y[j])*(z[k+1]-z[k])*1e-6
+                    # Inlet faces lie on x=0 and remain exact rectangles.
+                    area = ((point(m, i, j+1, k)[1]-point(m, i, j, k)[1])
+                            *(point(m, i, j, k+1)[2]-point(m, i, j, k)[2]))*1e-6
                     inlet_areas[patch] += area
                     inlet_face_areas[patch].append(area)
     poly = case/'constant/polyMesh'
     poly.mkdir(parents=True, exist_ok=True)
     write(poly/'points', str(len(points))+'\n(\n'+''.join(
-        f'({x[i]*1e-3:.14g} {y[j]*1e-3:.14g} {z[k]*1e-3:.14g})\n' for i, j, k in points)+')\n', 'vectorField')
+        f'({p[0]*1e-3:.14g} {p[1]*1e-3:.14g} {p[2]*1e-3:.14g})\n' for p in points)+')\n', 'vectorField')
     all_faces = internal+[face for group in boundary.values() for face in group]
     write(poly/'faces', str(len(all_faces))+'\n(\n'+''.join(
         '4('+' '.join(map(str, face))+')\n' for face, _, _ in all_faces)+')\n', 'faceList')

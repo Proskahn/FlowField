@@ -1,14 +1,15 @@
-"""Physical geometry, independent mesh orientation and taper approximation."""
+"""Independent geometry checks for the conformal tapered-channel mesh."""
 import math
 from pathlib import Path
 import re
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from flowfield.problems.level1_small_continuous.p011.geometry import (
-    KNOT_MERGE_MM, RESOLUTION, _axis, analytic_channel_volume, boundary_patch,
-    build_geometry, mesh, section,
+    RESOLUTION, analytic_channel_volume, boundary_patch,
+    build_geometry, mesh, point, section,
 )
 
 
@@ -28,79 +29,126 @@ def scalar_list(path):
     return [int(value) for value in re.search(r'\n\(\n(.*?)\n\)', path.read_text(), re.S)[1].split()]
 
 
+def subtract(a, b):
+    return tuple(x-y for x, y in zip(a, b))
+
+
+def cross(a, b):
+    return (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])
+
+
+def dot(a, b):
+    return sum(x*y for x, y in zip(a, b))
+
+
 class TaperedGeometryTests(unittest.TestCase):
-    def assert_continuous_mesh_pair(self, base, changed, delta):
-        self.assertEqual(base['approximation']['cells_per_axis'],
-                         changed['approximation']['cells_per_axis'])
-        self.assertTrue(base['ids'] == changed['ids'],
-                        'An infinitesimal perturbation changed material topology')
-        for axis in ('x', 'y', 'z'):
-            self.assertEqual(len(base[axis]), len(changed[axis]))
-            # Reciprocal heights amplify width changes, and the z coordinate
-            # includes successive layers. This bound allows that physical
-            # movement while rejecting a repartition of whole grid intervals.
-            displacement = max(abs(a-b) for a, b in zip(base[axis], changed[axis]))
-            self.assertLess(displacement, 8*abs(delta))
+    def test_every_porous_layer_is_actually_refined_at_each_mesh_level(self):
+        # Refining only the channel grid left the catalyst layers unchanged
+        # between coarse and medium, hiding their contribution to power error.
+        thicknesses = {2: .3, 3: .0129, 4: .108, 5: .0129, 6: .3}
+        for widths in ((1., 1., 1., 1.), (.7, 1.3, 1.5, .8)):
+            previous = {}
+            for level in ('coarse', 'medium', 'fine'):
+                m = build_geometry(geometry(widths), config(level))
+                i, j = (m['point_shape'][0]-1)//2, (m['point_shape'][1]-1)//2
+                for material, physical_thickness in thicknesses.items():
+                    cells = [k for k, value in enumerate(m['layer_materials']) if value == material]
+                    dz = [point(m, i, j, k+1)[2]-point(m, i, j, k)[2] for k in cells]
+                    with self.subTest(widths=widths, level=level, material=material):
+                        self.assertAlmostEqual(sum(dz), physical_thickness, places=13)
+                        self.assertGreater(min(dz), 0.)
+                        if material in previous:
+                            count, smallest, largest = previous[material]
+                            self.assertGreater(len(dz), count)
+                            self.assertLess(min(dz), smallest)
+                            self.assertLess(max(dz), largest)
+                    previous[material] = len(dz), min(dz), max(dz)
 
-    def test_endpoint_refinement_preserves_the_common_background_lattice(self):
-        for level, (_, spacing, _, _, _) in RESOLUTION.items():
-            for knots in ((0., .5, 1.), (0., .5-1e-8, .5, 1.),
-                          (0., .211, .347, .537, .883, 1.),
-                          (0., .5004, .5008, .7498, 1.)):
-                with self.subTest(level=level, knots=knots):
-                    values = _axis(knots, spacing)
-                    for index in range(round(1/spacing)+1):
-                        anchor = index*spacing
-                        if min(abs(anchor-knot) for knot in knots) > 2*KNOT_MERGE_MM:
-                            self.assertLess(min(abs(value-anchor) for value in values), 1e-13)
-                    self.assertLessEqual(max(b-a for a, b in zip(values, values[1:])),
-                                         spacing+2*KNOT_MERGE_MM)
+    @staticmethod
+    def catalyst_interface_weights(m):
+        # For the square, orthogonal baseline these are the exact projected
+        # face interpolation weights. Full mapped designs are also qualified
+        # independently by OpenFOAM checkMesh, including all bound corners.
+        dz = [b-a for a, b in zip(m['z'], m['z'][1:])]
+        return [min(dz[k-1], dz[k])/(dz[k-1]+dz[k])
+                for k in range(1, len(dz))
+                if m['layer_materials'][k-1] != m['layer_materials'][k]
+                and (m['layer_materials'][k-1] in (3, 5) or m['layer_materials'][k] in (3, 5))]
 
-    def test_infinitesimal_baseline_changes_do_not_change_resolution(self):
-        widths = (1., 1., 1., 1.)
+    def test_catalyst_interfaces_preserve_the_unchanged_face_weight_limit(self):
+        for level in ('coarse', 'medium', 'fine'):
+            m = build_geometry(geometry(), config(level))
+            weights = self.catalyst_interface_weights(m)
+            with self.subTest(level=level):
+                self.assertEqual(len(weights), 4)
+                self.assertGreater(min(weights), .1)
+
+        # Negative controls reproduce the failed CL-only refinements: retaining
+        # three GDL cells and two membrane cells makes adjacent cells too large.
+        for catalyst_cells in (2, 4):
+            bad = (20, 8, 2, 8, 4, 3, catalyst_cells, 2)
+            with self.subTest(cl_only_cells=catalyst_cells), patch.dict(RESOLUTION, {'coarse': bad}):
+                m = build_geometry(geometry(), config())
+                self.assertLess(min(self.catalyst_interface_weights(m)), .1)
+
+    def test_all_designs_share_material_and_mesh_topology(self):
+        designs = ((1., 1., 1., 1.), (.7, 1.3, 1.5, .8),
+                   (1/1.8, 1.8, 1.8, 1/1.8), (1.329, 1.612, .779, 1.013),
+                   (1., 1.001, 1.0005, 1.002))
         for level in RESOLUTION:
-            base = build_geometry(geometry(widths), config(level))
-            for coordinate in range(4):
-                for delta in (-1e-8, 1e-8):
-                    with self.subTest(level=level, coordinate=coordinate, delta=delta):
+            base = build_geometry(geometry(), config(level))
+            for widths in designs:
+                with self.subTest(level=level, widths=widths):
+                    current = build_geometry(geometry(widths), config(level))
+                    self.assertEqual(base['point_shape'], current['point_shape'])
+                    self.assertEqual(base['cells'], current['cells'])
+                    self.assertEqual(base['ids'], current['ids'])
+                    self.assertEqual(base['layer_materials'], current['layer_materials'])
+                    self.assertLess(max(current['approximation']['port_area_relative_errors'].values()), 1e-12)
+                    self.assertLess(max(current['approximation']['channel_volume_relative_errors'].values()), 1e-10)
+
+    def test_infinitesimal_changes_move_vertices_continuously_everywhere(self):
+        # Includes the taper whose staircase material labels previously changed
+        # at a 1e-8 mm perturbation, and the old knot-merge threshold.
+        for widths in ((1., 1., 1., 1.), (.7, 1.3, 1.5, .8), (1., 1.002, 1., 1.)):
+            for level in RESOLUTION:
+                base = build_geometry(geometry(widths), config(level))
+                for coordinate in range(4):
+                    for delta in (-1e-8, 1e-8):
                         perturbed = list(widths)
                         perturbed[coordinate] += delta
-                        changed = build_geometry(geometry(perturbed), config(level))
-                        self.assert_continuous_mesh_pair(base, changed, delta)
+                        with self.subTest(widths=widths, level=level, coordinate=coordinate, delta=delta):
+                            changed = build_geometry(geometry(perturbed), config(level))
+                            self.assertEqual(base['point_shape'], changed['point_shape'])
+                            self.assertEqual(base['ids'], changed['ids'])
+                            self.assertLess(max(abs(a-b) for p, q in zip(base['points_mm'], changed['points_mm'])
+                                                for a, b in zip(p, q)), 8*abs(delta))
 
-    def test_infinitesimal_taper_changes_preserve_local_mesh_continuity(self):
-        # The paper IGA point is away from voxel-center classification
-        # crossings. Global smoothness of a staircase is not assumed.
-        widths = (1.329, 1.612, .779, 1.013)
-        for level in RESOLUTION:
-            base = build_geometry(geometry(widths), config(level))
-            for coordinate in range(4):
-                for delta in (-1e-8, 1e-8):
-                    with self.subTest(level=level, coordinate=coordinate, delta=delta):
-                        perturbed = list(widths)
-                        perturbed[coordinate] += delta
-                        changed = build_geometry(geometry(perturbed), config(level))
-                        self.assert_continuous_mesh_pair(base, changed, delta)
-
-    def test_merge_boundary_keeps_background_resolution_and_port_quality(self):
-        spacing = RESOLUTION['coarse'][1]
-        # A half-width separation of 0.001 mm reaches the declared local
-        # merge boundary. Local topology may change here; resolution away
-        # from those interfaces must remain anchored on both sides.
-        for width in (.998-1e-8, .998+1e-8, 1.002-1e-8, 1.002+1e-8):
-            with self.subTest(cathode_outlet_width_mm=width):
-                m = build_geometry(geometry((1., width, 1., 1.)), config())
-                for anchor in (.125, .25, .375, .625, .75, .875):
-                    self.assertLess(min(abs(value-anchor) for value in m['y']), 1e-13)
-                    self.assertLess(min(abs(value-(2-anchor)) for value in m['y']), 1e-13)
-                for axis in ('x', 'y', 'z'):
-                    intervals = [b-a for a, b in zip(m[axis], m[axis][1:])]
-                    self.assertTrue(all(math.isfinite(value) and value > 1e-5 for value in intervals))
-                    self.assertTrue(all(max(a/b, b/a) <= 6+1e-9
-                                        for a, b in zip(intervals, intervals[1:])))
-                self.assertLessEqual(max(b-a for a, b in zip(m['y'], m['y'][1:])),
-                                     spacing+2*KNOT_MERGE_MM)
-                self.assertLess(max(m['approximation']['port_area_relative_errors'].values()), .005)
+    def test_actual_channel_faces_follow_the_prescribed_continuous_walls(self):
+        for widths in ((.6, 1.7, 1.329, 1.612), (.7, 1.3, 1.5, .8)):
+            g = geometry(widths)
+            for level in RESOLUTION:
+                m = build_geometry(g, config(level))
+                left, right = m['channel_band']
+                for electrode, material in (('cathode', 1), ('anode', 7)):
+                    layers = [k for k, value in enumerate(m['layer_materials']) if value == material]
+                    lower, upper = min(layers), max(layers)+1
+                    for i, x in enumerate(m['x']):
+                        width, height = section(g, electrode, x)
+                        self.assertAlmostEqual(point(m, i, right, lower)[1]-point(m, i, left, lower)[1], width, places=13)
+                        self.assertAlmostEqual(point(m, i, left, upper)[2]-point(m, i, left, lower)[2], height, places=13)
+                        for k in (lower, upper):
+                            self.assertAlmostEqual(point(m, i, left, k)[1], (2-width)/2, places=13)
+                            self.assertAlmostEqual(point(m, i, right, k)[1], (2+width)/2, places=13)
+                    # Midpoints on wall edges obey the continuous taper too;
+                    # there are no held endpoint cells or stair steps.
+                    for i in range(len(m['x'])-1):
+                        x = (m['x'][i]+m['x'][i+1])/2
+                        width, height = section(g, electrode, x)
+                        p, q = point(m, i, left, lower), point(m, i+1, left, lower)
+                        self.assertAlmostEqual((p[1]+q[1])/2, (2-width)/2, places=13)
+                        p1, q1 = point(m, i, left, upper), point(m, i+1, left, upper)
+                        self.assertAlmostEqual((p1[2]+q1[2]-p[2]-q[2])/2, height, places=13)
 
     def test_continuous_section_and_exact_volume(self):
         g = geometry((.6, 1.7, 1.329, 1.612))
@@ -109,16 +157,13 @@ class TaperedGeometryTests(unittest.TestCase):
             middle = section(g, electrode, 10)
             self.assertAlmostEqual(math.prod(first), 1.)
             self.assertAlmostEqual(math.prod(last), 1.)
-            self.assertAlmostEqual(middle[0], (first[0]+last[0])/2)
-            self.assertAlmostEqual(middle[1], (first[1]+last[1])/2)
-            # Simpson's rule is exact for this quadratic cross-sectional area.
             expected = 20/6*(math.prod(first)+4*math.prod(middle)+math.prod(last))*1e-9
             self.assertAlmostEqual(analytic_channel_volume(g, electrode), expected, places=18)
             self.assertGreater(expected, 20e-9)
 
     def test_rectangular_baseline_remains_exact_under_refinement(self):
         sizes = []
-        for resolution in ('coarse', 'medium', 'fine'):
+        for resolution in RESOLUTION:
             m = build_geometry(geometry(), config(resolution))
             sizes.append(len(m['ids']))
             self.assertEqual(set(m['ids']), set(range(9)))
@@ -131,16 +176,12 @@ class TaperedGeometryTests(unittest.TestCase):
         self.assertLess(sizes[0], sizes[1])
         self.assertLess(sizes[1], sizes[2])
 
-    def test_extreme_and_close_designs_preserve_ports_without_slivers(self):
+    def test_channels_remain_connected_and_coordinate_intervals_positive(self):
         for widths in ((1/1.8, 1.8, 1.8, 1/1.8), (1.329, 1.612, 1., 1.4),
                        (1., 1.001, 1.0005, 1.002), (1.8, 1.799999999, .6, .600000001)):
             m = build_geometry(geometry(widths), config())
-            for axis in ('x', 'y', 'z'):
-                spacing = [b-a for a, b in zip(m[axis], m[axis][1:])]
-                self.assertGreater(min(spacing), 1e-5)
-                self.assertTrue(all(max(a/b, b/a) <= 6+1e-9 for a, b in zip(spacing, spacing[1:])))
-            self.assertLess(max(m['approximation']['port_area_relative_errors'].values()), .005)
-            nx, ny, nz = (len(m[axis])-1 for axis in ('x', 'y', 'z'))
+            self.assertGreater(min(m['approximation']['minimum_spacing_mm'].values()), 1e-5)
+            nx, ny, nz = (v-1 for v in m['point_shape'])
             for material in (1, 7):
                 remaining = {i for i, value in enumerate(m['ids']) if value == material}
                 visited, queue = set(), [next(iter(remaining))]
@@ -158,49 +199,57 @@ class TaperedGeometryTests(unittest.TestCase):
                                 queue.append(neighbor)
                 self.assertEqual(visited, remaining)
 
-    def test_written_mesh_face_orientation_and_closed_cells(self):
-        m = build_geometry(geometry(), config())
-        with tempfile.TemporaryDirectory() as temp:
-            case = Path(temp)
-            mesh(case, m)
-            poly = case/'constant/polyMesh'
-            points = [tuple(map(float, line[1:-1].split())) for line in (poly/'points').read_text().splitlines()
-                      if re.fullmatch(r'\([^()]+ [^()]+ [^()]+\)', line)]
-            faces = [tuple(map(int, line[2:-1].split())) for line in (poly/'faces').read_text().splitlines()
-                     if line.startswith('4(')]
-            owners, neighbors = scalar_list(poly/'owner'), scalar_list(poly/'neighbour')
-            centers = [tuple((m[axis][index]+m[axis][index+1])*.0005
-                             for axis, index in zip(('x', 'y', 'z'), cell)) for cell in m['cells']]
-            closure = [[0., 0., 0.] for _ in centers]
-            volume = [0.]*len(centers)
-            for number, (face, owner) in enumerate(zip(faces, owners)):
-                vertices = [points[p] for p in face]
-                first = [vertices[1][d]-vertices[0][d] for d in range(3)]
-                second = [vertices[3][d]-vertices[0][d] for d in range(3)]
-                normal = [first[1]*second[2]-first[2]*second[1],
-                          first[2]*second[0]-first[0]*second[2],
-                          first[0]*second[1]-first[1]*second[0]]
-                center = [sum(v[d] for v in vertices)/4 for d in range(3)]
-                target = centers[neighbors[number]] if number < len(neighbors) else center
-                self.assertGreater(sum(normal[d]*(target[d]-centers[owner][d]) for d in range(3)), 0.)
-                for d in range(3):
-                    closure[owner][d] += normal[d]
-                volume[owner] += sum(normal[d]*center[d] for d in range(3))/3
-                if number < len(neighbors):
-                    neighbor = neighbors[number]
+    def test_written_fitted_mesh_orientation_closure_and_channel_volume(self):
+        for widths in ((1., 1., 1., 1.), (.7, 1.3, 1.5, .8), (1/1.8, 1.8, 1.8, 1/1.8)):
+            g = geometry(widths)
+            m = build_geometry(g, config())
+            with self.subTest(widths=widths), tempfile.TemporaryDirectory() as temp:
+                case = Path(temp)
+                mesh(case, m)
+                poly = case/'constant/polyMesh'
+                points = [tuple(map(float, line[1:-1].split())) for line in (poly/'points').read_text().splitlines()
+                          if re.fullmatch(r'\([^()]+ [^()]+ [^()]+\)', line)]
+                faces = [tuple(map(int, line[2:-1].split())) for line in (poly/'faces').read_text().splitlines()
+                         if line.startswith('4(')]
+                owners, neighbors = scalar_list(poly/'owner'), scalar_list(poly/'neighbour')
+                centers = [tuple(sum(point(m, i+a, j+b, k+c)[d] for a in (0,1) for b in (0,1) for c in (0,1))/8000
+                                 for d in range(3)) for i,j,k in m['cells']]
+                closure = [[0., 0., 0.] for _ in centers]
+                volume = [0.]*len(centers)
+                for number, (face, owner) in enumerate(zip(faces, owners)):
+                    vertices = [points[p] for p in face]
+                    center = tuple(sum(v[d] for v in vertices)/4 for d in range(3))
+                    normal, face_volume = [0.,0.,0.], 0.
+                    # Independent triangle fan integration, including warped
+                    # porous-stack faces; the parallelogram shortcut is invalid.
+                    for first, second in zip(vertices, vertices[1:]+vertices[:1]):
+                        sf = tuple(v/2 for v in cross(subtract(first,center), subtract(second,center)))
+                        tc = tuple((first[d]+second[d]+center[d])/3 for d in range(3))
+                        face_volume += dot(sf,tc)/3
+                        for d in range(3):
+                            normal[d] += sf[d]
+                    target = centers[neighbors[number]] if number < len(neighbors) else center
+                    self.assertGreater(dot(normal,subtract(target,centers[owner])), 0.)
                     for d in range(3):
-                        closure[neighbor][d] -= normal[d]
-                    volume[neighbor] -= sum(normal[d]*center[d] for d in range(3))/3
-            self.assertLess(max(abs(value) for cell in closure for value in cell), 1e-17)
-            self.assertTrue(all(value > 0 for value in volume))
-            self.assertAlmostEqual(sum(volume), .02*.002*.0037338, places=17)
-            self.assertAlmostEqual(m['inlet_areas']['cathodeInlet'], 1e-6, places=16)
-            # Only channels on the longitudinal ends are flow boundaries.
-            for cell, value in enumerate(m['ids']):
-                if value in (1, 7):
-                    self.assertTrue(boundary_patch(m, cell, 0).endswith('Inlet'))
-                    self.assertTrue(boundary_patch(m, cell, 1).endswith('Outlet'))
-                    self.assertEqual(boundary_patch(m, cell, 2), 'externalWalls')
+                        closure[owner][d] += normal[d]
+                    volume[owner] += face_volume
+                    if number < len(neighbors):
+                        neighbor = neighbors[number]
+                        for d in range(3):
+                            closure[neighbor][d] -= normal[d]
+                        volume[neighbor] -= face_volume
+                self.assertLess(max(abs(v) for cell in closure for v in cell), 1e-17)
+                self.assertTrue(all(v > 0 for v in volume))
+                self.assertAlmostEqual(sum(volume), .02*.002*m['z'][-1]*1e-3, places=17)
+                for electrode, material in (('cathode',1), ('anode',7)):
+                    actual = sum(v for v, label in zip(volume,m['ids']) if label == material)
+                    self.assertAlmostEqual(actual, analytic_channel_volume(g,electrode), places=17)
+                    self.assertAlmostEqual(m['inlet_areas'][electrode+'Inlet'], 1e-6, places=16)
+                for cell, material in enumerate(m['ids']):
+                    if material in (1,7):
+                        self.assertTrue(boundary_patch(m,cell,0).endswith('Inlet'))
+                        self.assertTrue(boundary_patch(m,cell,1).endswith('Outlet'))
+                        self.assertEqual(boundary_patch(m,cell,2), 'externalWalls')
 
 
 if __name__ == '__main__':

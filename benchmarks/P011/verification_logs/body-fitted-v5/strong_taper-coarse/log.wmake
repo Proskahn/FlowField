@@ -1,0 +1,2 @@
+Reused source-identical verified OpenFOAM binary.
+{"scope": "Verification harness only; no production solver changes", "origin": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/pilot-003/baseline-coarse", "binary_sha256": "e5186bb4528371850ecf358f36c9b898ce7f1af7cfee06fe972e51eb2f4b7bb8", "all_solver_inputs_identical": true, "image_id": "sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2"}

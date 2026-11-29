@@ -1,0 +1,40 @@
+{
+  "timestamp_utc": "2026-11-29T17:10:13.822409+00:00",
+  "task_status": "complete",
+  "model_revision": "tapered-pemfc-two-phase-v5",
+  "qualified_mesh_ranking_cases": 24,
+  "qualified_extra_stress_and_continuity_cases": 6,
+  "full_software_tests_passed": 502,
+  "all_observed_pair_orders_match": true,
+  "single_and_multi_selected_design_checks_passed": true,
+  "source_files_frozen_and_verified": 20,
+  "archived_supporting_files_verified": 30,
+  "independent_saved_flow_audit_passed": true,
+  "independent_raw_result_arithmetic_passed": true,
+  "plots_rendered_and_visually_inspected": [
+    "mesh-ranking-comparison.png",
+    "mesh-tradeoff-comparison.png"
+  ],
+  "runtime_zip": {
+    "path": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/transfer-v5/p011-v5-runtime.zip",
+    "sha256": "70e0b72fbb33f047733f0f720b2a7965d1b79127f50bcae7e6ddc264c1fe5d56",
+    "bytes": 631836,
+    "entries": 7,
+    "archive_contents_verified": true
+  },
+  "source_patch": {
+    "path": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/p011-body-fitted-v5.patch",
+    "sha256": "358facddbfb1d66d7dcfc3f5be993eda1f33efc06eb7d90d93e46c1937218769",
+    "files": 18,
+    "applied_bytes_match": true
+  },
+  "limitations": [
+    "Selected-design numerical verification only; close pairs remain unresolved.",
+    "Large paper-power discrepancy remains.",
+    "Local Docker OpenCFD v2312 ARM64; native Rivium runtime was not validated.",
+    "Actual checkout P006 deletion unchanged; use verified staged runtime bundle including historical P006 dependency."
+  ],
+  "all_verification_processes_completed": true,
+  "unrelated_ofc_build_container_untouched": true,
+  "no_commits_or_pushes": true
+}

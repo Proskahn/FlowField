@@ -1,0 +1,320 @@
+{
+  "scope": "Three nonproduction CL3 extension diagnostics for the controlled CL1/2/4 study. Excluded from the production ranking matrix.",
+  "status": "complete",
+  "plan_sha256": "d6acbd9df14a0116da52009e3654c59357866c3664a67cd8777f634ddf8515ca",
+  "all_three_mesh_prechecks_passed": true,
+  "source_sha256": {
+    "__init__.py": "8058936c6786df507a6f78468a2345610814c31407ca4b7a1214ff513c2407e1",
+    "case.py": "9dd44065a306faf953ed0319c6ab64ab7fa3e22ddfda6c9dd7ced6f314ee005e",
+    "cli.py": "2f749301e742a29747cc0f46c9e2d1c50446fcdc066762ca884da0e8608eb66a",
+    "config.py": "6a45d556181a8a19f38b0244f72b2daaaba03e798db2cdf025994ae50ac37709",
+    "evaluation.py": "89840d812bffad11f87c7eeef8b6a57de027a354aa4916e33353d36dbf1c01e0",
+    "geometry.py": "132908b57656d030182a4ce481ebff83e5a55349284cb977bd7d7bb5cd8525a0",
+    "metrics.py": "e67006ce9c9a483d0f0b00ec60d22c96154699d126ea7b39f450a8db7c5018d2",
+    "reference.py": "77bc5186745568ab1c76c9022e78192d4418463dc826129b0ea7be36587d1b8e",
+    "runtime.py": "8ffe6cff38c3ea3ce06ab16b763ebe420f03d8b5fecd7cb4368a6a2017ff63e3",
+    "solver/Charge.H": "3106485fc887c9ba0326b507a24f3cc58f5e9f0c91f8c9fa5dfa10b9a8b2caed",
+    "solver/ChargeNewton.H": "19a90b182d51ff1a4724243130f5865fcf7e8e2df4169b03dfdfe2eb2788be08",
+    "solver/Common.H": "37a70c46271dc87ac5066bb719cd3eebe8cb4503aa3f6d27e9fdfa0d5d8e4116",
+    "solver/Gas.H": "2d96cc867dcb8eed233611ba3762b4daad32acc4760792ea8e038c35e15e1a3f",
+    "solver/LiquidFlux.H": "dc117b5e2d9b9b91acd16979157f5331dd8e3a477844abef32c911520112d42e",
+    "solver/Make/files": "ea48732dba2086fe9ecaeab40badf7bf4174c72e76496c5782e7613efb9eaf22",
+    "solver/Make/options": "0e0cf352d95f489a039f0a6eaacb834892a8e363feb909d9f11ebd053cda5091",
+    "solver/NonOrth.H": "c6c85ac2afbe62ee8e456d4775d6e644d36ffdf65b78924bbd5a587234c350bf",
+    "solver/WaterHeat.H": "0e3da25bd32f531f6a0b01f4c8503307cd7301b3f1341d02219c77a84bea67b2",
+    "solver/flowfieldP011Foam.C": "14c62678a782c949668754f38ff11e5aece5e8482525cdbe1dcde2edf636b03d",
+    "study.py": "44c839e069cdcaeb0951b2eced3f6dee606f21f217d1f9fb2e01396dd2be89b6"
+  },
+  "changed_files_against_frozen_production": [
+    "geometry.py"
+  ],
+  "results": [
+    {
+      "cl": 3,
+      "label": "baseline",
+      "status": "ok",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/through-plane-cl3-extension/cl3/baseline",
+      "objective": 139.9807075172809,
+      "cells": 12240,
+      "iteration": 527,
+      "wall_time_s": 144.52200241573155,
+      "output_power_W": 0.0013507038426069083,
+      "current_cathode_A": 0.0033767596065172704,
+      "pressure_drop_Pa": 4.714607815049638,
+      "pumping_power_W": 1.8907247953442505e-06,
+      "immutable_inputs_verified": true,
+      "solver_binary_sha256": "e5186bb4528371850ecf358f36c9b898ce7f1af7cfee06fe972e51eb2f4b7bb8"
+    },
+    {
+      "cl": 3,
+      "label": "GA",
+      "status": "ok",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/through-plane-cl3-extension/cl3/GA",
+      "objective": 174.8956913725759,
+      "cells": 12240,
+      "iteration": 537,
+      "wall_time_s": 207.9024112080224,
+      "output_power_W": 0.001352834023950653,
+      "current_cathode_A": 0.0033820850598766323,
+      "pressure_drop_Pa": 5.899848775423242,
+      "pumping_power_W": 2.3660484193119333e-06,
+      "immutable_inputs_verified": true,
+      "solver_binary_sha256": "e5186bb4528371850ecf358f36c9b898ce7f1af7cfee06fe972e51eb2f4b7bb8"
+    },
+    {
+      "cl": 3,
+      "label": "strong_taper",
+      "status": "ok",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/through-plane-cl3-extension/cl3/strong_taper",
+      "objective": 133.47351362476118,
+      "cells": 12240,
+      "iteration": 523,
+      "wall_time_s": 189.12866341602057,
+      "output_power_W": 0.0013501367081799683,
+      "current_cathode_A": 0.0033753417704499205,
+      "pressure_drop_Pa": 4.493555298262185,
+      "pumping_power_W": 1.802074903145492e-06,
+      "immutable_inputs_verified": true,
+      "solver_binary_sha256": "e5186bb4528371850ecf358f36c9b898ce7f1af7cfee06fe972e51eb2f4b7bb8"
+    },
+    {
+      "cl": 4,
+      "label": "baseline",
+      "status": "ok",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/through-plane-controlled/cl4/baseline",
+      "objective": 139.94356285970122,
+      "cells": 12720,
+      "iteration": 524,
+      "wall_time_s": 250.95074579212815,
+      "output_power_W": 0.0013510596887174942,
+      "current_cathode_A": 0.003377649221793735,
+      "pressure_drop_Pa": 4.714598512650209,
+      "pumping_power_W": 1.89072106475245e-06,
+      "immutable_inputs_verified": true,
+      "solver_binary_sha256": "e5186bb4528371850ecf358f36c9b898ce7f1af7cfee06fe972e51eb2f4b7bb8"
+    },
+    {
+      "cl": 4,
+      "label": "GA",
+      "status": "ok",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/through-plane-controlled/cl4/GA",
+      "objective": 174.84541829417017,
+      "cells": 12720,
+      "iteration": 534,
+      "wall_time_s": 335.88198362477124,
+      "output_power_W": 0.0013532199912144234,
+      "current_cathode_A": 0.0033830499780360583,
+      "pressure_drop_Pa": 5.899835646327197,
+      "pumping_power_W": 2.366043154079191e-06,
+      "immutable_inputs_verified": true,
+      "solver_binary_sha256": "e5186bb4528371850ecf358f36c9b898ce7f1af7cfee06fe972e51eb2f4b7bb8"
+    },
+    {
+      "cl": 4,
+      "label": "strong_taper",
+      "status": "ok",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/through-plane-controlled/cl4/strong_taper",
+      "objective": 133.43693683715065,
+      "cells": 12720,
+      "iteration": 521,
+      "wall_time_s": 319.4159155841917,
+      "output_power_W": 0.0013505044673319424,
+      "current_cathode_A": 0.003376261168329856,
+      "pressure_drop_Pa": 4.493547543114885,
+      "pumping_power_W": 1.802071793056622e-06,
+      "immutable_inputs_verified": true,
+      "solver_binary_sha256": "e5186bb4528371850ecf358f36c9b898ce7f1af7cfee06fe972e51eb2f4b7bb8"
+    }
+  ],
+  "changes": [
+    {
+      "label": "baseline",
+      "first_cl": 3,
+      "second_cl": 4,
+      "relative_changes_percent": {
+        "output_power_W": 0.026345235673508327,
+        "pressure_drop_Pa": -0.00019731014315738094,
+        "pumping_power_W": -0.00019731014315738094,
+        "objective": -0.026535554962170416
+      }
+    },
+    {
+      "label": "GA",
+      "first_cl": 3,
+      "second_cl": 4,
+      "relative_changes_percent": {
+        "output_power_W": 0.028530274737126327,
+        "pressure_drop_Pa": -0.00022253275541173068,
+        "pumping_power_W": -0.0002225327554228329,
+        "objective": -0.02874460657731337
+      }
+    },
+    {
+      "label": "strong_taper",
+      "first_cl": 3,
+      "second_cl": 4,
+      "relative_changes_percent": {
+        "output_power_W": 0.02723866033313982,
+        "pressure_drop_Pa": -0.00017258377355000576,
+        "pumping_power_W": -0.00017258377355000576,
+        "objective": -0.02740377968423191
+      }
+    }
+  ],
+  "pairwise_diagnostics": [
+    {
+      "first": "baseline",
+      "second": "GA",
+      "metric": "objective",
+      "first_minus_second_by_CL": {
+        "3": -34.91498385529499,
+        "4": -34.901855434468956
+      },
+      "CL3_to_CL4_shifts": {
+        "baseline": -0.0371446575796881,
+        "GA": -0.05027307840572348
+      },
+      "sum_absolute_CL3_to_CL4_shifts": 0.08741773598541158,
+      "same_order_CL3_CL4": true,
+      "resolved_by_unchanged_sum_absolute_shifts_rule": true,
+      "pairwise_contrast_change_CL3_to_CL4": 0.01312842082603538
+    },
+    {
+      "first": "baseline",
+      "second": "GA",
+      "metric": "output_power_W",
+      "first_minus_second_by_CL": {
+        "3": -2.1301813437446353e-06,
+        "4": -2.160302496929164e-06
+      },
+      "CL3_to_CL4_shifts": {
+        "baseline": 3.558461105859518e-07,
+        "GA": 3.8596726377048036e-07
+      },
+      "sum_absolute_CL3_to_CL4_shifts": 7.418133743564322e-07,
+      "same_order_CL3_CL4": true,
+      "resolved_by_unchanged_sum_absolute_shifts_rule": true,
+      "pairwise_contrast_change_CL3_to_CL4": -3.012115318452857e-08
+    },
+    {
+      "first": "baseline",
+      "second": "GA",
+      "metric": "pumping_power_W",
+      "first_minus_second_by_CL": {
+        "3": -4.753236239676828e-07,
+        "4": -4.7532208932674116e-07
+      },
+      "CL3_to_CL4_shifts": {
+        "baseline": -3.730591800510689e-12,
+        "GA": -5.2652327421421664e-12
+      },
+      "sum_absolute_CL3_to_CL4_shifts": 8.995824542652856e-12,
+      "same_order_CL3_CL4": true,
+      "resolved_by_unchanged_sum_absolute_shifts_rule": true,
+      "pairwise_contrast_change_CL3_to_CL4": 1.5346409416314773e-12
+    },
+    {
+      "first": "baseline",
+      "second": "strong_taper",
+      "metric": "objective",
+      "first_minus_second_by_CL": {
+        "3": 6.507193892519723,
+        "4": 6.506626022550563
+      },
+      "CL3_to_CL4_shifts": {
+        "baseline": -0.0371446575796881,
+        "strong_taper": -0.03657678761052807
+      },
+      "sum_absolute_CL3_to_CL4_shifts": 0.07372144519021617,
+      "same_order_CL3_CL4": true,
+      "resolved_by_unchanged_sum_absolute_shifts_rule": true,
+      "pairwise_contrast_change_CL3_to_CL4": -0.0005678699691600286
+    },
+    {
+      "first": "baseline",
+      "second": "strong_taper",
+      "metric": "output_power_W",
+      "first_minus_second_by_CL": {
+        "3": 5.671344269399942e-07,
+        "4": 5.552213855517744e-07
+      },
+      "CL3_to_CL4_shifts": {
+        "baseline": 3.558461105859518e-07,
+        "strong_taper": 3.677591519741716e-07
+      },
+      "sum_absolute_CL3_to_CL4_shifts": 7.236052625601234e-07,
+      "same_order_CL3_CL4": true,
+      "resolved_by_unchanged_sum_absolute_shifts_rule": false,
+      "pairwise_contrast_change_CL3_to_CL4": -1.1913041388219789e-08
+    },
+    {
+      "first": "baseline",
+      "second": "strong_taper",
+      "metric": "pumping_power_W",
+      "first_minus_second_by_CL": {
+        "3": 8.864989219875842e-08,
+        "4": 8.864927169582803e-08
+      },
+      "CL3_to_CL4_shifts": {
+        "baseline": -3.730591800510689e-12,
+        "strong_taper": -3.11008887011987e-12
+      },
+      "sum_absolute_CL3_to_CL4_shifts": 6.840680670630559e-12,
+      "same_order_CL3_CL4": true,
+      "resolved_by_unchanged_sum_absolute_shifts_rule": true,
+      "pairwise_contrast_change_CL3_to_CL4": -6.20502930390819e-13
+    },
+    {
+      "first": "GA",
+      "second": "strong_taper",
+      "metric": "objective",
+      "first_minus_second_by_CL": {
+        "3": 41.422177747814715,
+        "4": 41.40848145701952
+      },
+      "CL3_to_CL4_shifts": {
+        "GA": -0.05027307840572348,
+        "strong_taper": -0.03657678761052807
+      },
+      "sum_absolute_CL3_to_CL4_shifts": 0.08684986601625155,
+      "same_order_CL3_CL4": true,
+      "resolved_by_unchanged_sum_absolute_shifts_rule": true,
+      "pairwise_contrast_change_CL3_to_CL4": -0.01369629079519541
+    },
+    {
+      "first": "GA",
+      "second": "strong_taper",
+      "metric": "output_power_W",
+      "first_minus_second_by_CL": {
+        "3": 2.6973157706846294e-06,
+        "4": 2.7155238824809382e-06
+      },
+      "CL3_to_CL4_shifts": {
+        "GA": 3.8596726377048036e-07,
+        "strong_taper": 3.677591519741716e-07
+      },
+      "sum_absolute_CL3_to_CL4_shifts": 7.53726415744652e-07,
+      "same_order_CL3_CL4": true,
+      "resolved_by_unchanged_sum_absolute_shifts_rule": true,
+      "pairwise_contrast_change_CL3_to_CL4": 1.8208111796308782e-08
+    },
+    {
+      "first": "GA",
+      "second": "strong_taper",
+      "metric": "pumping_power_W",
+      "first_minus_second_by_CL": {
+        "3": 5.639735161664412e-07,
+        "4": 5.639713610225692e-07
+      },
+      "CL3_to_CL4_shifts": {
+        "GA": -5.2652327421421664e-12,
+        "strong_taper": -3.11008887011987e-12
+      },
+      "sum_absolute_CL3_to_CL4_shifts": 8.375321612262037e-12,
+      "same_order_CL3_CL4": true,
+      "resolved_by_unchanged_sum_absolute_shifts_rule": true,
+      "pairwise_contrast_change_CL3_to_CL4": -2.1551438720222963e-12
+    }
+  ],
+  "interpretation": "Qualified controlled through-plane diagnostics only. The original absolute-shift criterion is unchanged. Stable pair order alone is insufficient to resolve a power ranking, and these cases do not replace a full axial/transverse mesh study."
+}

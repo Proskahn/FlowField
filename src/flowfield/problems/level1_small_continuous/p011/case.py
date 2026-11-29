@@ -8,7 +8,7 @@ from ....evaluation import write_json
 from .config import DOI,MODEL_REVISION,decode
 from .geometry import build_geometry,mesh,field,write,FLUID,PATCHES
 
-SOLVER_INPUTS=('flowfieldP011Foam.C','Common.H','Charge.H','ChargeNewton.H','Gas.H','WaterHeat.H','Make/files','Make/options')
+SOLVER_INPUTS=('flowfieldP011Foam.C','Common.H','NonOrth.H','LiquidFlux.H','Charge.H','ChargeNewton.H','Gas.H','WaterHeat.H','Make/files','Make/options')
 INITIAL=('material','p','T','s','lambda','yr','yw','phiS','phiE','U')
 INPUTS=({'0/'+v for v in INITIAL}|{'solver/'+v for v in SOLVER_INPUTS}
  |{'constant/polyMesh/'+v for v in ('points','faces','owner','neighbour','boundary','cellZones','faceZones')}
@@ -53,15 +53,19 @@ writeControl timeStep; writeInterval {config.write_interval}; purgeWrite 2;
 writeFormat ascii; writePrecision 14; writeCompression off;
 timeFormat general; timePrecision 10; runTimeModifiable false;
 ''')
-    write(case/'system/fvSchemes','ddtSchemes { default steadyState; }\ngradSchemes { default Gauss linear; }\ndivSchemes { default none; }\nlaplacianSchemes { default Gauss linear corrected; }\ninterpolationSchemes { default linear; }\nsnGradSchemes { default corrected; }\nfluxRequired { default no; }\n')
+    write(case/'system/fvSchemes','ddtSchemes { default steadyState; }\ngradSchemes { default leastSquares; }\ndivSchemes { default none; }\nlaplacianSchemes { default Gauss linear corrected; }\ninterpolationSchemes { default linear; }\nsnGradSchemes { default corrected; }\nfluxRequired { default no; }\n')
     write(case/'system/fvSolution','solvers {}\n')
-    write(case/'system/meshQualityDict','maxNonOrtho 10; maxBoundarySkewness 1; maxInternalSkewness 1; maxConcave 80; minVol 1e-20; minTetQuality 1e-12; minArea 1e-20; minTwist 0.02; minDeterminant 0.0001; minFaceWeight 0.1; minVolRatio 0.01; minTriangleTwist -1; nSmoothScale 4; errorReduction 0.75;\n')
+    # The fitted mesh uses explicitly corrected non-orthogonal fluxes. The
+    # old 10-degree cap belonged to the orthogonal staircase formulation;
+    # 65 degrees is the bounded quality policy for this corrected method.
+    # Skewness, face weights, positive volume and all physical gates remain.
+    write(case/'system/meshQualityDict','maxNonOrtho 65; maxBoundarySkewness 1; maxInternalSkewness 1; maxConcave 80; minVol 1e-20; minTetQuality 1e-12; minArea 1e-20; minTwist 0.02; minDeterminant 0.0001; minFaceWeight 0.1; minVolRatio 0.01; minTriangleTwist -1; nSmoothScale 4; errorReduction 0.75;\n')
     for name in SOLVER_INPUTS:
         dest=case/'solver'/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(Path(__file__).parent/'solver'/name,dest)
     write_json(case/'design.json',g)
     manifest=dict(problem='P011',model_revision=MODEL_REVISION,paper_doi=DOI,paper_validated=False,
         design_geometry=g,config=config.to_dict(),config_sha256=config.fingerprint,cells=len(mat),
-        mesh_description='Orthogonal 3D staircase on an anchored transverse lattice with local endpoint fitting; reciprocal endpoint heights. Geometric and mesh convergence remain separate verification requirements.',
+        mesh_description='Conformal 3D body-fitted tapered channels with fixed mesh topology at each resolution, reciprocal endpoint heights, and conservative non-orthogonal flux corrections. Mesh convergence remains a separate verification requirement.',
         geometry_source_sha256=hashlib.sha256((Path(__file__).parent/'geometry.py').read_bytes()).hexdigest(),
         inlet_areas_m2=m['inlet_areas'],geometry_diagnostics=m['approximation'],input_sha256={name:hashlib.sha256((case/name).read_bytes()).hexdigest() for name in sorted(INPUTS)})
     write_json(case/'case.json',manifest);(case/'P011.foam').touch();return case

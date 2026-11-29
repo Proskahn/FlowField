@@ -2,19 +2,28 @@
 #include "Common.H"
 inline void Model::flow()
 {
- label nc=mesh.nCells(),nch=0;labelList node(nc,-1);forAll(mat,c)if(channel(c))node[c]=nch++;
+ label nc=mesh.nCells(),nch=0,nf=faces.size();labelList node(nc,-1);forAll(mat,c)if(channel(c))node[c]=nch++;
  std::vector<Triplet> trip;Vec diagonal=Vec::Zero(nch);std::array<Vec,3> rhs;
  for(auto& b:rhs)b=Vec::Zero(nch);
  auto inletU=[&](const Face& f){return -f.normal*feed(f.o)/(par("outlet_pressure")/(RGAS*par("temperature_K"))*inletArea(f.patch));};
- for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];bool co=channel(f.o),cn=f.n>=0&&channel(f.n);if(!co&&!cn)continue;
+ boolList velocityFixed(nf,false);std::array<scalarField,3> velocityBC,velocityCorrection;std::array<vectorField,3> gradU;
+ for(int d=0;d<3;d++){velocityBC[d].setSize(nf,0);velocityCorrection[d].setSize(nf,0);}
+ for(label i=0;i<nf;i++){const auto& f=faces[i];bool co=channel(f.o),cn=f.n>=0&&channel(f.n);
+  if(co==cn||(f.n<0&&f.kind==2))continue;velocityFixed[i]=true;vector bc=vector::zero;
+  if(f.n<0&&f.kind==1)bc=inletU(f);else{label other=co?f.n:f.o;if(other>=0&&gas(other))bc=U[other];}
+  for(int d=0;d<3;d++)velocityBC[d][i]=bc[d];}
+ for(int d=0;d<3;d++){scalarField component(nc,0);forAll(mat,c)component[c]=U[c][d];
+  gradU[d]=gradient("velocity-"+std::to_string(d),component,node,velocityBC[d],velocityFixed,nullptr,&mu);}
+ for(label i=0;i<nf;i++){const auto& f=faces[i];bool co=channel(f.o),cn=f.n>=0&&channel(f.n);if(!co&&!cn)continue;
   scalar mass=gasQ[i]/faceC(f)*(gasQ[i]>=0||f.n<0?rho[f.o]:rho[f.n]);
   if(co&&cn){label a=node[f.o],b=node[f.n];scalar k=f.area/(f.dO/mu[f.o]+f.dN/mu[f.n]);
    diagonal[a]+=k+max(mass,0.);diagonal[b]+=k+max(-mass,0.);trip.emplace_back(a,b,-k+min(mass,0.));trip.emplace_back(b,a,-k-max(mass,0.));
-  }else{label c=co?f.o:f.n,a=node[c];scalar d=co?f.dO:f.dN,q=co?mass:-mass;
+   for(int d=0;d<3;d++){scalar e=k*tangentJump(f,gradU[d]);velocityCorrection[d][i]=e;rhs[d][a]-=e;rhs[d][b]+=e;}
+  }else{label c=co?f.o:f.n,a=node[c];scalar distance=co?f.dO:f.dN,q=co?mass:-mass;
    if(f.n<0&&f.kind==2){diagonal[a]+=max(q,0.);continue;}
-   vector bc=vector::zero;if(f.n<0&&f.kind==1)bc=inletU(f);
-   else{label other=co?f.n:f.o;if(other>=0&&gas(other))bc=U[other];}
-   scalar k=mu[c]*f.area/d;diagonal[a]+=k+max(q,0.);for(int dim=0;dim<3;dim++)rhs[dim][a]+=(k-min(q,0.))*bc[dim];
+   scalar k=mu[c]*f.area/distance;diagonal[a]+=k+max(q,0.);
+   for(int d=0;d<3;d++){scalar e=k*(gradU[d][c]&(co?f.tO:f.tN));velocityCorrection[d][i]=e;
+    rhs[d][a]+=(k-min(q,0.))*velocityBC[d][i]-e;}
   }
  }
  for(label a=0;a<nch;a++)trip.emplace_back(a,a,diagonal[a]);SparseMatrix A(nch,nch);A.setFromTriplets(trip.begin(),trip.end());
@@ -24,32 +33,47 @@ inline void Model::flow()
   Vec u=momentum.solve(b),off=A*u-diagonal.cwiseProduct(u);
   forAll(mat,c)if(channel(c)){label a=node[c];rAU[c]=mesh.V()[c]*relax/diagonal[a];H[c][d]=(rhs[d][a]+(1/relax-1)*diagonal[a]*old[a]-off[a])*relax/diagonal[a];}}
  forAll(mat,c)if(gas(c)&&!channel(c))rAU[c]=K[c]*std::pow(max(1-s[c],1e-6),3)/(sqr(eps[c])*mu[c]);
- trip.clear();Vec pd=Vec::Zero(ng),pr=Vec::Zero(ng);scalarField coeff(faces.size(),0),hf(faces.size(),0);
+ trip.clear();Vec pd=Vec::Zero(ng),baseRhs=Vec::Zero(ng);scalarField coeff(nf,0),hf(nf,0),pressureBC(nf,0),normal(nf,0);boolList pressureFixed(nf,false);
  forAll(mat,c)if(gas(c)){scalar reaction=cl(c)?-mag(iv[c])/((anode(c)?2:4)*FARADAY):0;
-  pr[gasNode[c]]=(reaction-phaseRate[c]-sorbRate[c])*mesh.V()[c];}
- for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];if(!gas(f.o)||(f.n>=0&&!gas(f.n))||f.kind==3)continue;
-  label a=gasNode[f.o];if(f.kind==1){pr[a]+=feed(f.o)*f.area/inletArea(f.patch);continue;}
+  baseRhs[gasNode[c]]=(reaction-phaseRate[c]-sorbRate[c])*mesh.V()[c];}
+ for(label i=0;i<nf;i++){const auto& f=faces[i];bool go=gas(f.o),gn=f.n>=0&&gas(f.n);
+  if(go!=gn){label c=go?f.o:f.n;if(c>=0&&gas(c))normal[i]=(H[c]&f.normal)/rAU[c];}
+  if(!go||(f.n>=0&&!gn)||f.kind==3)continue;
+  label a=gasNode[f.o];if(f.kind==1){baseRhs[a]+=feed(f.o)*f.area/inletArea(f.patch);
+   normal[i]+=feed(f.o)/(inletArea(f.patch)*faceC(f)*rAU[f.o]);continue;}
+  if(f.kind==2)pressureFixed[i]=true;
   scalar ro=f.dO/rAU[f.o],rn=f.n>=0?f.dN/rAU[f.n]:0;
   coeff[i]=faceC(f)*f.area/(ro+rn);hf[i]=coeff[i]*(ro*(H[f.o]&f.normal)+(f.n>=0?rn*(H[f.n]&f.normal):0));
-  pd[a]+=coeff[i];pr[a]-=hf[i];if(f.n>=0){label b=gasNode[f.n];pd[b]+=coeff[i];pr[b]+=hf[i];trip.emplace_back(a,b,-coeff[i]);trip.emplace_back(b,a,-coeff[i]);}}
- for(label a=0;a<ng;a++)trip.emplace_back(a,a,pd[a]);SparseMatrix P(ng,ng);P.setFromTriplets(trip.begin(),trip.end());LinearBlock pressure(P,direct());Vec answer=pressure.solve(pr);
- forAll(mat,c)if(gas(c))p[c]=answer[gasNode[c]];
- gasResidual=(P*answer-pr).lpNorm<1>()/max(pr.lpNorm<1>(),1e-12);gradP=vector::zero;vectorField qv(nc,vector::zero);
- for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];gasQ[i]=0;
-  bool active=gas(f.o)&&(f.n<0||gas(f.n));
-  if(active){if(f.kind==1)gasQ[i]=-feed(f.o)*f.area/inletArea(f.patch);
-   else if(f.kind!=3)gasQ[i]=coeff[i]*(p[f.o]-(f.n>=0?p[f.n]:0))+hf[i];}
-  for(int side=0;side<2;side++){label c=side?f.n:f.o;if(c<0||!gas(c))continue;
-   scalar sign=side?-1:1,d=side?f.dN:f.dO,pf=p[c];
-   if(active&&f.kind!=3)pf=p[c]+d*((H[c]&(sign*f.normal))-sign*gasQ[i]/(faceC(f)*f.area))/rAU[c];
-   gradP[c]+=sign*f.area*f.normal*pf/mesh.V()[c];qv[c]+=gasQ[i]/faceC(f)*d*f.normal/mesh.V()[c];
-   if(f.patch>=0)p.boundaryFieldRef()[f.patch][f.index]=pf;
-  }
+  pd[a]+=coeff[i];baseRhs[a]-=hf[i];if(f.n>=0){label b=gasNode[f.n];pd[b]+=coeff[i];baseRhs[b]+=hf[i];trip.emplace_back(a,b,-coeff[i]);trip.emplace_back(b,a,-coeff[i]);}}
+ for(label a=0;a<ng;a++)trip.emplace_back(a,a,pd[a]);SparseMatrix P(ng,ng);P.setFromTriplets(trip.begin(),trip.end());LinearBlock pressure(P,direct());
+ Vec answer(ng);forAll(mat,c)if(gas(c))answer[gasNode[c]]=p[c];
+ scalarField pressureCorrection(nf,0);
+ auto refreshPressure=[&](){gradP=gradient("pressure",p.primitiveField(),gasNode,pressureBC,pressureFixed,&normal,&rAU,&H);
+  Vec div=Vec::Zero(ng);for(label i=0;i<nf;i++)if(coeff[i]){const auto& f=faces[i];pressureCorrection[i]=coeff[i]*tangentJump(f,gradP);
+   div[gasNode[f.o]]+=pressureCorrection[i];if(f.n>=0)div[gasNode[f.n]]-=pressureCorrection[i];}return div;};
+ for(int nonOrth=0;nonOrth<100;nonOrth++){
+  Vec correction=refreshPressure(),previous=answer;answer=pressure.solve(baseRhs-correction);
+  forAll(mat,c)if(gas(c))p[c]=answer[gasNode[c]];
+  correction=refreshPressure();gasResidual=(P*answer-baseRhs+correction).lpNorm<1>()/max(baseRhs.lpNorm<1>(),1e-12);
+  if(gasResidual<1e-9)break;
+  if(nonOrth==99){if(gasResidual>=1e-7)FatalErrorInFunction<<"Pressure nonorthogonal correction did not converge: "<<gasResidual<<exit(FatalError);break;}
+  answer=.7*answer+.3*previous;forAll(mat,c)if(gas(c))p[c]=answer[gasNode[c]];
  }
- forAll(mat,c)U[c]=channel(c)?H[c]-rAU[c]*gradP[c]:gas(c)?qv[c]:vector::zero;
+ for(label i=0;i<nf;i++){const auto& f=faces[i];gasQ[i]=0;bool active=gas(f.o)&&(f.n<0||gas(f.n));
+  if(active){if(f.kind==1)gasQ[i]=-feed(f.o)*f.area/inletArea(f.patch);
+   else if(f.kind!=3)gasQ[i]=coeff[i]*(p[f.o]-(f.n>=0?p[f.n]:0))+hf[i]+pressureCorrection[i];}
+  if(f.patch>=0&&gas(f.o))p.boundaryFieldRef()[f.patch][f.index]=f.kind==2?0:p[f.o]+(gradP[f.o]&f.tO)+f.dO*normal[i];
+ }
+ // The same reconstructed pressure gradient closes both channel momentum
+ // and Darcy momentum in the porous regions; no orthogonal-box identity is used.
+ forAll(mat,c)U[c]=gas(c)?H[c]-rAU[c]*gradP[c]:vector::zero;
  scalar numerator=0,denominator=0;
- for(int d=0;d<3;d++){Vec u(nch),force(nch);forAll(mat,c)if(channel(c)){u[node[c]]=U[c][d];force[node[c]]=mesh.V()[c]*gradP[c][d];}
-  numerator+=(A*u-rhs[d]+force).lpNorm<1>();denominator+=rhs[d].lpNorm<1>()+force.lpNorm<1>()+diagonal.cwiseProduct(u).lpNorm<1>();}
+ for(int d=0;d<3;d++){Vec u(nch),force(nch);scalarField component(nc,0);forAll(mat,c){component[c]=U[c][d];if(channel(c)){u[node[c]]=U[c][d];force[node[c]]=mesh.V()[c]*gradP[c][d];}}
+  auto fresh=gradient("velocity-"+std::to_string(d),component,node,velocityBC[d],velocityFixed,nullptr,&mu);Vec residual=A*u-rhs[d]+force;
+  for(label i=0;i<nf;i++){const auto& f=faces[i];bool co=channel(f.o),cn=f.n>=0&&channel(f.n);
+   if(co&&cn){scalar k=f.area/(f.dO/mu[f.o]+f.dN/mu[f.n]),e=k*tangentJump(f,fresh)-velocityCorrection[d][i];residual[node[f.o]]+=e;residual[node[f.n]]-=e;}
+   else if((co||cn)&&velocityFixed[i]){label c=co?f.o:f.n;scalar k=mu[c]*f.area/(co?f.dO:f.dN);residual[node[c]]+=k*(fresh[c]&(co?f.tO:f.tN))-velocityCorrection[d][i];}}
+  numerator+=residual.lpNorm<1>();denominator+=rhs[d].lpNorm<1>()+force.lpNorm<1>()+diagonal.cwiseProduct(u).lpNorm<1>();}
  momentumResidual=numerator/max(denominator,1e-15);U.correctBoundaryConditions();
  for(const auto& f:faces)if(f.kind==1)U.boundaryFieldRef()[f.patch][f.index]=inletU(f);
 }

@@ -1,0 +1,107 @@
+{
+  "date": "2026-11-29",
+  "scope": "Read-only comparison of final v5 against frozen initial v4 source. No production modifications, CFD or runtime preflight.",
+  "material_findings": [],
+  "changed_frozen_files": [
+    "config.py",
+    "geometry.py"
+  ],
+  "checks": {
+    "all_20_production_isolated_and_wheel_files_match_v5_manifest": true,
+    "remaining_18_p011_files_byte_identical_to_v4": true,
+    "all_10_solver_inputs_byte_identical_to_v4": true,
+    "config_AST_identical_except_MODEL_REVISION": true,
+    "geometry_AST_identical_except_MESH_POLICY_and_RESOLUTION": true,
+    "physics_constants_and_default_dataclass_unchanged": true,
+    "objective_extraction_and_acceptance_unchanged": true,
+    "mesh_quality_gates_unchanged": true,
+    "charge_Newton_and_coupled_convergence_gates_unchanged": true
+  },
+  "changes": {
+    "model_revision": [
+      "tapered-pemfc-two-phase-v4",
+      "tapered-pemfc-two-phase-v5"
+    ],
+    "mesh_policy": [
+      "body-fitted-fixed-topology-v1",
+      "body-fitted-fixed-topology-v2"
+    ],
+    "resolution": {
+      "coarse": {
+        "v4": [
+          20,
+          8,
+          2,
+          8,
+          4,
+          3,
+          1,
+          2
+        ],
+        "v5": [
+          20,
+          8,
+          2,
+          8,
+          4,
+          4,
+          2,
+          3
+        ]
+      },
+      "medium": {
+        "v4": [
+          32,
+          12,
+          3,
+          12,
+          6,
+          4,
+          1,
+          3
+        ],
+        "v5": [
+          32,
+          12,
+          3,
+          12,
+          6,
+          6,
+          3,
+          4
+        ]
+      },
+      "fine": {
+        "v4": [
+          48,
+          16,
+          4,
+          16,
+          8,
+          5,
+          2,
+          4
+        ],
+        "v5": [
+          48,
+          16,
+          4,
+          16,
+          8,
+          8,
+          4,
+          5
+        ]
+      }
+    }
+  },
+  "old_reports_preserved_under_initial_policy_sha256": {
+    "packaging-immutable-verification.json": "e074875a444afaf7c687d972d4eb8b10abfbea02f20f76d636ce112836cddbd3",
+    "final-solver-patch-review.json": "47ed7b4cd3ebebc525496b095efcb6854c35cc3947563724900ed34f6da7d05d"
+  },
+  "exact_source_diff": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/packaging-audit-v5/v4-to-v5-source.diff",
+  "interpretation_limits": [
+    "This verifies packaging, immutable-case enforcement and unchanged physics/acceptance; mesh convergence and ranking evidence belongs to the separate v5 CFD matrix.",
+    "The isolated wheel includes the explicitly documented historical P006 dependency; the actual checkout P006 directory remains absent."
+  ]
+}

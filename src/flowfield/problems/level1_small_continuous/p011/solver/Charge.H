@@ -13,21 +13,61 @@ inline void Model::charge(scalar voltage)
    pref[c]=base*std::pow(max(1-s[c],1e-12),1.5)*std::pow(max(ct[c]*yr[c]/cref,1e-16),par("concentration_exponent"));
    beta[c]=par("transfer_coefficient")*FARADAY/(RGAS*T[c]);}
  }
- struct Edge{label a,b,o,n,f;scalar k;};std::vector<Edge> edges;
- Vec diag=Vec::Zero(nn),injection=Vec::Zero(nn),x(nn);
+ struct Edge{label a,b,o,n,f,type;scalar k;};std::vector<Edge> edges;
+ Vec diag=Vec::Zero(nn),x(nn);
  forAll(mat,c){if(sn[c]>=0)x[sn[c]]=phiS[c];if(en[c]>=0)x[en[c]]=phiE[c];}
  for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];label o=f.o,n=f.n;
   if(n>=0){for(int type=0;type<2;type++){const auto& node=type?en:sn;const auto& k=type?sigmaE:sigmaS;
-   if(node[o]>=0&&node[n]>=0)edges.push_back({node[o],node[n],o,n,type?i:-1,f.area/(f.dO/k[o]+f.dN/k[n])});}}
+   if(node[o]>=0&&node[n]>=0)edges.push_back({node[o],node[n],o,n,i,type,f.area/(f.dO/k[o]+f.dN/k[n])});}}
   else if(f.kind==3&&sn[o]>=0){word name=mesh.boundary()[f.patch].name();
-   if(name=="anodeTerminal"||name=="cathodeTerminal"){scalar k=sigmaS[o]*f.area/f.dO;diag[sn[o]]+=k;injection[sn[o]]+=k*(name=="cathodeTerminal"?voltage:0);}}
+   if(name=="anodeTerminal"||name=="cathodeTerminal"){scalar k=sigmaS[o]*f.area/f.dO;diag[sn[o]]+=k;}}
  }
+ boolList terminal(faces.size(),false),sealed(faces.size(),false);scalarField terminalValue(faces.size(),0),zero(faces.size(),0);
+ for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];if(f.n<0&&f.kind==3){word name=mesh.boundary()[f.patch].name();
+  terminal[i]=name=="anodeTerminal"||name=="cathodeTerminal";terminalValue[i]=name=="cathodeTerminal"?voltage:0;}}
+ scalarField edgeCorrection(edges.size(),0),terminalCorrection(faces.size(),0);Vec correction=Vec::Zero(nn);
+ auto updateCorrections=[&](const Vec& v){scalarField vs(nc,0),ve(nc,0);forAll(mat,c){if(sn[c]>=0)vs[c]=v[sn[c]];if(en[c]>=0)ve[c]=v[en[c]];}
+  auto gs=gradient("charge-electronic",vs,sn,terminalValue,terminal,nullptr,&sigmaS),ge=gradient("charge-ionic",ve,en,zero,sealed,nullptr,&sigmaE);correction.setZero();
+  for(label j=0;j<label(edges.size());j++){const auto& e=edges[j];edgeCorrection[j]=e.k*tangentJump(faces[e.f],e.type?ge:gs);
+   correction[e.a]+=edgeCorrection[j];correction[e.b]-=edgeCorrection[j];}
+  for(label j=0;j<label(faces.size());j++){const auto& f=faces[j];terminalCorrection[j]=0;if(terminal[j]&&sn[f.o]>=0){
+   terminalCorrection[j]=sigmaS[f.o]*f.area/f.dO*(gs[f.o]&f.tO);correction[sn[f.o]]+=terminalCorrection[j];}}
+ };
+ // Least-squares reconstruction is a linear operator on cell potentials.
+ // Differentiate its complete stencil exactly, so Newton solves the actual
+ // corrected charge equations in one block rather than repeatedly converging
+ // a frozen two-point approximation in an inner defect-correction loop.
+ updateCorrections(x);std::vector<Triplet> diffusionJacobian;
+ for(label i=0;i<nn;i++)diffusionJacobian.emplace_back(i,i,diag[i]);
+ for(const auto& e:edges){diffusionJacobian.emplace_back(e.a,e.a,e.k);diffusionJacobian.emplace_back(e.b,e.b,e.k);
+  diffusionJacobian.emplace_back(e.a,e.b,-e.k);diffusionJacobian.emplace_back(e.b,e.a,-e.k);
+  const auto& stencil=*gradientStencils[e.type?"charge-ionic":"charge-electronic"];const auto& node=e.type?en:sn;
+  auto add=[&](int cell,double coefficient){diffusionJacobian.emplace_back(e.a,node[cell],coefficient);diffusionJacobian.emplace_back(e.b,node[cell],-coefficient);};
+  stencil.projectedDerivative(e.o,eigenVector(e.k*faces[e.f].tO),add);
+  stencil.projectedDerivative(e.n,eigenVector(-e.k*faces[e.f].tN),add);
+ }
+ const auto& electronicStencil=*gradientStencils["charge-electronic"];
+ for(label j=0;j<label(faces.size());j++){const auto& f=faces[j];if(terminal[j]&&sn[f.o]>=0){
+  scalar k=sigmaS[f.o]*f.area/f.dO;
+  electronicStencil.projectedDerivative(f.o,eigenVector(k*f.tO),[&](int cell,double coefficient){diffusionJacobian.emplace_back(sn[f.o],sn[cell],coefficient);});}}
+ // Merge repeated extended-stencil entries once per coupled iteration.
+ // Subsequent Newton assemblies only copy this compact linear block.
+ {SparseMatrix compact(nn,nn);compact.setFromTriplets(diffusionJacobian.begin(),diffusionJacobian.end());
+  std::vector<Triplet> unique;unique.reserve(compact.nonZeros());
+  for(int j=0;j<compact.outerSize();j++)for(SparseMatrix::InnerIterator entry(compact,j);entry;++entry)
+   if(entry.value()!=0.)unique.emplace_back(entry.row(),entry.col(),entry.value());
+  diffusionJacobian.swap(unique);}
  auto assemble=[&](const Vec& v,Vec& residual,std::vector<Triplet>* jac){
-  residual=diag.cwiseProduct(v)-injection;
-  if(jac)for(label i=0;i<nn;i++)jac->emplace_back(i,i,diag[i]);
+  updateCorrections(v);
+  residual=correction;
+  // Form small voltage differences before multiplying by the large plate
+  // conductance, avoiding cancellation between two large terminal currents.
+  for(label j=0;j<label(faces.size());j++){const auto& f=faces[j];if(terminal[j]&&sn[f.o]>=0)
+   residual[sn[f.o]]+=sigmaS[f.o]*f.area/f.dO*(v[sn[f.o]]-terminalValue[j]);}
+  if(jac)*jac=diffusionJacobian;
   auto link=[&](label a,label b,scalar q,scalar d){residual[a]+=q;residual[b]-=q;
    if(jac){jac->emplace_back(a,a,d);jac->emplace_back(b,b,d);jac->emplace_back(a,b,-d);jac->emplace_back(b,a,-d);}};
-  for(const auto& e:edges)link(e.a,e.b,e.k*(v[e.a]-v[e.b]),e.k);
+  for(const auto& e:edges){scalar q=e.k*(v[e.a]-v[e.b]);residual[e.a]+=q;residual[e.b]-=q;}
   forAll(mat,c)if(cl(c)){scalar eta=v[sn[c]]-v[en[c]]-(anode(c)?0:par("open_circuit_voltage"));
    scalar arg=min(max(beta[c]*eta,-50.),50.);
    link(sn[c],en[c],p011Charge::rate(pref[c],arg)*mesh.V()[c],p011Charge::slope(pref[c],beta[c],arg)*mesh.V()[c]);}
@@ -48,9 +88,10 @@ inline void Model::charge(scalar voltage)
  forAll(mat,c){if(sn[c]>=0)phiS[c]=x[sn[c]];if(en[c]>=0)phiE[c]=x[en[c]];
   if(cl(c)){scalar eta=phiS[c]-phiE[c]-(anode(c)?0:par("open_circuit_voltage"));
    iv[c]=p011Charge::rate(pref[c],min(max(beta[c]*eta,-50.),50.));heat[c]=iv[c]*eta+mag(iv[c])*.5*(par("thermoneutral_voltage")-par("open_circuit_voltage")-MW*par("latent_heat")/(2*FARADAY));}}
- for(const auto& e:edges){scalar d=x[e.a]-x[e.b],power=e.k*d*d;heat[e.o]+=.5*power/mesh.V()[e.o];heat[e.n]+=.5*power/mesh.V()[e.n];if(e.f>=0)ionicQ[e.f]=e.k*d;}
- for(const auto& f:faces)if(f.n<0&&f.kind==3&&sn[f.o]>=0){word name=mesh.boundary()[f.patch].name();
+ for(label j=0;j<label(edges.size());j++){const auto& e=edges[j];scalar d=x[e.a]-x[e.b],q=e.k*d+edgeCorrection[j],power=q*d;
+  heat[e.o]+=.5*power/mesh.V()[e.o];heat[e.n]+=.5*power/mesh.V()[e.n];if(e.type)ionicQ[e.f]=q;}
+ for(label j=0;j<label(faces.size());j++){const auto& f=faces[j];if(f.n<0&&f.kind==3&&sn[f.o]>=0){word name=mesh.boundary()[f.patch].name();
   if(name=="anodeTerminal"||name=="cathodeTerminal"){scalar v=name=="cathodeTerminal"?voltage:0;
-   heat[f.o]+=sigmaS[f.o]*f.area/f.dO*sqr(phiS[f.o]-v)/mesh.V()[f.o];phiS.boundaryFieldRef()[f.patch][f.index]=v;}}
+   heat[f.o]+=(sigmaS[f.o]*f.area/f.dO*(phiS[f.o]-v)+terminalCorrection[j])*(phiS[f.o]-v)/mesh.V()[f.o];phiS.boundaryFieldRef()[f.patch][f.index]=v;}}}
  phiS.correctBoundaryConditions();phiE.correctBoundaryConditions();iv.correctBoundaryConditions();heat.correctBoundaryConditions();
 }

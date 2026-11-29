@@ -1,0 +1,27 @@
+{
+  "cathode_inlet_width_mm": 0.8756737071567569,
+  "cathode_outlet_width_mm": 0.883416479303964,
+  "anode_inlet_width_mm": 0.870900565651116,
+  "anode_outlet_width_mm": 0.9996861978195128,
+  "cathode_inlet_height_mm": 1.14197787580824,
+  "cathode_outlet_height_mm": 1.1319689222776228,
+  "anode_inlet_height_mm": 1.148236709723991,
+  "anode_outlet_height_mm": 1.000313900683206,
+  "normalized_design": [
+    0.2572378003938225,
+    0.2634596708692568,
+    0.253402240255361,
+    0.3568906946763942
+  ],
+  "length_mm": 20.0,
+  "pitch_mm": 2.0,
+  "active_area_m2": 4e-05,
+  "temperature_K": 343.14,
+  "humidity_percent": 100.0,
+  "cathode_stoichiometry": 2.0,
+  "gdl_porosity": 0.4,
+  "endpoint_area_mm2": 1.0,
+  "constraints": {},
+  "cathode_taper_angle_deg": 0.02867353733860432,
+  "anode_taper_angle_deg": 0.42375990573619987
+}

@@ -18,6 +18,7 @@ int main(int argc,char* argv[])
  volVectorField U(IOobject("U",runTime.timeName(),mesh,IOobject::MUST_READ,IOobject::AUTO_WRITE),mesh);
  auto aux=[&](const word& name,const dimensionSet& dim){return volScalarField(IOobject(name,runTime.timeName(),mesh,IOobject::NO_READ,IOobject::AUTO_WRITE),mesh,dimensionedScalar("zero",dim,0),"zeroGradient");};
  auto iVol=aux("iVol",dimCurrent/dimVolume),heatSource=aux("heatSource",dimPower/dimVolume);
+ auto liquidBaseMobility=aux("liquidBaseMobility",dimensionSet(-1,3,1,0,0,0,0));
  dimensionSet molRate(0,-3,-1,0,1,0,0),molFlux(0,0,-1,0,1,0,0);
  auto srcGas=aux("srcGas",molRate),srcReact=aux("srcReact",molRate),srcVapor=aux("srcVapor",molRate),srcLiquid=aux("srcLiquid",molRate),srcMembrane=aux("srcMembrane",molRate),srcHeat=aux("srcHeat",dimPower/dimVolume);
  auto surface=[&](const word& name,const dimensionSet& dim){return surfaceScalarField(IOobject(name,runTime.timeName(),mesh,IOobject::NO_READ,IOobject::AUTO_WRITE),mesh,dimensionedScalar("zero",dim,0));};
@@ -36,6 +37,13 @@ int main(int argc,char* argv[])
   if(iter<=3||iter%10==0)Info<<"P011: iteration="<<iter<<" charge block"<<endl;
   model.charge(voltage);
   if(iter<=3||iter%10==0)Info<<"P011: iteration="<<iter<<" water block"<<endl;
+  // Preserve the exact mobility used by this water update. The subsequent
+  // carrier-flow update changes rAU; the saved audit separately checks its
+  // consistency with the final momentum diagonal at the steady state.
+  forAll(model.mat,c)liquidBaseMobility[c]=model.gas(c)?(model.channel(c)?
+   model.rAU[c]*model.mu[c]/par("liquid_viscosity"):
+   model.K[c]/(sqr(model.eps[c])*par("liquid_viscosity"))):0;
+  liquidBaseMobility.correctBoundaryConditions();
   model.water();
   if(iter<=3||iter%10==0)Info<<"P011: iteration="<<iter<<" flow block"<<endl;
   model.flow();

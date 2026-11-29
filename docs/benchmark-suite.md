@@ -175,11 +175,118 @@ objective by 0.77% under a `-1e-8 mm` cathode-outlet perturbation on the coarse
 grid, and by 24.8% from coarse to medium. The baseline changes by 5.04% from
 coarse to medium. Therefore v3 fixes the identified baseline repartitioning
 bug but does not qualify the full model for physical design or algorithm
-ranking; keep large campaigns stopped pending further mesh validation. The
+ranking; v3 campaigns remain historical evidence. The
 repair does not establish global smoothness, mesh independence, or agreement
 with the paper. Existing v1/v2 cases and
-campaigns are historical evidence. Generate fresh v3 cases and use new output
-directories; do not resume or overwrite an earlier campaign.
+campaigns are historical evidence. These v3 observations are retained as the
+diagnosis that motivated the replacement below.
+
+Model revision `tapered-pemfc-two-phase-v5` replaces material-classified
+staircases with a body-fitted mesh. Every axial plane follows the prescribed
+channel widths and heights. Each resolution has fixed connectivity and
+material labels across designs: 9,360 coarse cells, 33,408 medium cells, and
+88,704 fine cells. Endpoint areas and tapered channel volumes are measured
+from the actual mesh vertices. Tiny design perturbations move vertices
+continuously without adding or removing cells.
+
+The initial v4 body-fitted study exposed a separate through-plane error:
+its catalyst layers had 1/1/2 cells across coarse/medium/fine. The qualified
+fine baseline changed gross power by 0.354%, exceeding the approximately
+0.198% power span among the tested medium designs. That incomplete study is
+preserved as superseded evidence and does not qualify a benchmark restart.
+Controlled tests held neighboring GDL/membrane spacing fixed and compared
+1/2/3/4 catalyst cells for the baseline, GA and strong taper. The final 3-to-4
+cell power changes were 0.0263–0.0285%; GA versus baseline and GA versus
+strong taper resolved, while baseline versus taper remained unresolved.
+
+The v5 schedule therefore refines catalyst layers as 2/3/4, GDLs as 4/6/8,
+and the membrane as 3/4/5 cells. Refining adjacent layers preserves the
+unchanged minimum interpolation weight of 0.1; refining only the catalyst
+layer on the old coarse grid failed that quality gate. All 72 corner and
+representative mesh preflights passed, and their mesh bytes match final v5.
+
+The coupled solver now uses corrected face-normal diffusion and
+coefficient-aware least-squares reconstruction across material interfaces.
+Charge Newton includes the full corrected diffusion Jacobian. Liquid
+transport uses bounded face reconstruction and an implicit receiving-cell
+capillary derivative, preserving the same donor-cubed nonlinear flux while
+avoiding dry-cell stalls and capillary two-cycles. Independent saved-field
+audits reconstruct the polyhedral geometry and corrected fluxes, including
+liquid constitutive fluxes. Physical constants, objective definitions, and
+convergence/conservation thresholds remain unchanged. The non-orthogonality
+quality limit changes from 10 to 65 degrees to accommodate the corrected
+operators; other mesh limits are unchanged.
+
+All four additional extreme-width CFD stress cases passed the unchanged
+physical qualification. A paired strong-taper check displaced one endpoint
+width by plus/minus `1e-8 mm`; connectivity and material labels remained
+identical, and the largest relative objective change was `2.15e-9` (below
+the declared `1e-6` limit). These continuity/stress checks are separate from
+the ranking matrix. The isolated verification package also passed all 502
+software tests.
+
+The v5 verification compares the same eight fixed designs on all three levels,
+including reference geometries and candidates from the supplied v3 campaigns.
+Its predeclared criteria require medium-to-fine changes no greater than 2%
+for objective and pressure drop, and 1% for gross power. Pairwise rankings
+are called resolved only when the fine-mesh gap exceeds the sum of the two
+absolute medium-to-fine shifts; smaller differences remain unresolved.
+Multi-objective qualification also requires the representative GA/strong-taper
+contrast to resolve jointly in pressure and gross power. An all-unresolved
+power study cannot pass merely because no resolved reversal was detected.
+These shifts are empirical sensitivity estimates, not rigorous error bounds or
+proof over untested designs. The numerical check does not establish agreement
+with the paper's power predictions or supply its missing physical closures.
+
+The completed v5 study passed all 24 coupled cases, with no rejected results.
+Maximum medium-to-fine changes were 1.7183% for the objective, 1.7547% for
+pressure drop, and 0.03607% for gross power. All 28 observed pair orderings
+matched across the three mesh levels for each metric. Of those comparisons,
+21 objective, 21 pressure and 15 power pairs were resolved by the declared
+criterion; none reversed. Fifteen pairs resolved jointly in pressure and power,
+including the required GA/strong-taper contrast. Both selected-design benchmark
+qualification checks passed. The six separate continuity/stress cases also
+passed, bringing the final v5 coupled verification total to 30 cases.
+
+| Fixed design | Coarse objective | Medium objective | Fine objective |
+| --- | ---: | ---: | ---: |
+| Baseline | 140.095209 | 147.045544 | 149.292888 |
+| Strong taper | 133.588129 | 140.918248 | 143.339596 |
+| Supplied LQCMAES candidate | 136.501044 | 143.718536 | 146.082892 |
+| Supplied near-baseline candidate | 140.097566 | 147.048049 | 149.295437 |
+| Supplied pressure-drop outlier | 144.220984 | 151.407751 | 153.742991 |
+| Paper IGA geometry | 173.891917 | 182.537711 | 185.462070 |
+| Paper GA geometry | 175.047914 | 183.839479 | 186.799977 |
+| Supplied highest-output candidate | 186.816528 | 196.449547 | 199.707596 |
+
+Strong taper improves the objective over baseline by 4.645%, 4.167%, and
+3.988% on coarse, medium, and fine respectively; this comparison is resolved.
+The supplied LQCMAES candidate also scores lower on all three grids, but its
+fine objective gap of 3.2100 is below the combined refinement shifts of 4.6117.
+That pair remains unresolved in objective, pressure, and power. Small differences
+must retain this qualification when interpreting a new benchmark or its winners.
+
+An independent audit integrated saved inlet velocity over actual mesh-face
+area vectors for all 24 cases. The cathode inlet flow is constant to roundoff,
+supporting pressure drop as a proxy for the implemented cathode pumping power.
+This does not establish total anode-plus-cathode pumping. Full acceptance,
+source identity, field-audit, and unresolved-pair records are in
+[body-fitted-verification.json](../benchmarks/P011/body-fitted-verification.json).
+This numerical study does not repair the large paper-power discrepancy.
+
+Use fresh v5 cases and new output directories after updating the execution
+host. Existing benchmark CLI options remain compatible; do not resume or
+pool a v1/v2/v3/v4 campaign with v5 results. Validation uses local OpenCFD
+v2312 on ARM64; native Rivium execution is a separate environment. The isolated
+verification package restores the previously removed P006 dependency from
+its historical source; the actual checkout's P006 deletion remains unchanged.
+The verified runtime bundle includes this dependency. Its `stage.py` launcher
+installs the bundled wheel offline into a fresh directory and selects that
+directory explicitly, preserving the existing virtualenv installation.
+Copying only P011 into this deletion-containing checkout is insufficient:
+P011's runtime and the optimization CLI still import P006 helpers. Bundle
+staging verifies source hashes and import origins; it does not validate the
+target machine's native OpenFOAM installation.
 
 ## P006 search resolution and reference rechecks
 

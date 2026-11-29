@@ -1,0 +1,1928 @@
+{
+  "timestamp_utc": "2026-11-29T17:06:11.653561+00:00",
+  "model_revision": "tapered-pemfc-two-phase-v5",
+  "scope": "Qualified final-v5 ranking cases only; incomplete and historical cases excluded.",
+  "qualified_case_count": 24,
+  "planned_case_count": 24,
+  "complete_matrix": true,
+  "rejected_cases": [],
+  "missing_batch_result_files": [],
+  "method": "Actual volumetric flow is -sum(U_boundary dot Sf) from saved boundary velocity and polygon area vectors computed from saved polyMesh vertices. Saved phiGas is independently summed and converted using saved inlet temperature and the model reference pressure. Configured feed is calculated separately for comparison.",
+  "observations": [
+    {
+      "label": "baseline",
+      "level": "coarse",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-pilot/baseline-coarse",
+      "qualified": true,
+      "saved_iteration": 534,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.6843488264489005e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953444e-06,
+          "saved_molar_flux_converted_m3_s": 1.6843488264489053e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 1.0000000000000002e-06,
+          "faces": 64,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -2.7755575615628914e-15,
+          "velocity_vs_reference_relative_difference": -1.887379141862766e-15
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.010354348687901e-07,
+          "saved_molar_flux_integral_mol_s": 1.424274924750848e-05,
+          "saved_molar_flux_converted_m3_s": 4.0103543486879487e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 1e-06,
+          "faces": 64,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -1.1879386363489175e-14,
+          "velocity_vs_reference_relative_difference": 8.659739592076221e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 4.714644219876471,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 1.890739394969788e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.0103543486879487e-07,
+        "pressure_drop_Pa": 4.714644219876471,
+        "pumping_power_W": 1.8907393949698105e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": -1.1879386363489175e-14,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": -1.1879386363489175e-14,
+        "result_pumping_over_pressure_vs_actual_flow": 1.199040866595169e-14,
+        "anodeInlet_velocity_vs_molar": -2.7755575615628914e-15,
+        "anodeInlet_velocity_vs_reference": -1.887379141862766e-15,
+        "cathodeInlet_velocity_vs_molar": -1.1879386363489175e-14,
+        "cathodeInlet_velocity_vs_reference": 8.659739592076221e-15
+      },
+      "evidence_sha256": {
+        "case.json": "0015b42521c50eb71863c27c5151a8227f90cb65eed4041746a4a023cda9317a",
+        "result.json": "8bb17b1cfb8baf8632712e2f9b555f06b132ca39e36eaf3768b2e7b0dcfd612a",
+        "design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+        "constant/polyMesh/points": "1cec0d33ed9b94c21b2e5dbb3b1d3a8724dd8d582df3cc52be3fdd20de4dbbce",
+        "constant/polyMesh/faces": "c1fe0d0de287b33b13ad8bc06e2a5e02c2c8cd3cb5b050abacd6dfb21fc72e5c",
+        "constant/polyMesh/boundary": "4e82d2e7d00510f9e3e226923e359778b845c8c50a3a2a2d39630038e029005d",
+        "534/U": "97ef26be364f8a31222c889d48d3cbb805ca7ec397921b42365d28f39317140d",
+        "534/T": "badf187a5efc49797f5c3119f8e96e31f8721c1f53f4363ebf5ff1f8087ad5ca",
+        "534/phiGas": "e9a394d58563feaaa5bd90dbdadec293e015c7e1eacecc6783e59d5ddf2dd4b9",
+        "534/p": "657119b203f6203dadf1b40ca0bbc6ff351e218f396f0b14134623ec407081d3"
+      }
+    },
+    {
+      "label": "strong_taper",
+      "level": "coarse",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-pilot/strong_taper-coarse",
+      "qualified": true,
+      "saved_iteration": 530,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.6843488264488838e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953439e-06,
+          "saved_molar_flux_converted_m3_s": 1.684348826448904e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 1.00000000000005e-06,
+          "faces": 64,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -1.199040866595169e-14,
+          "velocity_vs_reference_relative_difference": -1.176836406102666e-14
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.0103543486878206e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508e-05,
+          "saved_molar_flux_converted_m3_s": 4.010354348687814e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 9.9999999999998e-07,
+          "faces": 64,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 1.5543122344752192e-15,
+          "velocity_vs_reference_relative_difference": -1.1435297153639112e-14
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 4.493607563157503,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 1.8020958632205172e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.0103543486878137e-07,
+        "pressure_drop_Pa": 4.493607563157503,
+        "pumping_power_W": 1.802095863220514e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": 1.7763568394002505e-15,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": 1.7763568394002505e-15,
+        "result_pumping_over_pressure_vs_actual_flow": -1.6653345369377348e-15,
+        "anodeInlet_velocity_vs_molar": -1.199040866595169e-14,
+        "anodeInlet_velocity_vs_reference": -1.176836406102666e-14,
+        "cathodeInlet_velocity_vs_molar": 1.5543122344752192e-15,
+        "cathodeInlet_velocity_vs_reference": -1.1435297153639112e-14
+      },
+      "evidence_sha256": {
+        "case.json": "c502a3880735bbcfe30a3ce6c2a6c4c4f1f88eb375257f3fb636ac729a899088",
+        "result.json": "97687b086d18cf2cb4fc245de9c85ab9c1663e7cfa17163341f713bf43933cc2",
+        "design.json": "2821c9d0322d62b58c28231650ea59c5d7e5de5a7b0497c3844f17426c06a442",
+        "constant/polyMesh/points": "b035062d1c71c7a27afbe3bac1c913650c79f02efaeb374cf36543fdf3634daf",
+        "constant/polyMesh/faces": "c1fe0d0de287b33b13ad8bc06e2a5e02c2c8cd3cb5b050abacd6dfb21fc72e5c",
+        "constant/polyMesh/boundary": "4e82d2e7d00510f9e3e226923e359778b845c8c50a3a2a2d39630038e029005d",
+        "530/U": "e0fb4d11de9543d185eec6ba77ea81bdb7fc7256fb68721f66957b317fa10a23",
+        "530/T": "c3f2bad1c193ef0b6fe660e4384e838cb18064473f3c0525ff5b6bdc5a35e69b",
+        "530/phiGas": "18ae5d0ea2666a633bcd670f3209087b26cb441d5c76e2ae281859bfa9beb03d",
+        "530/p": "062414a5573757d4225136e54952119a6bf72c8781d8e59a3f00ac467f99f89c"
+      }
+    },
+    {
+      "label": "IGA",
+      "level": "coarse",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-coarse/IGA-coarse",
+      "qualified": true,
+      "saved_iteration": 538,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.684348826448912e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953435e-06,
+          "saved_molar_flux_converted_m3_s": 1.684348826448903e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 1.0000000000000072e-06,
+          "faces": 64,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 5.329070518200751e-15,
+          "velocity_vs_reference_relative_difference": 4.884981308350689e-15
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.0103543486878793e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508322e-05,
+          "saved_molar_flux_converted_m3_s": 4.010354348687904e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 9.999999999999451e-07,
+          "faces": 64,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -6.217248937900877e-15,
+          "velocity_vs_reference_relative_difference": 3.1086244689504383e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 5.860563440142453,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 2.3502936077936487e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.010354348687904e-07,
+        "pressure_drop_Pa": 5.860563440142453,
+        "pumping_power_W": 2.350293607793663e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": -6.217248937900877e-15,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": -6.106226635438361e-15,
+        "result_pumping_over_pressure_vs_actual_flow": 6.217248937900877e-15,
+        "anodeInlet_velocity_vs_molar": 5.329070518200751e-15,
+        "anodeInlet_velocity_vs_reference": 4.884981308350689e-15,
+        "cathodeInlet_velocity_vs_molar": -6.217248937900877e-15,
+        "cathodeInlet_velocity_vs_reference": 3.1086244689504383e-15
+      },
+      "evidence_sha256": {
+        "case.json": "71214c2a571e26ac6bb74636fed723eedac65f30725c1265cae34cb6159e5ac1",
+        "result.json": "cad9737ff679943e8a7bc0ee4372e0be4c017de1dd7c0d5562f2b0e96f9a54db",
+        "design.json": "2115f44a9598df581cc964a8fb780680449ab65666bc07f7dc37c3569c550cfb",
+        "constant/polyMesh/points": "a5163ea2b4e0c37f453f0c636e34d4cd79fa68b8b227db0ec13f0fa1c4affee8",
+        "constant/polyMesh/faces": "c1fe0d0de287b33b13ad8bc06e2a5e02c2c8cd3cb5b050abacd6dfb21fc72e5c",
+        "constant/polyMesh/boundary": "4e82d2e7d00510f9e3e226923e359778b845c8c50a3a2a2d39630038e029005d",
+        "538/U": "514e5edf533712d3b284d3ddc89ca5bbff9e28f1c3202a14fc7727821c65a535",
+        "538/T": "079faa8ff14fd9c666757ec94f9a68aeaac84f1736f3911c6a7bbc76e7fccd4a",
+        "538/phiGas": "db7da239de3e55ef60c581dcb8b19e5c67ffdd08d8664b943d79cbc3b6ef6385",
+        "538/p": "a5c54d3203137eef67fd7a2c02f4f81f82943f52d9fa9c3cc85f5cadf6090b2f"
+      }
+    },
+    {
+      "label": "GA",
+      "level": "coarse",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-coarse/GA-coarse",
+      "qualified": true,
+      "saved_iteration": 544,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.684348826448858e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953411e-06,
+          "saved_molar_flux_converted_m3_s": 1.684348826448896e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 9.99999999999975e-07,
+          "faces": 64,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -2.2648549702353193e-14,
+          "velocity_vs_reference_relative_difference": -2.7200464103316335e-14
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.0103543486878963e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508158e-05,
+          "saved_molar_flux_converted_m3_s": 4.0103543486878587e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 9.99999999999999e-07,
+          "faces": 64,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 9.325873406851315e-15,
+          "velocity_vs_reference_relative_difference": 7.327471962526033e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 5.899913942996696,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 2.3660745538181153e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.010354348687858e-07,
+        "pressure_drop_Pa": 5.899913942996695,
+        "pumping_power_W": 2.3660745538180924e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": 9.547918011776346e-15,
+        "actual_pressure_drop_vs_result": 2.220446049250313e-16,
+        "actual_velocity_pumping_vs_result": 9.769962616701378e-15,
+        "result_pumping_over_pressure_vs_actual_flow": -9.547918011776346e-15,
+        "anodeInlet_velocity_vs_molar": -2.2648549702353193e-14,
+        "anodeInlet_velocity_vs_reference": -2.7200464103316335e-14,
+        "cathodeInlet_velocity_vs_molar": 9.325873406851315e-15,
+        "cathodeInlet_velocity_vs_reference": 7.327471962526033e-15
+      },
+      "evidence_sha256": {
+        "case.json": "27feb5a8d0c804934bc34c658bf0d7040245a01ed244bcea24accad89e4465de",
+        "result.json": "160e7630a2da3ed1b14c980d9ac67f8d165e6e7c09cef1b5692db84f047668e7",
+        "design.json": "3722295df8d998abec342aff3050c1e9524b16e8e4002e05e229d6d9d68cf140",
+        "constant/polyMesh/points": "f1b426cdabe4e931cb78bf48aab8fe7c4fa06a80c0af5eb807ba34eea8f61d8c",
+        "constant/polyMesh/faces": "c1fe0d0de287b33b13ad8bc06e2a5e02c2c8cd3cb5b050abacd6dfb21fc72e5c",
+        "constant/polyMesh/boundary": "4e82d2e7d00510f9e3e226923e359778b845c8c50a3a2a2d39630038e029005d",
+        "544/U": "fd8f15d1c21c9ed30c4dcd9e4540dae5b5aa37f80eb374284ed7932092fe7285",
+        "544/T": "622dff0c912e10a2452b355f65c7cbe993ae174b2a81688b0f6264db0b194221",
+        "544/phiGas": "99b971e2d6c14095452a881df671222d60fa2b9cb2f4e36fed5ba33f29b7f34a",
+        "544/p": "6b0ba8d5b0a98689d67a8005a7a087674b0948b5fde02a48a48a8e45cb2706a5"
+      }
+    },
+    {
+      "label": "best_observed_candidate",
+      "level": "coarse",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-coarse/best_observed_candidate-coarse",
+      "qualified": true,
+      "saved_iteration": 533,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.6843488264488613e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953428e-06,
+          "saved_molar_flux_converted_m3_s": 1.684348826448901e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 9.999999999999769e-07,
+          "faces": 64,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -2.353672812205332e-14,
+          "velocity_vs_reference_relative_difference": -2.5091040356528538e-14
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.010354348687901e-07,
+          "saved_molar_flux_integral_mol_s": 1.424274924750848e-05,
+          "saved_molar_flux_converted_m3_s": 4.0103543486879487e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 1e-06,
+          "faces": 64,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -1.1879386363489175e-14,
+          "velocity_vs_reference_relative_difference": 8.659739592076221e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 4.714647130730149,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 1.8907405623252587e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.0103543486879487e-07,
+        "pressure_drop_Pa": 4.714647130730149,
+        "pumping_power_W": 1.8907405623252811e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": -1.1879386363489175e-14,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": -1.1879386363489175e-14,
+        "result_pumping_over_pressure_vs_actual_flow": 1.199040866595169e-14,
+        "anodeInlet_velocity_vs_molar": -2.353672812205332e-14,
+        "anodeInlet_velocity_vs_reference": -2.5091040356528538e-14,
+        "cathodeInlet_velocity_vs_molar": -1.1879386363489175e-14,
+        "cathodeInlet_velocity_vs_reference": 8.659739592076221e-15
+      },
+      "evidence_sha256": {
+        "case.json": "ca56bd5585fb0bfa3057095154be9cbb093eda1b64d0b731b3870cd1e7c6f1e7",
+        "result.json": "fae404ba4a6013c74a9673b85ed9cf8f41cf20af62fa042ddadd8e3c4ad0151f",
+        "design.json": "9e7d159c5c8d1297aca3bbec50c774f7d3a606cf3e143e3bf594e97474461afc",
+        "constant/polyMesh/points": "690ae8e071e7a6a98baf707881afecba8c05883252d688266670d33131863ca9",
+        "constant/polyMesh/faces": "c1fe0d0de287b33b13ad8bc06e2a5e02c2c8cd3cb5b050abacd6dfb21fc72e5c",
+        "constant/polyMesh/boundary": "4e82d2e7d00510f9e3e226923e359778b845c8c50a3a2a2d39630038e029005d",
+        "533/U": "db0b3786ddc7cb3f7a2e787438b5f764cafed24ec9f812c51eac8486071e3b2f",
+        "533/T": "164d8f5da1da28511623803bb91c7766a2d4180e13ff34c6d8e168249b866cd8",
+        "533/phiGas": "2a420fa814888fa317c1752c11e3ebadf6e7e95b5086a3a7e8192802e0d2f31c",
+        "533/p": "ab9a5fcf7ada03b62b263a95546e142564d9ce621c75d267680308af511b3df1"
+      }
+    },
+    {
+      "label": "highest_output",
+      "level": "coarse",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-coarse/highest_output-coarse",
+      "qualified": true,
+      "saved_iteration": 555,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.684348826448905e-07,
+          "saved_molar_flux_integral_mol_s": 5.98195468395344e-06,
+          "saved_molar_flux_converted_m3_s": 1.6843488264489045e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 9.999999999999438e-07,
+          "faces": 64,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 2.220446049250313e-16,
+          "velocity_vs_reference_relative_difference": 8.881784197001252e-16
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.0103543486878963e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508e-05,
+          "saved_molar_flux_converted_m3_s": 4.010354348687814e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 1.0000000000000243e-06,
+          "faces": 64,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 2.042810365310288e-14,
+          "velocity_vs_reference_relative_difference": 7.327471962526033e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 6.297096699137367,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 2.5253589131493738e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.0103543486878137e-07,
+        "pressure_drop_Pa": 6.297096699137367,
+        "pumping_power_W": 2.5253589131493217e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": 2.0650148258027912e-14,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": 2.0650148258027912e-14,
+        "result_pumping_over_pressure_vs_actual_flow": -2.0539125955565396e-14,
+        "anodeInlet_velocity_vs_molar": 2.220446049250313e-16,
+        "anodeInlet_velocity_vs_reference": 8.881784197001252e-16,
+        "cathodeInlet_velocity_vs_molar": 2.042810365310288e-14,
+        "cathodeInlet_velocity_vs_reference": 7.327471962526033e-15
+      },
+      "evidence_sha256": {
+        "case.json": "c9116ba68568085b43668752e3dfb80e254d0b17650f78e8e3732c0c9cb9a005",
+        "result.json": "a75c5cc78177bcc148e5390db8e803183e5741693fda5b020e7732cf1772e6c7",
+        "design.json": "bc89d923ee995c08e9077db9f677925d847927b96d15ebe1758edd39c80fcd36",
+        "constant/polyMesh/points": "04c25c6fcf704ebb990c972d33139b1c8673c58baabd567fc8c9ab563d324cfe",
+        "constant/polyMesh/faces": "c1fe0d0de287b33b13ad8bc06e2a5e02c2c8cd3cb5b050abacd6dfb21fc72e5c",
+        "constant/polyMesh/boundary": "4e82d2e7d00510f9e3e226923e359778b845c8c50a3a2a2d39630038e029005d",
+        "555/U": "c8858438a8643bcfaabc97dc710be1bf1dc3eeb56786562f36d07f91584d0efc",
+        "555/T": "3c6b9348286cc4232335b46db8bd0da8ef280c7529e95dd76f2b0ff83e0878f6",
+        "555/phiGas": "fde41cf5899f58c1ed823d525a5dbb28c0315c8663b337ec2d3eed72a9c53ac5",
+        "555/p": "2b3a1a2508df750a016db1dbaaf68cfa137956b36d5e72f7942320edc34b9751"
+      }
+    },
+    {
+      "label": "largest_pressure_drop",
+      "level": "coarse",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-coarse/largest_pressure_drop-coarse",
+      "qualified": true,
+      "saved_iteration": 537,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.684348826448898e-07,
+          "saved_molar_flux_integral_mol_s": 5.9819546839534395e-06,
+          "saved_molar_flux_converted_m3_s": 1.6843488264489042e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 1.0000000000000586e-06,
+          "faces": 64,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -3.6637359812630166e-15,
+          "velocity_vs_reference_relative_difference": -3.3306690738754696e-15
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.010354348687866e-07,
+          "saved_molar_flux_integral_mol_s": 1.424274924750824e-05,
+          "saved_molar_flux_converted_m3_s": 4.0103543486878814e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 9.999999999999917e-07,
+          "faces": 64,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -3.774758283725532e-15,
+          "velocity_vs_reference_relative_difference": -1.1102230246251565e-16
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 4.850081522716039,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 1.9450545526114935e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.0103543486878814e-07,
+        "pressure_drop_Pa": 4.850081522716039,
+        "pumping_power_W": 1.9450545526115007e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": -3.774758283725532e-15,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": -3.6637359812630166e-15,
+        "result_pumping_over_pressure_vs_actual_flow": 3.774758283725532e-15,
+        "anodeInlet_velocity_vs_molar": -3.6637359812630166e-15,
+        "anodeInlet_velocity_vs_reference": -3.3306690738754696e-15,
+        "cathodeInlet_velocity_vs_molar": -3.774758283725532e-15,
+        "cathodeInlet_velocity_vs_reference": -1.1102230246251565e-16
+      },
+      "evidence_sha256": {
+        "case.json": "7e1b51a74762c5aab9f33c41406233363283c2146d0ce5d4ed6e221b2a979903",
+        "result.json": "e92cade6ec7d34df0c47c522c27a9c436c4f9f2e0e55ef6205949c67599cf0aa",
+        "design.json": "ba9e65bdd1a77fda0b7d5045cd60d3909885f7e66595ce002486973b92134459",
+        "constant/polyMesh/points": "9fff9e1e0c736778bd93a319044012f32a680ab9d20fe471296cb4695d66187e",
+        "constant/polyMesh/faces": "c1fe0d0de287b33b13ad8bc06e2a5e02c2c8cd3cb5b050abacd6dfb21fc72e5c",
+        "constant/polyMesh/boundary": "4e82d2e7d00510f9e3e226923e359778b845c8c50a3a2a2d39630038e029005d",
+        "537/U": "cdd5b37d125aecbd45fbdb746c9ba52c69e340e479d7bb09ed1ad185aa00a064",
+        "537/T": "8a6b34fc69ff1a6ea0b9213b390c25ca32e75c18615f9cb2ac49cc6d021cecc4",
+        "537/phiGas": "d00e63706f05123e9ab8d69f0a5d06895ad0221bbc1faa148494337cc3f46ace",
+        "537/p": "fb05c0ae50f8470f0317f1d3396efccda042c9682f8c7fd2a377ca7fd3a7a678"
+      }
+    },
+    {
+      "label": "single_best",
+      "level": "coarse",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-coarse/single_best-coarse",
+      "qualified": true,
+      "saved_iteration": 523,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.684348826448898e-07,
+          "saved_molar_flux_integral_mol_s": 5.9819546839534335e-06,
+          "saved_molar_flux_converted_m3_s": 1.6843488264489024e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 1.0000000000000586e-06,
+          "faces": 64,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -2.55351295663786e-15,
+          "velocity_vs_reference_relative_difference": -3.3306690738754696e-15
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.0103543486878444e-07,
+          "saved_molar_flux_integral_mol_s": 1.42427492475082e-05,
+          "saved_molar_flux_converted_m3_s": 4.0103543486878703e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 1.000000000000036e-06,
+          "faces": 64,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -6.439293542825908e-15,
+          "velocity_vs_reference_relative_difference": -5.551115123125783e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 4.591133313209242,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 1.8412071448034314e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.01035434868787e-07,
+        "pressure_drop_Pa": 4.591133313209242,
+        "pumping_power_W": 1.841207144803443e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": -6.328271240363392e-15,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": -6.328271240363392e-15,
+        "result_pumping_over_pressure_vs_actual_flow": 6.439293542825908e-15,
+        "anodeInlet_velocity_vs_molar": -2.55351295663786e-15,
+        "anodeInlet_velocity_vs_reference": -3.3306690738754696e-15,
+        "cathodeInlet_velocity_vs_molar": -6.439293542825908e-15,
+        "cathodeInlet_velocity_vs_reference": -5.551115123125783e-15
+      },
+      "evidence_sha256": {
+        "case.json": "76b7ce9230fb00afd0efcde5f2c0ae4bf2e837bedf229eb2c7abcc0cc6b2e92d",
+        "result.json": "60d380ed5bb7956cabdd1bef5d95fa4f5a7c6ce6911c10fe627218ca10738810",
+        "design.json": "d28edb3ab0f95295088eb4a9d42074a650cc5d0dcd87d2186ff6b14367194e0e",
+        "constant/polyMesh/points": "3e039327272cb10645ef62000495abc45116f2a999372017aa6ace82679e33fa",
+        "constant/polyMesh/faces": "c1fe0d0de287b33b13ad8bc06e2a5e02c2c8cd3cb5b050abacd6dfb21fc72e5c",
+        "constant/polyMesh/boundary": "4e82d2e7d00510f9e3e226923e359778b845c8c50a3a2a2d39630038e029005d",
+        "523/U": "b24d88a764ae1c364ef38f488388fdc1517d7bb0c1c10c0829933ec86abebb0b",
+        "523/T": "e54b59511de6753e8a5647c9c3ed9602ea6286f64ed373025193dcaf253e3aa4",
+        "523/phiGas": "0895dd0c21463f55af3ed861408f7e6bb0af5cb71112cd96397b906c592d821c",
+        "523/p": "b0b6c49f512621ce6c20c91c227ea013597607760770656a4407c00e57b5c328"
+      }
+    },
+    {
+      "label": "baseline",
+      "level": "medium",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-medium/baseline-medium",
+      "qualified": true,
+      "saved_iteration": 524,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.684348826448901e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953438e-06,
+          "saved_molar_flux_converted_m3_s": 1.6843488264489037e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 1.0000000000000002e-06,
+          "faces": 144,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -1.5543122344752192e-15,
+          "velocity_vs_reference_relative_difference": -1.5543122344752192e-15
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.0103543486879e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508175e-05,
+          "saved_molar_flux_converted_m3_s": 4.0103543486878624e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 1.0000000000000002e-06,
+          "faces": 144,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 9.325873406851315e-15,
+          "velocity_vs_reference_relative_difference": 8.215650382226158e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 4.953269156777473,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 1.986436450310419e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.010354348687863e-07,
+        "pressure_drop_Pa": 4.953269156777473,
+        "pumping_power_W": 1.9864364503104003e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": 9.325873406851315e-15,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": 9.325873406851315e-15,
+        "result_pumping_over_pressure_vs_actual_flow": -9.2148511043888e-15,
+        "anodeInlet_velocity_vs_molar": -1.5543122344752192e-15,
+        "anodeInlet_velocity_vs_reference": -1.5543122344752192e-15,
+        "cathodeInlet_velocity_vs_molar": 9.325873406851315e-15,
+        "cathodeInlet_velocity_vs_reference": 8.215650382226158e-15
+      },
+      "evidence_sha256": {
+        "case.json": "c2014fc9bc8a9223345c36e397f3a90c572d75c550c3b3c479fd816de6e144de",
+        "result.json": "b9ed55342156faa086580f5605724783a646133f6cbb603ab0dfd5423f959b04",
+        "design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+        "constant/polyMesh/points": "4a1880d40140382ccb2bf7a267ea3389f66a427d60ca5c232757e5082f65e41e",
+        "constant/polyMesh/faces": "31145fab4ecdc61a8bce4eaaa34fdba274e87d100aed9ec3901df4f5c2f46962",
+        "constant/polyMesh/boundary": "441e4163511b236185d524bd7f3c0aea7b4de934ef62f72d621a6ab6375c4d81",
+        "524/U": "d85d66d6939901d3bc19b9ae54e0b38da7c9d962bddb485e06cd3ed5da45b6a5",
+        "524/T": "07b289fb302b3c2d06545bf7d406a427168ad994cfb1030aa5a378c2bf629689",
+        "524/phiGas": "293ae62739856fc28afebf1dd4c550424fcfda127a9862e2f3670f09dc92dd83",
+        "524/p": "2f10baeb8a587f51f6bb4f7a27086c0bd7a6ffcd5114d620353cedbedfe137cb"
+      }
+    },
+    {
+      "label": "GA",
+      "level": "medium",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-medium/GA-medium",
+      "qualified": true,
+      "saved_iteration": 535,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.6843488264488587e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953467e-06,
+          "saved_molar_flux_converted_m3_s": 1.6843488264489116e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 9.99999999999975e-07,
+          "faces": 144,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -3.141931159689193e-14,
+          "velocity_vs_reference_relative_difference": -2.6756374893466273e-14
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.01035434868789e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508203e-05,
+          "saved_molar_flux_converted_m3_s": 4.01035434868787e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 9.999999999999991e-07,
+          "faces": 144,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 5.10702591327572e-15,
+          "velocity_vs_reference_relative_difference": 5.773159728050814e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 6.202078782454392,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 2.4872533616120863e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.010354348687871e-07,
+        "pressure_drop_Pa": 6.202078782454393,
+        "pumping_power_W": 2.487253361612075e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": 4.6629367034256575e-15,
+        "actual_pressure_drop_vs_result": -1.1102230246251565e-16,
+        "actual_velocity_pumping_vs_result": 4.6629367034256575e-15,
+        "result_pumping_over_pressure_vs_actual_flow": -4.773959005888173e-15,
+        "anodeInlet_velocity_vs_molar": -3.141931159689193e-14,
+        "anodeInlet_velocity_vs_reference": -2.6756374893466273e-14,
+        "cathodeInlet_velocity_vs_molar": 5.10702591327572e-15,
+        "cathodeInlet_velocity_vs_reference": 5.773159728050814e-15
+      },
+      "evidence_sha256": {
+        "case.json": "e5836dd32b88793ab37d1b5467caddd15ba4f47a66908bda12dd463e3274854b",
+        "result.json": "d550c559127a0b504656b258a9418df1ca54cfb19b6884c10bed33213950f142",
+        "design.json": "3722295df8d998abec342aff3050c1e9524b16e8e4002e05e229d6d9d68cf140",
+        "constant/polyMesh/points": "b8fef8c30d4b39f4e19a315a15c847b246d0461f101988d0151940cf4a20e58e",
+        "constant/polyMesh/faces": "31145fab4ecdc61a8bce4eaaa34fdba274e87d100aed9ec3901df4f5c2f46962",
+        "constant/polyMesh/boundary": "441e4163511b236185d524bd7f3c0aea7b4de934ef62f72d621a6ab6375c4d81",
+        "535/U": "18b5a65113e1bb55784d9c27e04e84906aa16ec3b323f96c6099ef2dde1fcfd7",
+        "535/T": "0231a192e1ae9aab02f86faf011132dcdc00e788cf7636e8faad7c9f8cffbb5a",
+        "535/phiGas": "a4efe032f6e2106f8b5820cb4762b6e88774d8d9096edf3540ad633f44719744",
+        "535/p": "6a76993aed57aa2844ddcee70595a61f3dc1d8086b721ea771f0282ab6e90356"
+      }
+    },
+    {
+      "label": "IGA",
+      "level": "medium",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-medium/IGA-medium",
+      "qualified": true,
+      "saved_iteration": 529,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.6843488264489124e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953422e-06,
+          "saved_molar_flux_converted_m3_s": 1.6843488264488992e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 1.000000000000007e-06,
+          "faces": 144,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 7.771561172376096e-15,
+          "velocity_vs_reference_relative_difference": 5.10702591327572e-15
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.010354348687879e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508164e-05,
+          "saved_molar_flux_converted_m3_s": 4.0103543486878587e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 9.999999999999451e-07,
+          "faces": 144,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 5.10702591327572e-15,
+          "velocity_vs_reference_relative_difference": 3.1086244689504383e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 6.1577248779615426,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 2.469465874235661e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.01035434868786e-07,
+        "pressure_drop_Pa": 6.1577248779615426,
+        "pumping_power_W": 2.469465874235649e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": 4.6629367034256575e-15,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": 4.884981308350689e-15,
+        "result_pumping_over_pressure_vs_actual_flow": -4.773959005888173e-15,
+        "anodeInlet_velocity_vs_molar": 7.771561172376096e-15,
+        "anodeInlet_velocity_vs_reference": 5.10702591327572e-15,
+        "cathodeInlet_velocity_vs_molar": 5.10702591327572e-15,
+        "cathodeInlet_velocity_vs_reference": 3.1086244689504383e-15
+      },
+      "evidence_sha256": {
+        "case.json": "6747fdabf42ab393bd3b523b95634353def55f63e21059e23d2d4de4fbad92d0",
+        "result.json": "e154bf3089391509b3ec76807e197532bc0ce75e17e9dcddadb5933527c1f0be",
+        "design.json": "2115f44a9598df581cc964a8fb780680449ab65666bc07f7dc37c3569c550cfb",
+        "constant/polyMesh/points": "8c67d5af68da666f36d5b8cd19fcf3a0a92b2ae8bd32f922fa000dca95222691",
+        "constant/polyMesh/faces": "31145fab4ecdc61a8bce4eaaa34fdba274e87d100aed9ec3901df4f5c2f46962",
+        "constant/polyMesh/boundary": "441e4163511b236185d524bd7f3c0aea7b4de934ef62f72d621a6ab6375c4d81",
+        "529/U": "336a45d56d0b42b4df7e4106ebf475a5be788840aa9c2697ead791bf54f1609a",
+        "529/T": "1d5ba57b34d1aefe78a63e2233a80acd591905139b0479f6e1330b5e20cd770f",
+        "529/phiGas": "7050e335034908c1271b87b075eee3131aaffa2480aaf361cb07754155d621a1",
+        "529/p": "8b5e7c17ffcff83229d08534696d5556ca36a2a5d6811728db1d6d1666a61166"
+      }
+    },
+    {
+      "label": "strong_taper",
+      "level": "medium",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-medium/strong_taper-medium",
+      "qualified": true,
+      "saved_iteration": 520,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.6843488264488846e-07,
+          "saved_molar_flux_integral_mol_s": 5.98195468395342e-06,
+          "saved_molar_flux_converted_m3_s": 1.684348826448899e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 1.00000000000005e-06,
+          "faces": 144,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -8.43769498715119e-15,
+          "velocity_vs_reference_relative_difference": -1.1324274851176597e-14
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.0103543486878227e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508193e-05,
+          "saved_molar_flux_converted_m3_s": 4.010354348687868e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 9.9999999999998e-07,
+          "faces": 144,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -1.1324274851176597e-14,
+          "velocity_vs_reference_relative_difference": -1.099120794378905e-14
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 4.744743007135577,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 1.9028100752072298e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.010354348687868e-07,
+        "pressure_drop_Pa": 4.744743007135577,
+        "pumping_power_W": 1.9028100752072514e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": -1.1324274851176597e-14,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": -1.1324274851176597e-14,
+        "result_pumping_over_pressure_vs_actual_flow": 1.1324274851176597e-14,
+        "anodeInlet_velocity_vs_molar": -8.43769498715119e-15,
+        "anodeInlet_velocity_vs_reference": -1.1324274851176597e-14,
+        "cathodeInlet_velocity_vs_molar": -1.1324274851176597e-14,
+        "cathodeInlet_velocity_vs_reference": -1.099120794378905e-14
+      },
+      "evidence_sha256": {
+        "case.json": "2d9c5bfb492b72f9d5e411f5648f379345d7c9e1efdd7c1b0ee46f49b6ad713c",
+        "result.json": "f4af76c303ba30e7cac6f736d4eee303355b585c5945d1fcfc0cd29ec56adec9",
+        "design.json": "2821c9d0322d62b58c28231650ea59c5d7e5de5a7b0497c3844f17426c06a442",
+        "constant/polyMesh/points": "b20d73221b70d7ed5adead14ee51b402a6a788ef3016edf406b02f57f203711a",
+        "constant/polyMesh/faces": "31145fab4ecdc61a8bce4eaaa34fdba274e87d100aed9ec3901df4f5c2f46962",
+        "constant/polyMesh/boundary": "441e4163511b236185d524bd7f3c0aea7b4de934ef62f72d621a6ab6375c4d81",
+        "520/U": "9511df076808c32172bc1e8789a9ee783590cfb6915dfa53873de1534e3d8292",
+        "520/T": "1155d5efd65e54034b6b72973802cba11766bc746f48cae34fd09aec39065450",
+        "520/phiGas": "6f9a52885c2a5df8035dbacae93bc7821b332e1c2ad207dbd3c1a966572a09c6",
+        "520/p": "1c412caf59e81f62f6c5e11d619b609c7e1472fd6e2b0deb36abed244106901a"
+      }
+    },
+    {
+      "label": "best_observed_candidate",
+      "level": "medium",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-medium/best_observed_candidate-medium",
+      "qualified": true,
+      "saved_iteration": 523,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.684348826448861e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953467e-06,
+          "saved_molar_flux_converted_m3_s": 1.6843488264489122e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 9.999999999999769e-07,
+          "faces": 144,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -3.0309088572266774e-14,
+          "velocity_vs_reference_relative_difference": -2.531308496145357e-14
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.0103543486879e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508175e-05,
+          "saved_molar_flux_converted_m3_s": 4.0103543486878624e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 1.0000000000000002e-06,
+          "faces": 144,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 9.325873406851315e-15,
+          "velocity_vs_reference_relative_difference": 8.215650382226158e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 4.95327209836391,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 1.9864376299908144e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.010354348687863e-07,
+        "pressure_drop_Pa": 4.95327209836391,
+        "pumping_power_W": 1.9864376299907962e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": 9.325873406851315e-15,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": 9.103828801926284e-15,
+        "result_pumping_over_pressure_vs_actual_flow": -9.2148511043888e-15,
+        "anodeInlet_velocity_vs_molar": -3.0309088572266774e-14,
+        "anodeInlet_velocity_vs_reference": -2.531308496145357e-14,
+        "cathodeInlet_velocity_vs_molar": 9.325873406851315e-15,
+        "cathodeInlet_velocity_vs_reference": 8.215650382226158e-15
+      },
+      "evidence_sha256": {
+        "case.json": "0e46af1619326d2b383b6c53f906641009723403151a034cdcce18013b3665f0",
+        "result.json": "2b4b7331dc166bdf6e0946f621e998a11a9028231e04c8d011df92c4b429b5e4",
+        "design.json": "9e7d159c5c8d1297aca3bbec50c774f7d3a606cf3e143e3bf594e97474461afc",
+        "constant/polyMesh/points": "ee91c1aff3ba66886e75a21216f5926f966f8224af65997c661f88553d3bd81f",
+        "constant/polyMesh/faces": "31145fab4ecdc61a8bce4eaaa34fdba274e87d100aed9ec3901df4f5c2f46962",
+        "constant/polyMesh/boundary": "441e4163511b236185d524bd7f3c0aea7b4de934ef62f72d621a6ab6375c4d81",
+        "523/U": "b9155e00f7ac05bd0d0c86d120fa47680ac7d656559df3fb25ee9a54b69d0a1b",
+        "523/T": "629d6e390cd6c4f384e5a9d15e04c1bdf328e63bdaa2083f2535a55db3756ebe",
+        "523/phiGas": "4c6be583cd48e2e51793a2d30019ffe9501864927e378b8f5432ad0ec095a4da",
+        "523/p": "9dc62815716277cba648d814e2dd3a47eed63a6f82d1ecc7932e8b424d10ecd1"
+      }
+    },
+    {
+      "label": "highest_output",
+      "level": "medium",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-medium/highest_output-medium",
+      "qualified": true,
+      "saved_iteration": 546,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.6843488264489066e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953493e-06,
+          "saved_molar_flux_converted_m3_s": 1.684348826448919e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 9.999999999999438e-07,
+          "faces": 144,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -7.438494264988549e-15,
+          "velocity_vs_reference_relative_difference": 1.7763568394002505e-15
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.010354348687897e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508193e-05,
+          "saved_molar_flux_converted_m3_s": 4.010354348687868e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 1.0000000000000243e-06,
+          "faces": 144,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 7.105427357601002e-15,
+          "velocity_vs_reference_relative_difference": 7.549516567451064e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 6.628094446382746,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 2.6581007386565144e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.010354348687868e-07,
+        "pressure_drop_Pa": 6.628094446382746,
+        "pumping_power_W": 2.6581007386564954e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": 7.105427357601002e-15,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": 7.105427357601002e-15,
+        "result_pumping_over_pressure_vs_actual_flow": -7.105427357601002e-15,
+        "anodeInlet_velocity_vs_molar": -7.438494264988549e-15,
+        "anodeInlet_velocity_vs_reference": 1.7763568394002505e-15,
+        "cathodeInlet_velocity_vs_molar": 7.105427357601002e-15,
+        "cathodeInlet_velocity_vs_reference": 7.549516567451064e-15
+      },
+      "evidence_sha256": {
+        "case.json": "7f51e8cbf0fb13d5804b8e3a047c6bf7c835934db81311847c8cc5e6e583b30b",
+        "result.json": "9193b4b0c98e10dd70602c69b95169db02455ffb9c7786fe720c3d3a51a4eda0",
+        "design.json": "bc89d923ee995c08e9077db9f677925d847927b96d15ebe1758edd39c80fcd36",
+        "constant/polyMesh/points": "4bf6b1fdea3558108b108b7f2ccb7e06407f5436edb09caf2035df429e847161",
+        "constant/polyMesh/faces": "31145fab4ecdc61a8bce4eaaa34fdba274e87d100aed9ec3901df4f5c2f46962",
+        "constant/polyMesh/boundary": "441e4163511b236185d524bd7f3c0aea7b4de934ef62f72d621a6ab6375c4d81",
+        "546/U": "f1f103f76e7bafd98d900396054cc4b43591e43013f5391a6b3e4aff0c367ee2",
+        "546/T": "ffd2ac8ea8738221a11b1983c186fc8d4b43d1d9ca4ceef9f7bed6d704af9688",
+        "546/phiGas": "e4c9d15b0b89c5943274cd5a2f5404c1245fadc114b122bc577afaf72256eadf",
+        "546/p": "6abafaa91b46fe77036adf84f64a9090723237c5fb8d4c2afea1fc3adfc8525e"
+      }
+    },
+    {
+      "label": "largest_pressure_drop",
+      "level": "medium",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-medium/largest_pressure_drop-medium",
+      "qualified": true,
+      "saved_iteration": 528,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.684348826448898e-07,
+          "saved_molar_flux_integral_mol_s": 5.9819546839534556e-06,
+          "saved_molar_flux_converted_m3_s": 1.6843488264489087e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 1.0000000000000582e-06,
+          "faces": 144,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -6.328271240363392e-15,
+          "velocity_vs_reference_relative_difference": -3.3306690738754696e-15
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.0103543486878677e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508197e-05,
+          "saved_molar_flux_converted_m3_s": 4.010354348687869e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 9.999999999999917e-07,
+          "faces": 144,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -2.220446049250313e-16,
+          "velocity_vs_reference_relative_difference": 2.220446049250313e-16
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 5.0967161115753585,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 2.043963762208376e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.0103543486878693e-07,
+        "pressure_drop_Pa": 5.0967161115753585,
+        "pumping_power_W": 2.0439637622083768e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": -4.440892098500626e-16,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": -4.440892098500626e-16,
+        "result_pumping_over_pressure_vs_actual_flow": 4.440892098500626e-16,
+        "anodeInlet_velocity_vs_molar": -6.328271240363392e-15,
+        "anodeInlet_velocity_vs_reference": -3.3306690738754696e-15,
+        "cathodeInlet_velocity_vs_molar": -2.220446049250313e-16,
+        "cathodeInlet_velocity_vs_reference": 2.220446049250313e-16
+      },
+      "evidence_sha256": {
+        "case.json": "03bf9f3c43dea64522e665ffa57fce68285a2b0bc61357daebe43a1864769dea",
+        "result.json": "7efdf12f1135196e6de5d0c2d1a5926f4b24422bc1f1690ffe3c17b95e0eaa14",
+        "design.json": "ba9e65bdd1a77fda0b7d5045cd60d3909885f7e66595ce002486973b92134459",
+        "constant/polyMesh/points": "044dd1b72d015413614a73af3c79f17137f111785be5072920026f351a5ad85c",
+        "constant/polyMesh/faces": "31145fab4ecdc61a8bce4eaaa34fdba274e87d100aed9ec3901df4f5c2f46962",
+        "constant/polyMesh/boundary": "441e4163511b236185d524bd7f3c0aea7b4de934ef62f72d621a6ab6375c4d81",
+        "528/U": "2775d5eb931d95cf86bb691914909e9c981b2cf2e15da500f81b51684c5ed48b",
+        "528/T": "fc6613cb608c79c029edab198b1e7c1e44a4a5cf7c0e4c125adadd521fd42bf4",
+        "528/phiGas": "7445b1755ad1fecd1e72f6bf18b0d5e717ec0b8f249b898aa9d9658a7cd90369",
+        "528/p": "875f8c6f21748663737f84b333ef644997faf713ad2791b2d1b2565860b709e3"
+      }
+    },
+    {
+      "label": "single_best",
+      "level": "medium",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-medium/single_best-medium",
+      "qualified": true,
+      "saved_iteration": 514,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.6843488264488984e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953443e-06,
+          "saved_molar_flux_converted_m3_s": 1.684348826448905e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 1.0000000000000588e-06,
+          "faces": 144,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -3.885780586188048e-15,
+          "velocity_vs_reference_relative_difference": -3.1086244689504383e-15
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.0103543486878444e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508213e-05,
+          "saved_molar_flux_converted_m3_s": 4.0103543486878735e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 1.0000000000000362e-06,
+          "faces": 144,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -7.216449660063518e-15,
+          "velocity_vs_reference_relative_difference": -5.551115123125783e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 4.8385478400117945,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 1.9404291371525475e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.010354348687874e-07,
+        "pressure_drop_Pa": 4.838547840011795,
+        "pumping_power_W": 1.9404291371525623e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": -7.438494264988549e-15,
+        "actual_pressure_drop_vs_result": -2.220446049250313e-16,
+        "actual_velocity_pumping_vs_result": -7.66053886991358e-15,
+        "result_pumping_over_pressure_vs_actual_flow": 7.327471962526033e-15,
+        "anodeInlet_velocity_vs_molar": -3.885780586188048e-15,
+        "anodeInlet_velocity_vs_reference": -3.1086244689504383e-15,
+        "cathodeInlet_velocity_vs_molar": -7.216449660063518e-15,
+        "cathodeInlet_velocity_vs_reference": -5.551115123125783e-15
+      },
+      "evidence_sha256": {
+        "case.json": "c68913d6114989983b1a12bb9d3c8806f4aff0f7dd54221e440083090c15df7d",
+        "result.json": "38519aae06db45bef3b5f6aeb609eebdea8aab4210c878e913305f4876ad5755",
+        "design.json": "d28edb3ab0f95295088eb4a9d42074a650cc5d0dcd87d2186ff6b14367194e0e",
+        "constant/polyMesh/points": "4508b06f7a6b9b81b86b46757738df4f9bed8ea460c57759cb34a3845679bbbb",
+        "constant/polyMesh/faces": "31145fab4ecdc61a8bce4eaaa34fdba274e87d100aed9ec3901df4f5c2f46962",
+        "constant/polyMesh/boundary": "441e4163511b236185d524bd7f3c0aea7b4de934ef62f72d621a6ab6375c4d81",
+        "514/U": "31ed9845b56cb07421aba69cb910b1d8d67bf358bed99ab09726966185f8da72",
+        "514/T": "915262c6e29ad0a3b0cc1d52df8d9037ab426d06dbef32a4879f60c6397953ce",
+        "514/phiGas": "5164f5a711b81e16de793bf75a9e89c558d122c053f35773d4b09ac5b7c022fa",
+        "514/p": "c3ea6b31fbe421b30b8260ed13bbcb4272b7ccf51d140eed488728765486112b"
+      }
+    },
+    {
+      "label": "strong_taper",
+      "level": "fine",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-fine/strong_taper-fine",
+      "qualified": true,
+      "saved_iteration": 516,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.6843488264488844e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953519e-06,
+          "saved_molar_flux_converted_m3_s": 1.684348826448927e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 1.0000000000000497e-06,
+          "faces": 256,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -2.531308496145357e-14,
+          "velocity_vs_reference_relative_difference": -1.1435297153639112e-14
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.010354348687917e-07,
+          "saved_molar_flux_integral_mol_s": 1.424274924750818e-05,
+          "saved_molar_flux_converted_m3_s": 4.010354348687866e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 9.9999999999998e-07,
+          "faces": 256,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 1.2656542480726785e-14,
+          "velocity_vs_reference_relative_difference": 1.2434497875801753e-14
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 4.827999094557064,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 1.9361987164318244e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.0103543486878645e-07,
+        "pressure_drop_Pa": 4.827999094557064,
+        "pumping_power_W": 1.9361987164317994e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": 1.3100631690576847e-14,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": 1.2878587085651816e-14,
+        "result_pumping_over_pressure_vs_actual_flow": -1.3100631690576847e-14,
+        "anodeInlet_velocity_vs_molar": -2.531308496145357e-14,
+        "anodeInlet_velocity_vs_reference": -1.1435297153639112e-14,
+        "cathodeInlet_velocity_vs_molar": 1.2656542480726785e-14,
+        "cathodeInlet_velocity_vs_reference": 1.2434497875801753e-14
+      },
+      "evidence_sha256": {
+        "case.json": "dfa75762c2d3733dd159848147bef64bb2a4df3fd420d6fa733fd709b3184f80",
+        "result.json": "b555e6e190a6ea5b5faf0604be6844e413a23b1ca199c1a548d571a9b0a22292",
+        "design.json": "2821c9d0322d62b58c28231650ea59c5d7e5de5a7b0497c3844f17426c06a442",
+        "constant/polyMesh/points": "c54cfe79c0bfe303efc70098344263f3c22388ff322abd63d4e05c2195a9b2dd",
+        "constant/polyMesh/faces": "4198924c77f1fd9156fe99a2bbf23e15f2505ecaae3edad26ecdb51095044d16",
+        "constant/polyMesh/boundary": "76774d7e7555295441cffbd9c1e081b077516906d1f44e362e5c579fc95990c1",
+        "516/U": "9b70589592b228b3b06a04f67a46f577c6f70059f7689a2a0cbc8a1768f62ac3",
+        "516/T": "350087696f0fec3a33581647c7198b2205573149332c404c6da2265c21b8e6cf",
+        "516/phiGas": "4a508669a22d8ab2bae2acd9e30c8a2a1e84fd6f4fe248de1d55e00cbb2d7448",
+        "516/p": "002ec50a34ce783dd18301caac556ab6746590aa9c4c122f87ff16158f8219c2"
+      }
+    },
+    {
+      "label": "IGA",
+      "level": "fine",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-fine/IGA-fine",
+      "qualified": true,
+      "saved_iteration": 525,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.6843488264489145e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953537e-06,
+          "saved_molar_flux_converted_m3_s": 1.6843488264489312e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 1.0000000000000072e-06,
+          "faces": 256,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -9.880984919163893e-15,
+          "velocity_vs_reference_relative_difference": 6.439293542825908e-15
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.010354348687879e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508224e-05,
+          "saved_molar_flux_converted_m3_s": 4.0103543486878735e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 9.999999999999451e-07,
+          "faces": 256,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 1.3322676295501878e-15,
+          "velocity_vs_reference_relative_difference": 3.1086244689504383e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 6.258558336681639,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 2.509903664202799e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.0103543486878767e-07,
+        "pressure_drop_Pa": 6.258558336681639,
+        "pumping_power_W": 2.5099036642027975e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": 4.440892098500626e-16,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": 4.440892098500626e-16,
+        "result_pumping_over_pressure_vs_actual_flow": -5.551115123125783e-16,
+        "anodeInlet_velocity_vs_molar": -9.880984919163893e-15,
+        "anodeInlet_velocity_vs_reference": 6.439293542825908e-15,
+        "cathodeInlet_velocity_vs_molar": 1.3322676295501878e-15,
+        "cathodeInlet_velocity_vs_reference": 3.1086244689504383e-15
+      },
+      "evidence_sha256": {
+        "case.json": "6e8d2aec698f59650d483b0028209b7b5cfefe80d1c5ba108e8bb6c9c90050aa",
+        "result.json": "cd4ff6d4c6b8ed6d22a37cf3ae63e8f929e1127089529d6e74a5c51537a80386",
+        "design.json": "2115f44a9598df581cc964a8fb780680449ab65666bc07f7dc37c3569c550cfb",
+        "constant/polyMesh/points": "8e077c67bde621ec227b43788400cd0f939ce1800fecc059e19fdda9181dce5e",
+        "constant/polyMesh/faces": "4198924c77f1fd9156fe99a2bbf23e15f2505ecaae3edad26ecdb51095044d16",
+        "constant/polyMesh/boundary": "76774d7e7555295441cffbd9c1e081b077516906d1f44e362e5c579fc95990c1",
+        "525/U": "ae8c9e7dac310879cb83b2ee2a4ab58b35e87600e3644ca31cafc8edafe001aa",
+        "525/T": "d2d1ba9ca2c3a7172b0aaccdd91aaf6b7ff3d9462705234d0961e195c67adc3a",
+        "525/phiGas": "494fae589db5fde494a78ca2fb99604d4eb9eb130d5c0095cccbbc257e1379d4",
+        "525/p": "2d4f56897d33c90fd0f9c84a1429578e87a8a9dc119c9ebd41b03a333c307a0e"
+      }
+    },
+    {
+      "label": "GA",
+      "level": "fine",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-fine/GA-fine",
+      "qualified": true,
+      "saved_iteration": 531,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.6843488264488566e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953343e-06,
+          "saved_molar_flux_converted_m3_s": 1.6843488264488785e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 9.99999999999975e-07,
+          "faces": 256,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -1.2989609388114332e-14,
+          "velocity_vs_reference_relative_difference": -2.7977620220553945e-14
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.010354348687896e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508217e-05,
+          "saved_molar_flux_converted_m3_s": 4.010354348687874e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 9.99999999999999e-07,
+          "faces": 256,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 5.329070518200751e-15,
+          "velocity_vs_reference_relative_difference": 7.327471962526033e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 6.304163721702879,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 2.528193039617161e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.0103543486878746e-07,
+        "pressure_drop_Pa": 6.304163721702879,
+        "pumping_power_W": 2.5281930396171474e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": 5.329070518200751e-15,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": 5.329070518200751e-15,
+        "result_pumping_over_pressure_vs_actual_flow": -5.329070518200751e-15,
+        "anodeInlet_velocity_vs_molar": -1.2989609388114332e-14,
+        "anodeInlet_velocity_vs_reference": -2.7977620220553945e-14,
+        "cathodeInlet_velocity_vs_molar": 5.329070518200751e-15,
+        "cathodeInlet_velocity_vs_reference": 7.327471962526033e-15
+      },
+      "evidence_sha256": {
+        "case.json": "d2f324557c8908a8c5b56729f02f08a2e069fd6184b79547dd6fdafc8cc46dba",
+        "result.json": "569841878a1537a084f3b84369a18c51a25ab07a18b199aeffb8b61c4ff6811d",
+        "design.json": "3722295df8d998abec342aff3050c1e9524b16e8e4002e05e229d6d9d68cf140",
+        "constant/polyMesh/points": "bcfb64bd49d4573af8354511cba8ea8a90e4c668f4333ae5ccee54b7a59b25a3",
+        "constant/polyMesh/faces": "4198924c77f1fd9156fe99a2bbf23e15f2505ecaae3edad26ecdb51095044d16",
+        "constant/polyMesh/boundary": "76774d7e7555295441cffbd9c1e081b077516906d1f44e362e5c579fc95990c1",
+        "531/U": "d42b039d7336e3e7d716bfbe9b89d1d103c7fcd9bd7c2b9a8f7eb04b236483d8",
+        "531/T": "62171157b17ea00476833566ed181ca506e1213d8998a1890e226a9fa94d96cf",
+        "531/phiGas": "321d49ac25efed01f7ed19bdd4978fdf8e5b602296e43302eedc42e1c701eb48",
+        "531/p": "747ed07a22d3ab9fefb49c7289138f957d2ed291fe4dabd90078d7e8980e974b"
+      }
+    },
+    {
+      "label": "highest_output",
+      "level": "fine",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-fine/highest_output-fine",
+      "qualified": true,
+      "saved_iteration": 542,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.684348826448906e-07,
+          "saved_molar_flux_integral_mol_s": 5.98195468395339e-06,
+          "saved_molar_flux_converted_m3_s": 1.6843488264488907e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 9.999999999999438e-07,
+          "faces": 256,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 9.103828801926284e-15,
+          "velocity_vs_reference_relative_difference": 1.3322676295501878e-15
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.0103543486878973e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508125e-05,
+          "saved_molar_flux_converted_m3_s": 4.01035434868785e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 1.0000000000000243e-06,
+          "faces": 256,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 1.176836406102666e-14,
+          "velocity_vs_reference_relative_difference": 7.549516567451064e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 6.740392817203138,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 2.703136364633527e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.010354348687849e-07,
+        "pressure_drop_Pa": 6.740392817203138,
+        "pumping_power_W": 2.703136364633495e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": 1.199040866595169e-14,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": 1.199040866595169e-14,
+        "result_pumping_over_pressure_vs_actual_flow": -1.199040866595169e-14,
+        "anodeInlet_velocity_vs_molar": 9.103828801926284e-15,
+        "anodeInlet_velocity_vs_reference": 1.3322676295501878e-15,
+        "cathodeInlet_velocity_vs_molar": 1.176836406102666e-14,
+        "cathodeInlet_velocity_vs_reference": 7.549516567451064e-15
+      },
+      "evidence_sha256": {
+        "case.json": "7059d7956ed0d890af2a1738ce584bdc474ae593ae6097c0b519d6142eeba1c4",
+        "result.json": "33781ff92d347997525fd23d5f137cb50de11aceb47973a639bfecee7c6b8da4",
+        "design.json": "bc89d923ee995c08e9077db9f677925d847927b96d15ebe1758edd39c80fcd36",
+        "constant/polyMesh/points": "a31bd6d1a177f5ce85033f69e34497b8676b493c1d79d14ab16d01baf51cbafb",
+        "constant/polyMesh/faces": "4198924c77f1fd9156fe99a2bbf23e15f2505ecaae3edad26ecdb51095044d16",
+        "constant/polyMesh/boundary": "76774d7e7555295441cffbd9c1e081b077516906d1f44e362e5c579fc95990c1",
+        "542/U": "9005775772e5664563a4b126c2a8297008e23a81a282b90391ad78284e3eb90c",
+        "542/T": "2b0ffbb23761b37e6eb5fc325f9b8d7d60b492950d14d4d0543294c6cf625e79",
+        "542/phiGas": "4c88e9de68e49c0e0b30b57a6bdcb615a06a63d51d60261726cada62faa51aa4",
+        "542/p": "3d54e7077ed5d9aa773b6c8ba709612658809f58298793c129414e6b450fbd2f"
+      }
+    },
+    {
+      "label": "baseline",
+      "level": "fine",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-fine/baseline-fine",
+      "qualified": true,
+      "saved_iteration": 520,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.684348826448902e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953406e-06,
+          "saved_molar_flux_converted_m3_s": 1.6843488264488947e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 1.0000000000000002e-06,
+          "faces": 256,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 4.440892098500626e-15,
+          "velocity_vs_reference_relative_difference": -8.881784197001252e-16
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.010354348687896e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508224e-05,
+          "saved_molar_flux_converted_m3_s": 4.010354348687877e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 1.0000000000000002e-06,
+          "faces": 256,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 4.6629367034256575e-15,
+          "velocity_vs_reference_relative_difference": 7.327471962526033e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 5.030751469509234,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 2.0175096032914377e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.0103543486878767e-07,
+        "pressure_drop_Pa": 5.030751469509234,
+        "pumping_power_W": 2.017509603291428e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": 4.6629367034256575e-15,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": 4.884981308350689e-15,
+        "result_pumping_over_pressure_vs_actual_flow": -4.884981308350689e-15,
+        "anodeInlet_velocity_vs_molar": 4.440892098500626e-15,
+        "anodeInlet_velocity_vs_reference": -8.881784197001252e-16,
+        "cathodeInlet_velocity_vs_molar": 4.6629367034256575e-15,
+        "cathodeInlet_velocity_vs_reference": 7.327471962526033e-15
+      },
+      "evidence_sha256": {
+        "case.json": "0a986b4cbb9316a20bac3a8f323ac6d26ab6e3de2be19ed70ebb45e9792f005e",
+        "result.json": "11b8d11d198aa2fbd0e0b0d6d9cd71333da4f9ea13c4f9ed04e6b41e53724630",
+        "design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+        "constant/polyMesh/points": "8ba364dc7eb1c87b597e315b11283f553c7c7243f1e0c2f807ab304d71459016",
+        "constant/polyMesh/faces": "4198924c77f1fd9156fe99a2bbf23e15f2505ecaae3edad26ecdb51095044d16",
+        "constant/polyMesh/boundary": "76774d7e7555295441cffbd9c1e081b077516906d1f44e362e5c579fc95990c1",
+        "520/U": "f5cfea1c4710e35f10017432013a028853f54681c2632b2eb39ef320e87a82c0",
+        "520/T": "d2366bfb7ba9ac78154a3f0980682468d1f4b9425fe03d45a5114faca13d5b59",
+        "520/phiGas": "e9d03fe1f8d6dbcaeb50aab436608e063f3bba415f87a582bff598c8b879c8f9",
+        "520/p": "f51d0bda764d5bf85e83f9ababafed1ce096b07021c6d30944ee4b0f5ea461d3"
+      }
+    },
+    {
+      "label": "largest_pressure_drop",
+      "level": "fine",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-fine/largest_pressure_drop-fine",
+      "qualified": true,
+      "saved_iteration": 524,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.6843488264488976e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953444e-06,
+          "saved_molar_flux_converted_m3_s": 1.6843488264489053e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 1.0000000000000584e-06,
+          "faces": 256,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -4.551914400963142e-15,
+          "velocity_vs_reference_relative_difference": -3.6637359812630166e-15
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.0103543486878693e-07,
+          "saved_molar_flux_integral_mol_s": 1.424274924750817e-05,
+          "saved_molar_flux_converted_m3_s": 4.010354348687862e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 9.999999999999917e-07,
+          "faces": 256,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 1.7763568394002505e-15,
+          "velocity_vs_reference_relative_difference": 6.661338147750939e-16
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 5.177191986071272,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 2.076237439533291e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.0103543486878613e-07,
+        "pressure_drop_Pa": 5.177191986071272,
+        "pumping_power_W": 2.0762374395332874e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": 1.9984014443252818e-15,
+        "actual_pressure_drop_vs_result": 0.0,
+        "actual_velocity_pumping_vs_result": 1.7763568394002505e-15,
+        "result_pumping_over_pressure_vs_actual_flow": -1.9984014443252818e-15,
+        "anodeInlet_velocity_vs_molar": -4.551914400963142e-15,
+        "anodeInlet_velocity_vs_reference": -3.6637359812630166e-15,
+        "cathodeInlet_velocity_vs_molar": 1.7763568394002505e-15,
+        "cathodeInlet_velocity_vs_reference": 6.661338147750939e-16
+      },
+      "evidence_sha256": {
+        "case.json": "cacdae62dda86c21c528872ae2b631c7dde2a8fa84b13d8ad9370357ed307278",
+        "result.json": "fd8382c49b3dc9a349b18dc3615977bf919d7634c6e974210112f19c1feab521",
+        "design.json": "ba9e65bdd1a77fda0b7d5045cd60d3909885f7e66595ce002486973b92134459",
+        "constant/polyMesh/points": "99014203538ee077786ec07fd62957b43ed9c6eece9920b22dd1d7a7ca841425",
+        "constant/polyMesh/faces": "4198924c77f1fd9156fe99a2bbf23e15f2505ecaae3edad26ecdb51095044d16",
+        "constant/polyMesh/boundary": "76774d7e7555295441cffbd9c1e081b077516906d1f44e362e5c579fc95990c1",
+        "524/U": "26708dae44290056d41548b6f6a380814c34aae24205583780fde7829a852026",
+        "524/T": "2a69a500609ec7616f52de1b2a3f0fc7a6813d8a3d589b15b93c1726d82149be",
+        "524/phiGas": "70142d23974ee52831eb8e4b8c0837e4ec176d7fb3a05fc30a40b9d9582808b3",
+        "524/p": "1382508d39c338487008dfc468cf4f421a2b05dd5867edbe834524fd94ff0ffc"
+      }
+    },
+    {
+      "label": "single_best",
+      "level": "fine",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-fine/single_best-fine",
+      "qualified": true,
+      "saved_iteration": 510,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.6843488264488997e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953431e-06,
+          "saved_molar_flux_converted_m3_s": 1.6843488264489018e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 1.0000000000000588e-06,
+          "faces": 256,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -1.2212453270876722e-15,
+          "velocity_vs_reference_relative_difference": -2.3314683517128287e-15
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.0103543486878396e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508197e-05,
+          "saved_molar_flux_converted_m3_s": 4.0103543486878693e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 1.0000000000000357e-06,
+          "faces": 256,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -7.438494264988549e-15,
+          "velocity_vs_reference_relative_difference": -6.772360450213455e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 4.919915166350831,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 1.973060318255031e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.0103543486878693e-07,
+        "pressure_drop_Pa": 4.9199151663508305,
+        "pumping_power_W": 1.9730603182550455e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": -7.438494264988549e-15,
+        "actual_pressure_drop_vs_result": 2.220446049250313e-16,
+        "actual_velocity_pumping_vs_result": -7.327471962526033e-15,
+        "result_pumping_over_pressure_vs_actual_flow": 7.327471962526033e-15,
+        "anodeInlet_velocity_vs_molar": -1.2212453270876722e-15,
+        "anodeInlet_velocity_vs_reference": -2.3314683517128287e-15,
+        "cathodeInlet_velocity_vs_molar": -7.438494264988549e-15,
+        "cathodeInlet_velocity_vs_reference": -6.772360450213455e-15
+      },
+      "evidence_sha256": {
+        "case.json": "8e0506d09648513ca84331ed8cd9447ddaed30a9b0753525645d23af703774c5",
+        "result.json": "a776dfef0f98993e57e8860b5ab6fa65dd5753a83d2d21e90e8e3bf16f626bb0",
+        "design.json": "d28edb3ab0f95295088eb4a9d42074a650cc5d0dcd87d2186ff6b14367194e0e",
+        "constant/polyMesh/points": "6a942a3cc6e76abfa78c085306d7d138c8f13794381a69e6e11a9afebed14dbe",
+        "constant/polyMesh/faces": "4198924c77f1fd9156fe99a2bbf23e15f2505ecaae3edad26ecdb51095044d16",
+        "constant/polyMesh/boundary": "76774d7e7555295441cffbd9c1e081b077516906d1f44e362e5c579fc95990c1",
+        "510/U": "431871534675bb967e742cea694e816433ea565d7ff0028c60af60bb49428e22",
+        "510/T": "9ef3b87e5a0324a23ccf6a79f41f3dbdd6a2076451f9ffb514d5894d3f63c5db",
+        "510/phiGas": "074570c537e20a8249df8f19ccd7603a274013ceeda7ad0dd0a737069c0d3257",
+        "510/p": "16276d30aad2637db022998e2cdd9231bbd4d9b7074c631862784dc792bcfd44"
+      }
+    },
+    {
+      "label": "best_observed_candidate",
+      "level": "fine",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-fine/best_observed_candidate-fine",
+      "qualified": true,
+      "saved_iteration": 519,
+      "ports": {
+        "anodeInlet": {
+          "saved_velocity_integral_m3_s": 1.684348826448862e-07,
+          "saved_molar_flux_integral_mol_s": 5.981954683953393e-06,
+          "saved_molar_flux_converted_m3_s": 1.6843488264488907e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 5.981954683953438e-06,
+            "volumetric_flow_m3_s": 1.6843488264489037e-07
+          },
+          "actual_port_area_m2": 9.999999999999767e-07,
+          "faces": 256,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": -1.6986412276764895e-14,
+          "velocity_vs_reference_relative_difference": -2.4646951146678475e-14
+        },
+        "cathodeInlet": {
+          "saved_velocity_integral_m3_s": 4.010354348687896e-07,
+          "saved_molar_flux_integral_mol_s": 1.4242749247508224e-05,
+          "saved_molar_flux_converted_m3_s": 4.010354348687877e-07,
+          "reference_config_feed": {
+            "molar_flow_mol_s": 1.4242749247508186e-05,
+            "volumetric_flow_m3_s": 4.0103543486878666e-07
+          },
+          "actual_port_area_m2": 1.0000000000000002e-06,
+          "faces": 256,
+          "saved_temperature_range_K": [
+            343.14,
+            343.14
+          ],
+          "velocity_vs_saved_molar_relative_difference": 4.6629367034256575e-15,
+          "velocity_vs_reference_relative_difference": 7.327471962526033e-15
+        }
+      },
+      "actual_area_weighted_cathode_pressure_drop_Pa": 5.030754588157477,
+      "pumping_from_actual_cathode_velocity_and_pressure_W": 2.0175108539798922e-06,
+      "recorded_metrics": {
+        "inlet_flow_m3_s": 4.0103543486878767e-07,
+        "pressure_drop_Pa": 5.030754588157478,
+        "pumping_power_W": 2.017510853979883e-06
+      },
+      "relative_consistency_checks": {
+        "cathode_velocity_flow_vs_result": 4.6629367034256575e-15,
+        "actual_pressure_drop_vs_result": -2.220446049250313e-16,
+        "actual_velocity_pumping_vs_result": 4.6629367034256575e-15,
+        "result_pumping_over_pressure_vs_actual_flow": -4.884981308350689e-15,
+        "anodeInlet_velocity_vs_molar": -1.6986412276764895e-14,
+        "anodeInlet_velocity_vs_reference": -2.4646951146678475e-14,
+        "cathodeInlet_velocity_vs_molar": 4.6629367034256575e-15,
+        "cathodeInlet_velocity_vs_reference": 7.327471962526033e-15
+      },
+      "evidence_sha256": {
+        "case.json": "352db291d1a5c9f8439ea7e1cc196a4de3643330065a62025e980166f074b339",
+        "result.json": "b7489a4721ec7679895af9d36133fdc31249d249dfc1ba066b3febf36b57c1bf",
+        "design.json": "9e7d159c5c8d1297aca3bbec50c774f7d3a606cf3e143e3bf594e97474461afc",
+        "constant/polyMesh/points": "a72fbf11e0ea3f4902b803ce2c3ad82c13d73904b803e173d2c3e36e4c6d9278",
+        "constant/polyMesh/faces": "4198924c77f1fd9156fe99a2bbf23e15f2505ecaae3edad26ecdb51095044d16",
+        "constant/polyMesh/boundary": "76774d7e7555295441cffbd9c1e081b077516906d1f44e362e5c579fc95990c1",
+        "519/U": "78f770c0cbc7e7b7d17f403d2d6c82703fe6d246603efb96ce127ac3eb11732b",
+        "519/T": "f928fbc97334b54579bb7102a5a40214e5edc2e89ebb7eface7aa39169fad9bf",
+        "519/phiGas": "e94b28e6b37b333723ed1fcf6c741d9f74a8407ba4f02b1ebe28a9ae2c74899d",
+        "519/p": "4153c8f13c8e0fe28c7b70c3d84c98d629ef51166fe13b4cdea9eca5be6b5b5c"
+      }
+    }
+  ],
+  "actual_saved_velocity_flow_spread": {
+    "anodeInlet": {
+      "all_qualified": {
+        "count": 24,
+        "minimum": 1.6843488264488566e-07,
+        "maximum": 1.6843488264489145e-07,
+        "mean": 1.68434882644889e-07,
+        "relative_spread": 3.4416159181190366e-14
+      },
+      "by_level": {
+        "coarse": {
+          "count": 8,
+          "minimum": 1.684348826448858e-07,
+          "maximum": 1.684348826448912e-07,
+          "mean": 1.6843488264488897e-07,
+          "relative_spread": 3.205888800439651e-14
+        },
+        "medium": {
+          "count": 8,
+          "minimum": 1.6843488264488587e-07,
+          "maximum": 1.6843488264489124e-07,
+          "mean": 1.6843488264488902e-07,
+          "relative_spread": 3.190173659261024e-14
+        },
+        "fine": {
+          "count": 8,
+          "minimum": 1.6843488264488566e-07,
+          "maximum": 1.6843488264489145e-07,
+          "mean": 1.6843488264488902e-07,
+          "relative_spread": 3.441615918119036e-14
+        }
+      },
+      "by_design": {
+        "baseline": {
+          "count": 3,
+          "minimum": 1.6843488264489005e-07,
+          "maximum": 1.684348826448902e-07,
+          "mean": 1.684348826448901e-07,
+          "relative_spread": 9.42908470717538e-16
+        },
+        "GA": {
+          "count": 3,
+          "minimum": 1.6843488264488566e-07,
+          "maximum": 1.6843488264488587e-07,
+          "mean": 1.6843488264488576e-07,
+          "relative_spread": 1.2572112942900831e-15
+        },
+        "IGA": {
+          "count": 3,
+          "minimum": 1.684348826448912e-07,
+          "maximum": 1.6843488264489145e-07,
+          "mean": 1.6843488264489127e-07,
+          "relative_spread": 1.5715141178625524e-15
+        },
+        "strong_taper": {
+          "count": 3,
+          "minimum": 1.6843488264488838e-07,
+          "maximum": 1.6843488264488846e-07,
+          "mean": 1.6843488264488846e-07,
+          "relative_spread": 4.714542353587736e-16
+        },
+        "best_observed_candidate": {
+          "count": 3,
+          "minimum": 1.684348826448861e-07,
+          "maximum": 1.684348826448862e-07,
+          "mean": 1.6843488264488613e-07,
+          "relative_spread": 6.286056471450402e-16
+        },
+        "highest_output": {
+          "count": 3,
+          "minimum": 1.684348826448905e-07,
+          "maximum": 1.6843488264489066e-07,
+          "mean": 1.6843488264489058e-07,
+          "relative_spread": 9.429084707175353e-16
+        },
+        "largest_pressure_drop": {
+          "count": 3,
+          "minimum": 1.6843488264488976e-07,
+          "maximum": 1.684348826448898e-07,
+          "mean": 1.6843488264488979e-07,
+          "relative_spread": 3.143028235725133e-16
+        },
+        "single_best": {
+          "count": 3,
+          "minimum": 1.684348826448898e-07,
+          "maximum": 1.6843488264488997e-07,
+          "mean": 1.6843488264488987e-07,
+          "relative_spread": 9.429084707175394e-16
+        }
+      }
+    },
+    "cathodeInlet": {
+      "all_qualified": {
+        "count": 24,
+        "minimum": 4.0103543486878206e-07,
+        "maximum": 4.010354348687917e-07,
+        "mean": 4.0103543486878793e-07,
+        "relative_spread": 2.4025307833882752e-14
+      },
+      "by_level": {
+        "coarse": {
+          "count": 8,
+          "minimum": 4.0103543486878206e-07,
+          "maximum": 4.010354348687901e-07,
+          "mean": 4.0103543486878756e-07,
+          "relative_spread": 2.0065092256869128e-14
+        },
+        "medium": {
+          "count": 8,
+          "minimum": 4.0103543486878227e-07,
+          "maximum": 4.0103543486879e-07,
+          "mean": 4.0103543486878746e-07,
+          "relative_spread": 1.9273049141466407e-14
+        },
+        "fine": {
+          "count": 8,
+          "minimum": 4.0103543486878396e-07,
+          "maximum": 4.010354348687917e-07,
+          "mean": 4.010354348687886e-07,
+          "relative_spread": 1.927304914146635e-14
+        }
+      },
+      "by_design": {
+        "baseline": {
+          "count": 3,
+          "minimum": 4.010354348687896e-07,
+          "maximum": 4.010354348687901e-07,
+          "mean": 4.010354348687899e-07,
+          "relative_spread": 1.3200718590045402e-15
+        },
+        "GA": {
+          "count": 3,
+          "minimum": 4.01035434868789e-07,
+          "maximum": 4.0103543486878963e-07,
+          "mean": 4.010354348687894e-07,
+          "relative_spread": 1.5840862308054502e-15
+        },
+        "IGA": {
+          "count": 3,
+          "minimum": 4.010354348687879e-07,
+          "maximum": 4.0103543486878793e-07,
+          "mean": 4.0103543486878793e-07,
+          "relative_spread": 1.3200718590045469e-16
+        },
+        "strong_taper": {
+          "count": 3,
+          "minimum": 4.0103543486878206e-07,
+          "maximum": 4.010354348687917e-07,
+          "mean": 4.010354348687854e-07,
+          "relative_spread": 2.4025307833882903e-14
+        },
+        "best_observed_candidate": {
+          "count": 3,
+          "minimum": 4.010354348687896e-07,
+          "maximum": 4.010354348687901e-07,
+          "mean": 4.010354348687899e-07,
+          "relative_spread": 1.3200718590045402e-15
+        },
+        "highest_output": {
+          "count": 3,
+          "minimum": 4.0103543486878963e-07,
+          "maximum": 4.0103543486878973e-07,
+          "mean": 4.010354348687897e-07,
+          "relative_spread": 2.640143718009082e-16
+        },
+        "largest_pressure_drop": {
+          "count": 3,
+          "minimum": 4.010354348687866e-07,
+          "maximum": 4.0103543486878693e-07,
+          "mean": 4.0103543486878677e-07,
+          "relative_spread": 7.920431154027303e-16
+        },
+        "single_best": {
+          "count": 3,
+          "minimum": 4.0103543486878396e-07,
+          "maximum": 4.0103543486878444e-07,
+          "mean": 4.0103543486878423e-07,
+          "relative_spread": 1.1880646731041031e-15
+        }
+      }
+    }
+  },
+  "maximum_absolute_relative_consistency_error": 3.141931159689193e-14,
+  "roundoff_consistency_tolerance": 1e-10,
+  "observed_cathode_pressure_proxy_supported": true,
+  "interpretation": "Constant actual cathode inlet flow makes cathode pressure-drop ordering equivalent to the implemented cathode pumping-power ordering for these qualified cases and fixed operating conditions. This does not establish total anode-plus-cathode pumping, global mesh independence, a Pareto-front proof, or paper validation.",
+  "no_CFD_or_runtime_calls": true
+}

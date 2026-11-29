@@ -1,0 +1,122 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2312                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _c39a0f64-20231220 OPENFOAM=2312 version=2312
+Arch   : "LSB;label=32;scalar=64"
+Exec   : checkMesh -case /case -allTopology -meshQuality
+Date   : Nov 29 2026
+Time   : 15:45:53
+Host   : 6e2ad86668f5
+PID    : 7
+I/O    : uncollated
+Case   : /case
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+Check mesh...
+    Enabling all (cell, face, edge, point) topology checks.
+    Enabling user-defined geometry checks.
+
+Time = 0
+
+Mesh stats 
+    points:           95550
+    faces:            272808
+    internal faces:   259416
+    cells:            88704
+    faces per cell:   6
+    boundary patches: 7
+    point zones:      0
+    face zones:       0
+    cell zones:       9
+
+Overall number of cells of each type:
+    hexahedra:     88704
+    prisms:        0
+    wedges:        0
+    pyramids:      0
+    tet wedges:    0
+    tetrahedra:    0
+    polyhedra:     0
+
+Checking topology...
+    Boundary definition OK.
+    Cell to face addressing OK.
+    Point usage OK.
+    Upper triangular ordering OK.
+    Face vertices OK.
+    Topological cell zip-up check OK.
+    Face-face connectivity OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+    Patch               Faces    Points     Surface topology
+    anodeInlet          256      289      ok (non-closed singly connected)  
+    anodeOutlet         256      289      ok (non-closed singly connected)  
+    cathodeInlet        256      289      ok (non-closed singly connected)  
+    cathodeOutlet       256      289      ok (non-closed singly connected)  
+    anodeTerminal       1152     1225     ok (non-closed singly connected)  
+    cathodeTerminal     1152     1225     ok (non-closed singly connected)  
+    externalWalls       10064    10332    ok (non-closed singly connected)  
+    ".*"                13392    13394    ok (closed singly connected)      
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    CellZone            Cells        Points       Volume       BoundingBox
+    CBP                 15360        18865        4.5678856708841e-08 (0 0 0) (0.02 0.002 0.0016419778758082)
+    CCH                 12288        14161        2.0000258323488e-08 (0 0.00055829176034802 0.0005) (0.02 0.001441708239652 0.0016419778758082)
+    CGDL                9216         11025        1.2e-08      (0 0 0.0016419778758082) (0.02 0.002 0.0019419778758082)
+    CCL                 4608         6125         5.1600000000001e-10 (0 0 0.0019419778758082) (0.02 0.002 0.0019548778758082)
+    PEM                 5760         7350         4.32e-09     (0 0 0.0019548778758082) (0.02 0.002 0.0020628778758082)
+    ACL                 4608         6125         5.1599999999999e-10 (0 0 0.0020628778758082) (0.02 0.002 0.0020757778758082)
+    AGDL                9216         11025        1.2e-08      (0 0 0.0020757778758082) (0.02 0.002 0.0023757778758082)
+    ACH                 12288        14161        2.0063501108248e-08 (0 0.00050015690109024 0.0023757778758082) (0.02 0.0014998430989098 0.0035240145855322)
+    ABP                 15360        18865        4.5865967280712e-08 (0 0 0.0023757778758082) (0.02 0.002 0.0040240145855322)
+
+Checking basic pointZone addressing...
+    No pointZones found.
+
+Checking geometry...
+    Overall domain bounding box (0 0 0) (0.02 0.002 0.0040240145855322)
+    Mesh has 3 geometric (non-empty/wedge) directions (1 1 1)
+    Mesh has 3 solution (non-empty) directions (1 1 1)
+    Boundary openness (-5.3545729448805e-18 1.6372636504538e-17 4.4818805274216e-17) OK.
+    Max cell openness = 3.3043948497959e-16 OK.
+    Max aspect ratio = 129.15716642832 OK.
+    Minimum face area = 1.7593633988738e-10. Maximum face area = 5.8738998059169e-08.  Face area magnitudes OK.
+    Min volume = 7.3375949824761e-14. Max volume = 7.1626653840662e-12.  Total volume = 1.6096058342129e-07.  Cell volumes OK.
+    Mesh non-orthogonality Max: 4.4808863649775 average: 0.76017457105379
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 0.040909278111744 OK.
+    Coupled point location match (average 0) OK.
+Checking faces in error :
+    non-orthogonality > 65  degrees                        : 0
+    faces with face pyramid volume < 1e-20                 : 0
+    faces with face-decomposition tet quality < 1e-12      : 0
+    faces with concavity > 80  degrees                     : 0
+    faces with area < 1e-20 m^2                            : 0
+    faces with skewness > 1   (internal) or 1   (boundary) : 0
+    faces with interpolation weights (0..1)  < 0.1         : 0
+    faces with volume ratio of neighbour cells < 0.01      : 0
+    faces with face twist < 0.02                           : 0
+    faces on cells with determinant < 0.0001                : 0
+
+Mesh OK.
+
+End
+

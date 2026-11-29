@@ -1,0 +1,325 @@
+{
+  "scope": "Infinitesimal tapered-wall continuity at one prescribed strong taper.",
+  "model_revision": "tapered-pemfc-two-phase-v5",
+  "mesh_policy": "body-fitted-fixed-topology-v2",
+  "separate_from_24_case_ranking_matrix": true,
+  "plan_file": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-extra-plan-v5.json",
+  "plan_sha256": "c7185495eeb87905f426e84455d069d07997e16f96522aee7003104bbba254ac",
+  "source_sha256": {
+    "__init__.py": "8058936c6786df507a6f78468a2345610814c31407ca4b7a1214ff513c2407e1",
+    "case.py": "9dd44065a306faf953ed0319c6ab64ab7fa3e22ddfda6c9dd7ced6f314ee005e",
+    "cli.py": "2f749301e742a29747cc0f46c9e2d1c50446fcdc066762ca884da0e8608eb66a",
+    "config.py": "19e6becfe1e1b6082d450378a63ba8141e0a72189ad2d14dfba999db01945abd",
+    "evaluation.py": "89840d812bffad11f87c7eeef8b6a57de027a354aa4916e33353d36dbf1c01e0",
+    "geometry.py": "2a631ef3e13c4daf61c8883de7f9644ab8510c9dc8f0d485d88526b12c6a6d8b",
+    "metrics.py": "e67006ce9c9a483d0f0b00ec60d22c96154699d126ea7b39f450a8db7c5018d2",
+    "reference.py": "77bc5186745568ab1c76c9022e78192d4418463dc826129b0ea7be36587d1b8e",
+    "runtime.py": "8ffe6cff38c3ea3ce06ab16b763ebe420f03d8b5fecd7cb4368a6a2017ff63e3",
+    "solver/Charge.H": "3106485fc887c9ba0326b507a24f3cc58f5e9f0c91f8c9fa5dfa10b9a8b2caed",
+    "solver/ChargeNewton.H": "19a90b182d51ff1a4724243130f5865fcf7e8e2df4169b03dfdfe2eb2788be08",
+    "solver/Common.H": "37a70c46271dc87ac5066bb719cd3eebe8cb4503aa3f6d27e9fdfa0d5d8e4116",
+    "solver/Gas.H": "2d96cc867dcb8eed233611ba3762b4daad32acc4760792ea8e038c35e15e1a3f",
+    "solver/LiquidFlux.H": "dc117b5e2d9b9b91acd16979157f5331dd8e3a477844abef32c911520112d42e",
+    "solver/Make/files": "ea48732dba2086fe9ecaeab40badf7bf4174c72e76496c5782e7613efb9eaf22",
+    "solver/Make/options": "0e0cf352d95f489a039f0a6eaacb834892a8e363feb909d9f11ebd053cda5091",
+    "solver/NonOrth.H": "c6c85ac2afbe62ee8e456d4775d6e644d36ffdf65b78924bbd5a587234c350bf",
+    "solver/WaterHeat.H": "0e3da25bd32f531f6a0b01f4c8503307cd7301b3f1341d02219c77a84bea67b2",
+    "solver/flowfieldP011Foam.C": "14c62678a782c949668754f38ff11e5aece5e8482525cdbe1dcde2edf636b03d",
+    "study.py": "44c839e069cdcaeb0951b2eced3f6dee606f21f217d1f9fb2e01396dd2be89b6"
+  },
+  "source_matches_frozen_plan": {
+    "production": true,
+    "isolated_source_v5": true
+  },
+  "acceptance": {
+    "all_cases_pass_unchanged_full_cfd_qualification": true,
+    "same_cells_materials_and_face_connectivity": true,
+    "required_cells": 9360,
+    "same_frozen_source_and_binary": true,
+    "perturbation": {
+      "all_cases_pass_full_cfd_audit": true,
+      "same_cells_materials_and_face_connectivity": true,
+      "maximum_absolute_relative_objective_change": 1e-06,
+      "maximum_vertex_displacement_mm": 1e-06
+    },
+    "stress": "All four declared extreme designs must qualify; no robustness claim over every continuous design."
+  },
+  "baseline": {
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-pilot/strong_taper-coarse",
+    "qualification": {
+      "passed": true,
+      "error": null
+    },
+    "cells": 9360,
+    "objective": 133.58812900648633,
+    "solver_binary_sha256": "e5186bb4528371850ecf358f36c9b898ce7f1af7cfee06fe972e51eb2f4b7bb8"
+  },
+  "comparisons": [
+    {
+      "label": "strong_taper_minus",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-extra-v5/strong_taper_minus-coarse",
+      "qualification": {
+        "passed": true,
+        "error": null
+      },
+      "normalized_design": [
+        0.11607142857142852,
+        0.5982142776785715,
+        0.7589285714285714,
+        0.19642857142857145
+      ],
+      "cells": 9360,
+      "objective": 133.5881292932942,
+      "identity_equal": {
+        "model_revision": true,
+        "config_sha256": true,
+        "geometry_source_sha256": true,
+        "solver_binary_sha256": true,
+        "runtime_image_id": true
+      },
+      "topology_evidence": {
+        "constant/polyMesh/faces": {
+          "identical": true,
+          "baseline_sha256": "c1fe0d0de287b33b13ad8bc06e2a5e02c2c8cd3cb5b050abacd6dfb21fc72e5c",
+          "case_sha256": "c1fe0d0de287b33b13ad8bc06e2a5e02c2c8cd3cb5b050abacd6dfb21fc72e5c"
+        },
+        "constant/polyMesh/owner": {
+          "identical": true,
+          "baseline_sha256": "e9ec18afd01140f049151da90289f74a1257063cc05c821c2b1c60951b7a55d2",
+          "case_sha256": "e9ec18afd01140f049151da90289f74a1257063cc05c821c2b1c60951b7a55d2"
+        },
+        "constant/polyMesh/neighbour": {
+          "identical": true,
+          "baseline_sha256": "23fa1e98c480f970961ec8573a2f1a794a6413f26024946376163c097edf321c",
+          "case_sha256": "23fa1e98c480f970961ec8573a2f1a794a6413f26024946376163c097edf321c"
+        },
+        "constant/polyMesh/boundary": {
+          "identical": true,
+          "baseline_sha256": "4e82d2e7d00510f9e3e226923e359778b845c8c50a3a2a2d39630038e029005d",
+          "case_sha256": "4e82d2e7d00510f9e3e226923e359778b845c8c50a3a2a2d39630038e029005d"
+        },
+        "constant/polyMesh/cellZones": {
+          "identical": true,
+          "baseline_sha256": "651a1d39cec2f9ba40a3538c0834ce2c5e330f6cf18b0298eb302c4545540d19",
+          "case_sha256": "651a1d39cec2f9ba40a3538c0834ce2c5e330f6cf18b0298eb302c4545540d19"
+        },
+        "constant/polyMesh/faceZones": {
+          "identical": true,
+          "baseline_sha256": "f1b52cdf196e1ae8dc581c09ca71bb241b4b8deba0ebd898728cf809de0a7223",
+          "case_sha256": "f1b52cdf196e1ae8dc581c09ca71bb241b4b8deba0ebd898728cf809de0a7223"
+        },
+        "0/material": {
+          "identical": true,
+          "baseline_sha256": "c185ac30363b75dd135f0a119744d64c575d8e76f4320846d3ffd9aa52a5c08d",
+          "case_sha256": "c185ac30363b75dd135f0a119744d64c575d8e76f4320846d3ffd9aa52a5c08d"
+        }
+      },
+      "iteration": 530,
+      "saved_field_checks": {
+        "anodeInlet_temperature_bc": 0.0,
+        "anodeInlet_velocity_bc": 1.1699749112328737e-14,
+        "anodeOutlet_temperature_bc": 0.0,
+        "cathodeInlet_temperature_bc": 0.0,
+        "cathodeInlet_velocity_bc": 1.1488824057908487e-14,
+        "cathodeOutlet_temperature_bc": 0.0,
+        "anodeTerminal_temperature_bc": 0.0,
+        "anodeTerminal_wall_velocity": 0.0,
+        "anodeTerminal_potential_bc": 0.0,
+        "cathodeTerminal_temperature_bc": 0.0,
+        "cathodeTerminal_wall_velocity": 0.0,
+        "cathodeTerminal_potential_bc": 0.0,
+        "externalWalls_temperature_bc": 0.0,
+        "externalWalls_wall_velocity": 0.0,
+        "saved_gas_balance": 2.0470108098179794e-10,
+        "saved_react_balance": 7.12780338554814e-07,
+        "saved_vapor_balance": 0.0009245692119476784,
+        "saved_liquid_balance": 0.0003928465295306495,
+        "saved_water_balance": 0.00059756857339814,
+        "saved_heat_balance": 6.327933561746421e-06,
+        "faraday_reactant": 2.5657536521644688e-17,
+        "total_molar_source": 1.8281828350347398e-17,
+        "total_water_source": 1.129152147917501e-14,
+        "latent_heat_source": 7.882095857535736e-15,
+        "current_continuity": 6.429693010063375e-16,
+        "anode_composition": 9.992007221626409e-15,
+        "liquid_porous_mobility": 8.215650382226158e-15,
+        "liquid_channel_mobility_momentum": 1.9989213617677137e-09,
+        "liquid_constitutive_divergence": 2.5617234442038224e-08,
+        "liquid_constitutive_face": 3.933059808122624e-10,
+        "react_constitutive_divergence": 8.721859568322969e-12,
+        "react_constitutive_face": 1.9689332081844328e-14,
+        "vapor_constitutive_divergence": 8.765590355000578e-09,
+        "vapor_constitutive_face": 2.085806322221592e-11,
+        "electronic_charge_balance": 1.2861335815082744e-07,
+        "protonic_charge_balance": 1.8773159086681365e-07,
+        "reaction_joule_heat": 6.005087590760087e-11,
+        "global_reaction_heat": 1.1180542912968528e-16,
+        "butler_volmer": 4.078191260975838e-08,
+        "membrane_transport": 1.1493943878358547e-06,
+        "sorption_closure": 0.00024156685415878523,
+        "phase_change_closure": 1.2206030982231156e-05,
+        "heat_transport": 1.0605946217778798e-06,
+        "cathodeOutlet_pressure_bc": 0.0,
+        "anodeOutlet_pressure_bc": 0.0,
+        "anodeInlet_flow": 2.220446049250313e-16,
+        "cathodeInlet_flow": 1.3100631690576847e-14,
+        "net_power_W_history": 6.5992511514755816e-15,
+        "current_cathode_A_history": 1.2987979880328019e-14,
+        "current_anode_A_history": 1.3630949181334365e-14,
+        "pressure_drop_Pa_history": 8.301457798395676e-15,
+        "inlet_flow_m3_s_history": 2.1517171301774464e-14,
+        "pumping_power_W_history": 4.700265744686347e-16
+      },
+      "unchanged_acceptance_policy": true,
+      "widths_mm": [
+        0.7,
+        1.29999999,
+        1.5,
+        0.8
+      ],
+      "objective_relative_change": 2.1469563904474853e-09,
+      "maximum_vertex_displacement_mm": 7.746822208878948e-09,
+      "metric_relative_changes": {
+        "pressure_drop_Pa": 2.1258497184817315e-09,
+        "pumping_power_W": 2.1258497184817315e-09,
+        "output_power_W": -2.1106227876543926e-11
+      },
+      "passed": true
+    },
+    {
+      "label": "strong_taper_plus",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-body-fitted-verification/final-extra-v5/strong_taper_plus-coarse",
+      "qualification": {
+        "passed": true,
+        "error": null
+      },
+      "normalized_design": [
+        0.11607142857142852,
+        0.5982142937499999,
+        0.7589285714285714,
+        0.19642857142857145
+      ],
+      "cells": 9360,
+      "objective": 133.58812872195978,
+      "identity_equal": {
+        "model_revision": true,
+        "config_sha256": true,
+        "geometry_source_sha256": true,
+        "solver_binary_sha256": true,
+        "runtime_image_id": true
+      },
+      "topology_evidence": {
+        "constant/polyMesh/faces": {
+          "identical": true,
+          "baseline_sha256": "c1fe0d0de287b33b13ad8bc06e2a5e02c2c8cd3cb5b050abacd6dfb21fc72e5c",
+          "case_sha256": "c1fe0d0de287b33b13ad8bc06e2a5e02c2c8cd3cb5b050abacd6dfb21fc72e5c"
+        },
+        "constant/polyMesh/owner": {
+          "identical": true,
+          "baseline_sha256": "e9ec18afd01140f049151da90289f74a1257063cc05c821c2b1c60951b7a55d2",
+          "case_sha256": "e9ec18afd01140f049151da90289f74a1257063cc05c821c2b1c60951b7a55d2"
+        },
+        "constant/polyMesh/neighbour": {
+          "identical": true,
+          "baseline_sha256": "23fa1e98c480f970961ec8573a2f1a794a6413f26024946376163c097edf321c",
+          "case_sha256": "23fa1e98c480f970961ec8573a2f1a794a6413f26024946376163c097edf321c"
+        },
+        "constant/polyMesh/boundary": {
+          "identical": true,
+          "baseline_sha256": "4e82d2e7d00510f9e3e226923e359778b845c8c50a3a2a2d39630038e029005d",
+          "case_sha256": "4e82d2e7d00510f9e3e226923e359778b845c8c50a3a2a2d39630038e029005d"
+        },
+        "constant/polyMesh/cellZones": {
+          "identical": true,
+          "baseline_sha256": "651a1d39cec2f9ba40a3538c0834ce2c5e330f6cf18b0298eb302c4545540d19",
+          "case_sha256": "651a1d39cec2f9ba40a3538c0834ce2c5e330f6cf18b0298eb302c4545540d19"
+        },
+        "constant/polyMesh/faceZones": {
+          "identical": true,
+          "baseline_sha256": "f1b52cdf196e1ae8dc581c09ca71bb241b4b8deba0ebd898728cf809de0a7223",
+          "case_sha256": "f1b52cdf196e1ae8dc581c09ca71bb241b4b8deba0ebd898728cf809de0a7223"
+        },
+        "0/material": {
+          "identical": true,
+          "baseline_sha256": "c185ac30363b75dd135f0a119744d64c575d8e76f4320846d3ffd9aa52a5c08d",
+          "case_sha256": "c185ac30363b75dd135f0a119744d64c575d8e76f4320846d3ffd9aa52a5c08d"
+        }
+      },
+      "iteration": 530,
+      "saved_field_checks": {
+        "anodeInlet_temperature_bc": 0.0,
+        "anodeInlet_velocity_bc": 1.1699749112328737e-14,
+        "anodeOutlet_temperature_bc": 0.0,
+        "cathodeInlet_temperature_bc": 0.0,
+        "cathodeInlet_velocity_bc": 1.1488824057908487e-14,
+        "cathodeOutlet_temperature_bc": 0.0,
+        "anodeTerminal_temperature_bc": 0.0,
+        "anodeTerminal_wall_velocity": 0.0,
+        "anodeTerminal_potential_bc": 0.0,
+        "cathodeTerminal_temperature_bc": 0.0,
+        "cathodeTerminal_wall_velocity": 0.0,
+        "cathodeTerminal_potential_bc": 0.0,
+        "externalWalls_temperature_bc": 0.0,
+        "externalWalls_wall_velocity": 0.0,
+        "saved_gas_balance": 2.0482847779933112e-10,
+        "saved_react_balance": 7.127804305889097e-07,
+        "saved_vapor_balance": 0.0009245701165439516,
+        "saved_liquid_balance": 0.00039284653698226256,
+        "saved_water_balance": 0.0005975685035084766,
+        "saved_heat_balance": 6.3273420594470764e-06,
+        "faraday_reactant": 2.4625164754525383e-17,
+        "total_molar_source": 1.8763650447143486e-17,
+        "total_water_source": 1.1568522117858466e-14,
+        "latent_heat_source": 8.027592979179925e-15,
+        "current_continuity": 2.571877203916642e-15,
+        "anode_composition": 9.992007221626409e-15,
+        "liquid_porous_mobility": 8.215650382226158e-15,
+        "liquid_channel_mobility_momentum": 1.9986634569590933e-09,
+        "liquid_constitutive_divergence": 2.5617175652483664e-08,
+        "liquid_constitutive_face": 3.9330741846128105e-10,
+        "react_constitutive_divergence": 8.659026018701037e-12,
+        "react_constitutive_face": 2.0218317481742276e-14,
+        "vapor_constitutive_divergence": 8.815763081979852e-09,
+        "vapor_constitutive_face": 1.8262097585113576e-11,
+        "electronic_charge_balance": 1.3102629788681307e-07,
+        "protonic_charge_balance": 1.8773158617889093e-07,
+        "reaction_joule_heat": 6.005263859514019e-11,
+        "global_reaction_heat": 1.1180542923256763e-16,
+        "butler_volmer": 4.0781502959067316e-08,
+        "membrane_transport": 1.1493951514240116e-06,
+        "sorption_closure": 0.00024156709788464474,
+        "phase_change_closure": 1.220610872509155e-05,
+        "heat_transport": 1.0551994571317809e-06,
+        "cathodeOutlet_pressure_bc": 0.0,
+        "anodeOutlet_pressure_bc": 0.0,
+        "anodeInlet_flow": 2.220446049250313e-16,
+        "cathodeInlet_flow": 1.3100631690576847e-14,
+        "net_power_W_history": 3.0742852923691416e-14,
+        "current_cathode_A_history": 1.285938601958321e-15,
+        "current_anode_A_history": 3.857815805874953e-15,
+        "pressure_drop_Pa_history": 1.0080341655023488e-14,
+        "inlet_flow_m3_s_history": 2.1517171301774464e-14,
+        "pumping_power_W_history": 1.7625996617212268e-15
+      },
+      "unchanged_acceptance_policy": true,
+      "widths_mm": [
+        0.7,
+        1.30000001,
+        1.5,
+        0.8
+      ],
+      "objective_relative_change": -2.129878939882701e-09,
+      "maximum_vertex_displacement_mm": 7.746746020413345e-09,
+      "metric_relative_changes": {
+        "pressure_drop_Pa": -2.1087173118772284e-09,
+        "pumping_power_W": -2.1087173118772284e-09,
+        "output_power_W": 2.1161739027775184e-11
+      },
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "limitations": "Selected coarse cases only; neither continuous-design-space robustness nor mesh-refinement or paper validation is established here.",
+  "parameter": "cathode_outlet_width_mm",
+  "perturbation_mm": 1e-08
+}

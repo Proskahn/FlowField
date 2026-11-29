@@ -1,5 +1,5 @@
 #pragma once
-// Conservative orthogonal finite-volume operators. Serial Eigen linear algebra;
+// Conservative corrected finite-volume operators. Serial Eigen linear algebra;
 // OpenFOAM owns the mesh, fields, boundary data and ParaView output.
 #include "fvCFD.H"
 #include <Eigen/Sparse>
@@ -8,6 +8,9 @@
 #include <array>
 #include <cmath>
 #include <cfenv>
+#include <map>
+#include <memory>
+#include "NonOrth.H"
 using namespace Foam;
 using SparseMatrix=Eigen::SparseMatrix<double>;
 using Vec=Eigen::VectorXd;
@@ -58,7 +61,7 @@ public:
 constexpr scalar FARADAY=96485.33212, RGAS=8.314462618, MW=.018;
 inline scalar psat(scalar T){scalar t=T-273.15;return 101325*std::pow(10.,-2.1794+.02953*t-9.1837e-5*t*t+1.4454e-7*t*t*t);}
 inline scalar waterEq(scalar activity){scalar a=max(activity,0.);return a<=1?.043+17.81*a-39.85*a*a+36*a*a*a:14.003+1.4*(a-1);}
-struct Face{label o,n,patch,index;scalar area,dO,dN;vector normal;int kind;};
+struct Face{label o,n,patch,index;scalar area,dO,dN;vector normal;int kind;vector tO,tN;};
 struct BlockResult{scalar residual;scalarField flux;};
 
 class Model
@@ -70,6 +73,9 @@ public:
  volVectorField& U;
  scalarField eps,K,mu,rho,ct,rAU,pc,pcSlope,gasQ,liquidQ,reactQ,vaporQ,waterQ,heatQ,ionicQ,phaseRate,sorbRate;
  vectorField H,gradP;
+ std::map<std::string,std::unique_ptr<p011NonOrth::Stencil>> gradientStencils;
+ std::map<std::string,scalarField> gradientDiffusion;
+ std::map<std::string,vectorField> gradientDriving;
  scalar chargeResidual=GREAT,momentumResidual=GREAT,gasResidual=GREAT,speciesResidual=GREAT;
  scalar liquidResidual=GREAT,membraneResidual=GREAT,energyResidual=GREAT;
  Model(const fvMesh& mesh_,const dictionary& d,volScalarField& material,
@@ -87,10 +93,15 @@ public:
    K[c]=mat[c]==2||mat[c]==6?par("permeability_gdl"):par("permeability_cl");
    mu[c]=par(anode(c)?"hydrogen_viscosity":"air_viscosity");}
   forAll(mesh.neighbour(),f){label o=mesh.owner()[f],n=mesh.neighbour()[f];scalar a=mesh.magSf()[f];
-   faces.push_back({o,n,-1,f,a,mag(mesh.Cf()[f]-mesh.C()[o]),mag(mesh.Cf()[f]-mesh.C()[n]),mesh.Sf()[f]/a,0});}
+   vector normal=mesh.Sf()[f]/a,vo=mesh.Cf()[f]-mesh.C()[o],vn=mesh.Cf()[f]-mesh.C()[n];
+   scalar dO=vo&normal,dN=-(vn&normal);
+   if(dO<=0||dN<=0)FatalErrorInFunction<<"Nonpositive face-normal distance"<<exit(FatalError);
+   faces.push_back({o,n,-1,f,a,dO,dN,normal,0,vo-dO*normal,vn+dN*normal});}
   forAll(mesh.boundary(),b){const auto& patch=mesh.boundary()[b];
    int kind=patch.name().ends_with("Inlet")?1:patch.name().ends_with("Outlet")?2:3;
-   forAll(patch,f){scalar a=patch.magSf()[f];faces.push_back({patch.faceCells()[f],-1,b,f,a,1/patch.deltaCoeffs()[f],0,patch.Sf()[f]/a,kind});}}
+   forAll(patch,f){scalar a=patch.magSf()[f];label o=patch.faceCells()[f];vector normal=patch.Sf()[f]/a,vo=patch.Cf()[f]-mesh.C()[o];scalar dO=vo&normal;
+    if(dO<=0)FatalErrorInFunction<<"Nonpositive boundary-normal distance"<<exit(FatalError);
+    faces.push_back({o,-1,b,f,a,dO,0,normal,kind,vo-dO*normal,vector::zero});}}
   label nf=faces.size();for(auto* v:{&gasQ,&liquidQ,&reactQ,&vaporQ,&waterQ,&heatQ,&ionicQ})v->setSize(nf,0);
   properties();for(label f=0;f<nf;f++)if(faces[f].kind==1)gasQ[f]=-feed(faces[f].o)*faces[f].area/inletArea(faces[f].patch);
  }
@@ -123,6 +134,42 @@ public:
    scalar v=s[c];pc[c]=b*(1.417*v-2.120*v*v+1.263*v*v*v);pcSlope[c]=b*(1.417-4.240*v+3.789*v*v);
   }}
  bool direct()const{return props.get<word>("linear_solver")=="direct";}
+ static p011NonOrth::Vector eigenVector(const vector& v){return {v.x(),v.y(),v.z()};}
+ vectorField gradient(const std::string& key,const scalarField& value,const labelList& node,
+     const scalarField& bc,const boolList& fixed,const scalarField* normal=nullptr,
+     const scalarField* diffusion=nullptr,const vectorField* drivingFlux=nullptr)
+ {
+  auto& stencil=gradientStencils[key];
+  bool changed=false;
+  if(diffusion){auto& previous=gradientDiffusion[key];changed=previous.size()!=diffusion->size();
+   if(!changed)forAll(previous,c)if(previous[c]!=(*diffusion)[c]){changed=true;break;}
+   if(changed)previous=*diffusion;}
+  if(drivingFlux){auto& previous=gradientDriving[key];bool driveChanged=previous.size()!=drivingFlux->size();
+   if(!driveChanged)forAll(previous,c)if(previous[c]!=(*drivingFlux)[c]){driveChanged=true;break;}
+   if(driveChanged){previous=*drivingFlux;changed=true;}}
+  if(changed)stencil.reset();
+  if(!stencil){stencil.reset(new p011NonOrth::Stencil(mesh.nCells()));
+   for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];bool ao=node[f.o]>=0,an=f.n>=0&&node[f.n]>=0;
+    if(ao&&an){vector d=(f.dO+f.dN)*f.normal+f.tO-f.tN;
+     vector owner=d,neighbour=-d;scalar ownerOffset=0,neighbourOffset=0;
+     if(diffusion){scalar ko=(*diffusion)[f.o],kn=(*diffusion)[f.n];
+      if(ko<=0||kn<=0)FatalErrorInFunction<<"Gradient requires positive active diffusivity"<<exit(FatalError);
+      // Continuity of tangential gradient and normal diffusive flux gives
+      // a different virtual displacement on each side of a material jump.
+      // Using raw centre differences here is inconsistent on skew interfaces.
+      owner+=f.dN*(ko/kn-1)*f.normal;neighbour-=f.dO*(kn/ko-1)*f.normal;
+      if(drivingFlux){scalar jump=((*drivingFlux)[f.o]-(*drivingFlux)[f.n])&f.normal;
+       ownerOffset=f.dN*jump/kn;neighbourOffset=f.dO*jump/ko;}}
+     stencil->addDifference(f.o,f.n,eigenVector(owner),ownerOffset);stencil->addDifference(f.n,f.o,eigenVector(neighbour),neighbourOffset);}
+    else for(int side=0;side<2;side++){label c=side?f.n:f.o;if(c<0||node[c]<0)continue;scalar sign=side?-1:1;
+     if(fixed[i])stencil->addFixed(c,i,eigenVector(side?f.tN-f.dN*f.normal:f.tO+f.dO*f.normal));
+     else stencil->addNormal(c,i,eigenVector(sign*f.normal),sign);}
+   }stencil->finalize();}
+  scalarField zero;if(!normal)zero.setSize(faces.size(),0);
+  auto reconstructed=stencil->gradients(value,bc,normal?*normal:zero);vectorField result(mesh.nCells(),vector::zero);
+  forAll(result,c)result[c]=vector(reconstructed[c][0],reconstructed[c][1],reconstructed[c][2]);return result;
+ }
+ scalar tangentJump(const Face& f,const vectorField& grad)const{return (grad[f.o]&f.tO)-(f.n>=0?(grad[f.n]&f.tN):0.);}
  // Conservative scalar diffusion+upwind advection. Inactive cells are sealed.
  // Danckwerts inlet: prescribed total species flux, zero diffusive contribution.
  BlockResult transport(const labelList& node,label count,volScalarField& value,
@@ -131,29 +178,36 @@ public:
    const scalarField* extra=nullptr)
  {
   std::vector<Triplet> trip;Vec diag=Vec::Zero(count),rhs=Vec::Zero(count);
+  boolList fixed(faces.size(),false);for(label i=0;i<label(faces.size());i++)fixed[i]=faces[i].n<0&&((wallFixed&&faces[i].kind==3)||(outletFixed&&faces[i].kind==2));
+  auto grad=gradient("transport-"+std::string(value.name()),value.primitiveField(),node,bc,fixed,nullptr,&diff);
+  scalarField correction(faces.size(),0);
   forAll(node,c)if(node[c]>=0){rhs[node[c]]=source[c]*mesh.V()[c];diag[node[c]]=sink[c]*mesh.V()[c];}
   for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];label a=node[f.o],b=f.n>=0?node[f.n]:-1;if(a<0)continue;
    scalar q=adv[i],e=extra?(*extra)[i]:0;
    if(b>=0){scalar k=diff[f.o]>0&&diff[f.n]>0?f.area/(f.dO/diff[f.o]+f.dN/diff[f.n]):0;
+    correction[i]=k*tangentJump(f,grad);e+=correction[i];
     diag[a]+=k+max(q,0.);diag[b]+=k+max(-q,0.);trip.emplace_back(a,b,-k+min(q,0.));trip.emplace_back(b,a,-k-max(q,0.));rhs[a]-=e;rhs[b]+=e;
    }else if(f.n<0){
     if(f.kind==1){rhs[a]-=q*bc[i];}
     else if(f.kind==2){if(q<0)rhs[a]-=q*bc[i];else diag[a]+=q;}
     if((wallFixed&&f.kind==3)||(outletFixed&&f.kind==2)){
-     scalar k=diff[f.o]*f.area/f.dO;diag[a]+=k;rhs[a]+=k*bc[i];}
+     scalar k=diff[f.o]*f.area/f.dO;correction[i]=k*(grad[f.o]&f.tO);diag[a]+=k;rhs[a]+=k*bc[i]-correction[i];}
    }
   }
   for(label i=0;i<count;i++)trip.emplace_back(i,i,diag[i]);SparseMatrix A(count,count);A.setFromTriplets(trip.begin(),trip.end());
   LinearBlock solve(A,direct());Vec answer=solve.solve(rhs),v(count);
   forAll(node,c)if(node[c]>=0){value[c]+=relaxation*(answer[node[c]]-value[c]);v[node[c]]=value[c];}
-  scalar norm=(A*v-rhs).lpNorm<1>()/max(rhs.lpNorm<1>(),1e-14);scalarField flux(faces.size(),0);
+  Vec residual=A*v-rhs;scalarField flux(faces.size(),0);
+  grad=gradient("transport-"+std::string(value.name()),value.primitiveField(),node,bc,fixed,nullptr,&diff);
   for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];if(node[f.o]<0)continue;scalar q=adv[i];
    if(f.n>=0&&node[f.n]>=0){scalar k=diff[f.o]>0&&diff[f.n]>0?f.area/(f.dO/diff[f.o]+f.dN/diff[f.n]):0;
-    flux[i]=q*(q>=0?value[f.o]:value[f.n])+k*(value[f.o]-value[f.n])+(extra?(*extra)[i]:0);}
+    scalar fresh=k*tangentJump(f,grad);residual[node[f.o]]+=fresh-correction[i];residual[node[f.n]]-=fresh-correction[i];
+    flux[i]=q*(q>=0?value[f.o]:value[f.n])+k*(value[f.o]-value[f.n])+fresh+(extra?(*extra)[i]:0);}
    else if(f.n<0){if(f.kind==1)flux[i]=q*bc[i];else if(f.kind==2)flux[i]=q*(q>=0?value[f.o]:bc[i]);
-    if((wallFixed&&f.kind==3)||(outletFixed&&f.kind==2))flux[i]+=diff[f.o]*f.area/f.dO*(value[f.o]-bc[i]);}
+    if((wallFixed&&f.kind==3)||(outletFixed&&f.kind==2)){scalar fresh=diff[f.o]*f.area/f.dO*(grad[f.o]&f.tO);
+     residual[node[f.o]]+=fresh-correction[i];flux[i]+=diff[f.o]*f.area/f.dO*(value[f.o]-bc[i])+fresh;}}
   }
-  value.correctBoundaryConditions();return {norm,flux};
+  scalar norm=residual.lpNorm<1>()/max(rhs.lpNorm<1>(),1e-14);value.correctBoundaryConditions();return {norm,flux};
  }
  void charge(scalar voltage);
  void flow();

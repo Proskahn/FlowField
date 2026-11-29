@@ -1,0 +1,82 @@
+{
+  "status": "intentionally_superseded_incomplete",
+  "recorded_utc": "2026-11-29T13:04:27.920642+00:00",
+  "qualified_cases": 17,
+  "required_cases": 24,
+  "numerical_failure": false,
+  "ranking_qualified": false,
+  "reason": "The initial CL1/1/2 mesh family has a baseline medium-to-fine gross-power shift of 0.3543136688942017%, too large to resolve the representative raw-power design contrasts under the predeclared summed-shifts rule. Remaining fine runs are intentionally stopped while a controlled through-plane study determines a replacement policy.",
+  "replacement_policy": "undecided; requires all nine controlled diagnostics before selection",
+  "replacement_verification": "A fresh 24-case matrix is required under unchanged thresholds plus the explicit GA/strong-taper contrast guard.",
+  "stop_scope": [
+    "refinement-retry",
+    "fine-parallel",
+    "fine-parallel-high"
+  ],
+  "stop_confirmation": {
+    "confirmed_utc": "2026-11-29T13:06:25.606655+00:00",
+    "superseded_orchestrators_running": false,
+    "superseded_containers_running": false,
+    "controlled_diagnostics_running": true,
+    "ofc_build_running": true,
+    "method": "Read-only local ps and docker ps after root cancellation."
+  },
+  "preservation": "All 17 qualified cases and all partial logs are retained. The partial fine cases are not counted as qualified or as numerical failures.",
+  "partial_cases_at_record": [
+    {
+      "case": "runs/p011-body-fitted-verification/refinement-retry/strong_taper-fine",
+      "last_observed_iteration": 48,
+      "log_sha256_at_record": "f293a6457001bb964023fcf9dd5b7bb68f412102d298ccf579bf5a19a7d1b211",
+      "history_sha256_at_record": "602cbc94a01f922b3c7a42a193994478ad842b5267657a9563e8f115282255b9",
+      "final_log_sha256": "9b5e9d84d44dc49a9103be8acecb0bf9d74b9e583e7c8631b822a61cf6a4df81",
+      "final_history_sha256": "cc18e085523907357956976a69db3b506a5b0da3fd8434c079fe7b9f9ab9f425",
+      "final_iteration": 51
+    },
+    {
+      "case": "runs/p011-body-fitted-verification/refinement-retry/IGA-fine",
+      "last_observed_iteration": 258,
+      "log_sha256_at_record": "442948a5fcdfcb60ac3115897b23f063f76898ed26e14cd4a088132a7c435b58",
+      "history_sha256_at_record": "3d5a287b2bea904e30349977564b38cb4d72fbf4edca71dd9ebc40e738f63678",
+      "final_log_sha256": "f014f6278259d5f24c4981dd2e62782f46adfde1fe9f3e070df4a42355e95669",
+      "final_history_sha256": "eaf13ef575157f16c58f1076cd55f52e3b97cc7bd0ed2be61facb47cc54c5d12",
+      "final_iteration": 263
+    },
+    {
+      "case": "runs/p011-body-fitted-verification/refinement-retry/GA-fine",
+      "last_observed_iteration": 288,
+      "log_sha256_at_record": "754383859b7e9d5701ed7ab342f0e93d61609a72adaa9a2ae0ffd91dbf87008c",
+      "history_sha256_at_record": "57cfaff3e2605261cfefe1d6c2dc16c5d53f5f536fc2cf1b1acd08ee8d87ac82",
+      "final_log_sha256": "ea857216a8c2a756577df3209ca77fca768ef1128d6f63d3f5d973e91a0cf5ac",
+      "final_history_sha256": "f98bf4a474e3bc02b2230c0bd5c0cde5b85d109232e4663d6a4c4a57f034e9d2",
+      "final_iteration": 292
+    },
+    {
+      "case": "runs/p011-body-fitted-verification/fine-parallel/single_best-fine",
+      "last_observed_iteration": 328,
+      "log_sha256_at_record": "aa5d54086abe284adcd3860cb90e0bf8cdd889cab5ef915e22b2253d50a9fef0",
+      "history_sha256_at_record": "177bebb1fabe2a6ba5982211d261af81e6f0e0a05230bed7ab07599c1696c63a",
+      "final_log_sha256": "5a51974e0f9972811ff9d6c400d24ac0dd72cd0d27c4e56d85d2faab7ba555ac",
+      "final_history_sha256": "dfedd94f0dd222861e85df35999478a01d17767cc17698ee74443c483799c2e0",
+      "final_iteration": 334
+    },
+    {
+      "case": "runs/p011-body-fitted-verification/fine-parallel/largest_pressure_drop-fine",
+      "last_observed_iteration": 378,
+      "log_sha256_at_record": "80844d640b3e2c85291fe5cac749fd9fd51974eecfcf757c19365e7b097f46fd",
+      "history_sha256_at_record": "e30fb600bc5362a363f18c8b3045eddfad8e1ecc508f2438eff2d66951e4ec7e",
+      "final_log_sha256": "e1eab94923c10973479f04f370255165ca1536a7199eb69cebe873a8533fd6a5",
+      "final_history_sha256": "9f8d4bddc164426e8cfdfbbe42c814201271daacbf89b2b32b110ff25315531b",
+      "final_iteration": 384
+    },
+    {
+      "case": "runs/p011-body-fitted-verification/fine-parallel-high/highest_output-fine",
+      "last_observed_iteration": 109,
+      "log_sha256_at_record": "d7b6f24430f2bea4ac8503ab2f6922ff65039177ca2cb065ec4405fd2c8ae4ac",
+      "history_sha256_at_record": "4b5ab2bb0f595cebc306a31360db36d948d26448162a5b09029dab9f59392747",
+      "final_log_sha256": "be0a96691f2979585b29af5599bc4929d6d43c99f46c5ede17480e919ac6a326",
+      "final_history_sha256": "3bf1c1d3284f50e1f1a18347d4be321173832a06da6732c786de11f952dac821",
+      "final_iteration": 113
+    }
+  ],
+  "qualified_snapshot": "initial-matrix-ranking-verification.json"
+}

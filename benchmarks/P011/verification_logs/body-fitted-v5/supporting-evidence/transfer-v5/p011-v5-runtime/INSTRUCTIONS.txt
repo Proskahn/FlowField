@@ -1,0 +1,78 @@
+P011 v5 isolated runtime delivery
+
+Contents
+The exact audited pure-Python wheel contains frozen P011 v5 plus the historical
+P006 package required by its runtime and the optimization CLI. No compiled
+OpenFOAM executable is included. The P006 copy is from commit
+ d87cd54dcb572cce998fd79c663497c83ed1c0be.
+The actual repository's committed P006 deletion is not reverted by this bundle.
+
+Wheel SHA-256
+19c3b5e742ba4e76fb4c4ca172094cbca9643ee1e5caf647da060550b335d782
+
+Stage using an EXISTING Python 3.10+ virtualenv with pip and the dependencies
+needed by your selected optimizer. Staging performs no dependency installation,
+network access, OpenFOAM preflight or CFD. It installs with --no-deps --no-index
+into a fresh target/site directory, leaving the virtualenv installation intact.
+Keep this extracted bundle available for later verification and launching.
+
+Set absolute paths appropriate to your machine. The target must not exist:
+
+FLOWFIELD_VENV=/absolute/path/to/existing/venv
+FLOWFIELD_BUNDLE=/absolute/path/to/p011-v5-runtime
+FLOWFIELD_STAGE=/absolute/path/to/new/p011-v5-stage
+"$FLOWFIELD_VENV/bin/python" "$FLOWFIELD_BUNDLE/stage.py" stage --target "$FLOWFIELD_STAGE"
+
+The stage command checks the pinned wheel SHA-256, all 38 relevant P011/P006
+file hashes, the copied configs, and import origins. It writes pip-install.log,
+stage-receipt.json and stage-verification.json only under the fresh target.
+If a stage fails, keep its log and choose a DIFFERENT fresh target for retry;
+there is no overwrite, update, repair-in-place or deletion operation.
+
+Recheck at any time without CFD:
+"$FLOWFIELD_VENV/bin/python" "$FLOWFIELD_BUNDLE/stage.py" verify --target "$FLOWFIELD_STAGE"
+
+Read the bundled reference values without CFD:
+"$FLOWFIELD_VENV/bin/python" "$FLOWFIELD_BUNDLE/stage.py" run --target "$FLOWFIELD_STAGE" -- p011 reference
+
+Plan one benchmark using the existing CLI, without starting CFD or creating the
+campaign output. All arguments after -- are forwarded unchanged:
+
+"$FLOWFIELD_VENV/bin/python" "$FLOWFIELD_BUNDLE/stage.py" run --target "$FLOWFIELD_STAGE" -- benchmark --problem P011 --optimizer random --seeds 42 --budget 2 --regime single --config "$FLOWFIELD_STAGE/configs/coarse.json" --output /absolute/path/to/new/campaign-v5 --backend native --timeout 14400 --no-ioh --dry-run
+
+For your existing optimizer, seeds, budget, regime, population, IOH settings and
+other benchmark options, replace only the example benchmark options above.
+Use a new output directory. Do not resume v1/v2/v3/v4 journals as v5 runs.
+The launcher selects staged code by setting PYTHONPATH explicitly to
+TARGET/site. It also removes current-directory import precedence and checks
+that every loaded flowfield module comes from that target. It does not change
+your shell's PYTHONPATH, PATH, virtualenv package, repository or other campaigns.
+Use this launcher rather than an existing flowfield/flowfield-benchmark console
+script, which can refer to another checkout or installation.
+
+Explicit native runtime activation (separate from staging)
+Before an ACTUAL native CFD run, activate the existing Python environment first,
+then load the server's existing MPI module if that server uses environment
+modules, then source its installed OpenCFD OpenFOAM v2312 bashrc:
+
+source "$FLOWFIELD_VENV/bin/activate"
+# If required on your server, use its configured MPI module, for example:
+# module load mpi/openmpi-x86_64
+FLOWFIELD_OPENFOAM_BASHRC=/absolute/path/to/OpenFOAM-v2312/etc/bashrc
+source "$FLOWFIELD_OPENFOAM_BASHRC"
+hash -r
+
+Then use the same launcher command and requested benchmark options, with
+--backend native and an explicit timeout. Remove --dry-run only to start the
+requested CFD run. The launcher preserves the activated MPI/OpenFOAM environment.
+Native runs require working checkMesh, wmake, compiler/libraries and Eigen
+headers; the existing virtualenv must already contain the model and optimizer
+dependencies. The normal framework preflight checks them when execution starts.
+This bundle does not change or start a running campaign. Stage it separately.
+
+Limits
+Local delivery verification covers offline installation, identity, imports and
+CLI planning. It does not establish native/Rivium runtime compatibility, paper
+agreement, mesh independence or optimization-result validity. It does not imply
+that any existing Rivium campaign has P006 available. Frozen v5 numerical
+validation and its documented limitations remain separate evidence.

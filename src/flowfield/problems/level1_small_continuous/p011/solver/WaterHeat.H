@@ -1,5 +1,6 @@
 #pragma once
 #include "Common.H"
+#include "LiquidFlux.H"
 inline void Model::water()
 {
  label n=mesh.nCells();scalarField diff(n,0),source(n,0),sink(n,0),bc(faces.size(),0),zero(faces.size(),0),drag(faces.size(),0),target(n,0);
@@ -14,43 +15,106 @@ inline void Model::water()
  forAll(mat,c)sorbRate[c]=cl(c)?sink[c]*(target[c]-lambda[c]):0;
  // Liquid Darcy pressure is p+pc in hydrophobic pores; channel water follows
  // the carrier velocity with a declared dispersion coefficient (paper Eq. 13).
- scalar molLiquid=par("liquid_density")/MW;std::vector<Triplet> trip;Vec diagonal=Vec::Zero(ng),rhs=Vec::Zero(ng);
- scalarField kO(faces.size(),0),kN(faces.size(),0),offset(faces.size(),0),adv(faces.size(),0),evap(n,0),cond(n,0);
+ scalar molLiquid=par("liquid_density")/MW;
+ scalarField evap(n,0),cond(n,0),baseMobility(n,0),potential(n,0);
+ labelList channelNode(n,-1);boolList sealed(faces.size(),false);
+ forAll(mat,c)if(gas(c)){
+  if(channel(c))channelNode[c]=gasNode[c];
+  baseMobility[c]=channel(c)?rAU[c]*mu[c]/par("liquid_viscosity"):K[c]/(sqr(eps[c])*par("liquid_viscosity"));
+  potential[c]=p[c]+pc[c];
+ }
+ label limitedCells=0;
+ auto saturationGradient=[&]()
+ {
+  // Saturation is discontinuous between free channels and porous media.
+  // Channel dispersion must not reconstruct through that material jump.
+  auto grad=gradient("channel-liquid-saturation",s.primitiveField(),channelNode,zero,sealed);
+  scalarField factor(n,1);
+  for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];
+   for(int side=0;side<2;side++){label c=side?f.n:f.o;if(c<0||!channel(c))continue;
+    vector tangent=side?f.tN:f.tO;
+    vector delta=tangent+(side?-f.dN:f.dO)*f.normal;
+    factor[c]=min(factor[c],p011Liquid::boundFactor(s[c],grad[c]&delta));
+    factor[c]=min(factor[c],p011Liquid::boundFactor(s[c],grad[c]&tangent));
+   }}
+  limitedCells=0;forAll(mat,c)if(channel(c)){
+   if(factor[c]<1-1e-12)limitedCells++;
+   grad[c]*=max(0.,factor[c]);
+  }
+  return grad;
+ };
+ auto gradS=saturationGradient();
+ auto gradPotential=gradient("liquid-potential",potential,gasNode,zero,sealed,nullptr,&baseMobility);
+ scalarField kO(faces.size(),0),kN(faces.size(),0),darcyScale(faces.size(),0);
+ std::vector<Triplet> trip;Vec diagonal=Vec::Zero(ng),rhs=Vec::Zero(ng);
  forAll(mat,c)if(gas(c)){scalar excess=ct[c]*yw[c]-psat(T[c])/(RGAS*T[c]);
   scalar rate=par("phase_change_rate")*eps[c];cond[c]=rate*max(excess,0.);
   evap[c]=rate*max(-excess,0.)/(s[c]+1e-4);scalar storage=eps[c]*molLiquid/par("liquid_pseudo_time");
   diagonal[gasNode[c]]+=(evap[c]+storage)*mesh.V()[c];rhs[gasNode[c]]+=(cond[c]+storage*s[c])*mesh.V()[c];}
  for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];if(!gas(f.o)||(f.n>=0&&!gas(f.n))||f.kind==3||f.kind==1)continue;
-  label a=gasNode[f.o];if(f.n<0){adv[i]=max(gasQ[i],0.)/faceC(f)*molLiquid/max(1-s[f.o],1e-6);diagonal[a]+=adv[i];continue;}
+  label a=gasNode[f.o];if(f.n<0){kO[i]=max(gasQ[i],0.)/faceC(f)*molLiquid/(1-s[f.o]);diagonal[a]+=kO[i];continue;}
   label b=gasNode[f.n];
   if(channel(f.o)&&channel(f.n)){
-   adv[i]=gasQ[i]/faceC(f)*molLiquid/max(1-(gasQ[i]>=0?s[f.o]:s[f.n]),1e-6);
-   kO[i]=kN[i]=par("channel_liquid_dispersion")*molLiquid*f.area/(f.dO+f.dN);
+   scalar q=gasQ[i]/faceC(f)*molLiquid/(1-(gasQ[i]>=0?s[f.o]:s[f.n]));
+   scalar k=par("channel_liquid_dispersion")*molLiquid*f.area/(f.dO+f.dN);
+   kO[i]=p011Liquid::dispersionCoefficient(k,s[f.o],gradS[f.o]&f.tO)+max(q,0.);
+   kN[i]=p011Liquid::dispersionCoefficient(k,s[f.n],gradS[f.n]&f.tN)+max(-q,0.);
   }else{
-   scalar drive=p[f.o]-p[f.n]+pc[f.o]-pc[f.n];label donor=drive>=0?f.o:f.n;
-   scalar rel=std::pow(max(s[donor],0.),3);
-   scalar bo=channel(f.o)?rAU[f.o]*mu[f.o]/par("liquid_viscosity"):K[f.o]/(sqr(eps[f.o])*par("liquid_viscosity"));
-   scalar bn=channel(f.n)?rAU[f.n]*mu[f.n]/par("liquid_viscosity"):K[f.n]/(sqr(eps[f.n])*par("liquid_viscosity"));
-   scalar mob=molLiquid*f.area*rel/(f.dO/bo+f.dN/bn);
-   kO[i]=mob*pcSlope[f.o];kN[i]=mob*pcSlope[f.n];
-   offset[i]=mob*(drive-pcSlope[f.o]*s[f.o]+pcSlope[f.n]*s[f.n]);
+   scalar drive=potential[f.o]-potential[f.n]+tangentJump(f,gradPotential);
+   darcyScale[i]=molLiquid*f.area/(f.dO/baseMobility[f.o]+f.dN/baseMobility[f.n]);
+   auto k=p011Liquid::darcyCoefficients(darcyScale[i],s[f.o],s[f.n],drive,pcSlope[f.o],pcSlope[f.n]);
+   kO[i]=k.owner;kN[i]=k.neighbour;
   }
-  diagonal[a]+=kO[i]+max(adv[i],0.);diagonal[b]+=kN[i]+max(-adv[i],0.);
-  trip.emplace_back(a,b,-kN[i]+min(adv[i],0.));trip.emplace_back(b,a,-kO[i]-max(adv[i],0.));
-  rhs[a]-=offset[i];rhs[b]+=offset[i];
+  // Positive coefficients make an M-matrix with a nonnegative source. The
+  // same face flux enters its two cells with opposite signs, including all
+  // limited nonorthogonal corrections. No cell inventory is clipped.
+  diagonal[a]+=kO[i];diagonal[b]+=kN[i];
+  trip.emplace_back(a,b,-kN[i]);trip.emplace_back(b,a,-kO[i]);
  }
- for(label a=0;a<ng;a++)trip.emplace_back(a,a,diagonal[a]);SparseMatrix A(ng,ng);A.setFromTriplets(trip.begin(),trip.end());LinearBlock solve(A,direct());Vec answer=solve.solve(rhs),actual(ng);
+ for(label a=0;a<ng;a++)trip.emplace_back(a,a,diagonal[a]);SparseMatrix A(ng,ng);A.setFromTriplets(trip.begin(),trip.end());
+ LinearBlock solve(A,direct());Vec answer=solve.solve(rhs);
+ if(answer.minCoeff()<0){
+  // A roundoff-level negative from Krylov/direct algebra is repaired by a
+  // positive Gauss-Seidel solve of the SAME conservative linear system.
+  // This is a solve, not clipping or adding liquid to the field.
+  Eigen::SparseMatrix<double,Eigen::RowMajor> rows=A;answer=Vec::Zero(ng);bool solved=false;
+  for(label sweep=0;sweep<20000;sweep++){
+   for(label a=0;a<ng;a++){scalar value=rhs[a];
+    for(Eigen::SparseMatrix<double,Eigen::RowMajor>::InnerIterator e(rows,a);e;++e)if(e.col()!=a)value-=e.value()*answer[e.col()];
+    answer[a]=value/diagonal[a];}
+   if(sweep%10==0&&(A*answer-rhs).norm()<1e-9*max(rhs.norm(),1e-30)){solved=true;break;}}
+  if(!solved||answer.minCoeff()<0)FatalErrorInFunction<<"Positive liquid linear solve failed"<<exit(FatalError);
+ }
  scalar step=par("scalar_relaxation");
  forAll(mat,c)if(gas(c)){scalar ds=answer[gasNode[c]]-s[c];
-  // Compare first: dividing a finite bound by a subnormal update would
-  // overflow even though that update needs no limiting.
-  if(-step*ds>.8*max(s[c],1e-14))step=.8*max(s[c],1e-14)/(-ds);
   if(step*ds>.8*(.98-s[c]))step=.8*(.98-s[c])/ds;}
- forAll(mat,c)if(gas(c)){s[c]+=step*(answer[gasNode[c]]-s[c]);actual[gasNode[c]]=s[c];phaseRate[c]=cond[c]-evap[c]*s[c];}
- liquidResidual=(A*actual-rhs).lpNorm<1>()/max(par("reference_current_density")*par("reactionArea")/(2*FARADAY),1e-14);
- for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];liquidQ[i]=0;if(!gas(f.o)||(f.n>=0&&!gas(f.n)))continue;
-  if(f.n>=0)liquidQ[i]=kO[i]*s[f.o]-kN[i]*s[f.n]+adv[i]*(adv[i]>=0?s[f.o]:s[f.n])+offset[i];
-  else if(f.kind==2)liquidQ[i]=adv[i]*s[f.o];}
+ forAll(mat,c)if(gas(c)){
+  s[c]+=step*(answer[gasNode[c]]-s[c]);phaseRate[c]=cond[c]-evap[c]*s[c];
+  scalar v=s[c],b=channel(c)?0:-par("surface_tension")*std::cos(par("contact_angle_deg")*constant::mathematical::pi/180)*std::sqrt(eps[c]/K[c]);
+  potential[c]=p[c]+b*(1.417*v-2.120*v*v+1.263*v*v*v);
+ }
+ gradS=saturationGradient();
+ gradPotential=gradient("liquid-potential",potential,gasNode,zero,sealed,nullptr,&baseMobility);
+ scalarField net(n,0);
+ for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];liquidQ[i]=0;
+  if(!gas(f.o)||(f.n>=0&&!gas(f.n))||f.kind==3||f.kind==1)continue;
+  if(f.n<0)liquidQ[i]=max(gasQ[i],0.)/faceC(f)*molLiquid*s[f.o]/(1-s[f.o]);
+  else if(channel(f.o)&&channel(f.n)){
+   scalar q=gasQ[i]/faceC(f)*molLiquid/(1-(gasQ[i]>=0?s[f.o]:s[f.n]));
+   scalar k=par("channel_liquid_dispersion")*molLiquid*f.area/(f.dO+f.dN);
+   liquidQ[i]=q*(q>=0?s[f.o]:s[f.n])
+    +p011Liquid::dispersionCoefficient(k,s[f.o],gradS[f.o]&f.tO)*s[f.o]
+    -p011Liquid::dispersionCoefficient(k,s[f.n],gradS[f.n]&f.tN)*s[f.n];
+  }else{
+   scalar drive=potential[f.o]-potential[f.n]+tangentJump(f,gradPotential);
+   scalar donor=s[drive>=0?f.o:f.n];
+   liquidQ[i]=darcyScale[i]*std::pow(donor,3)*drive;
+  }
+  net[f.o]+=liquidQ[i];if(f.n>=0)net[f.n]-=liquidQ[i];
+ }
+ scalar residual=0;forAll(mat,c)if(gas(c))residual+=mag(net[c]-phaseRate[c]*mesh.V()[c]);
+ liquidResidual=residual/max(par("reference_current_density")*par("reactionArea")/(2*FARADAY),1e-14);
+ if(mesh.time().timeIndex()%100==0)Info<<"P011 liquid reconstruction: limited channel cells="<<limitedCells<<"; update="<<step<<endl;
  s.correctBoundaryConditions();
 }
 
