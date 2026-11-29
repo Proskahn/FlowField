@@ -6,6 +6,7 @@ Runs must share objective/configuration and dimension. Evaluation and convergenc
 plots permit different budgets and optimizer failure policies, labeled in the legend.
 Fixed-budget and target-based comparisons require matching budgets and policies.
 Geometry plots read one P003 best-feasible record, including standalone JSON.
+Convergence plots optionally read unfinished runs and cap evaluation histories.
 """
 
 import argparse
@@ -37,10 +38,12 @@ def _run_directories(directories):
 
 
 def _comparison(directories, targets=(), *, allow_unequal_budgets=False,
-                allow_different_failure_policies=False):
+                allow_different_failure_policies=False, allow_incomplete=False,
+                max_evaluations=None):
     return compare_runs(_run_directories(directories), targets=targets,
                         allow_unequal_budgets=allow_unequal_budgets,
-                        allow_different_failure_policies=allow_different_failure_policies)
+                        allow_different_failure_policies=allow_different_failure_policies,
+                        allow_incomplete=allow_incomplete, max_evaluations=max_evaluations)
 
 
 def _figure(figsize):
@@ -76,14 +79,20 @@ def _convergence(report, ax):
         label = f'{algorithm} ({len(runs)} {"run" if len(runs) == 1 else "runs"})'
         if len(report['budgets']) > 1:
             label += '; budget ' + ', '.join(str(b) for b in sorted({r['budget'] for r in runs}))
+        incomplete = sum(run['incomplete'] for run in runs)
+        if incomplete:
+            label += f'; {incomplete} unfinished (snapshot)'
         for number, run in enumerate(runs):
             values = [float('nan') if value is None else value for value in run['best_so_far']]
             ax.step(range(1, run['attempts'] + 1), values, where='post', color=f'C{index % 10}',
                     linestyle=('-', '--', '-.', ':')[index % 4],
                     alpha=.8 if len(runs) == 1 else .55, marker='.' if run['attempts'] == 1 else None,
                     label=label if number == 0 else None)
-    _style(ax, 'Convergence · individual runs', 'Evaluation attempts', 'Best feasible objective ↓')
-    ax.set_xlim(.5, report['budget'] + .5)
+    title = 'Convergence · individual runs'
+    if report['max_evaluations'] is not None:
+        title += f' · first {report["max_evaluations"]} attempts'
+    _style(ax, title, 'Evaluation attempts', 'Best feasible objective ↓')
+    ax.set_xlim(.5, report['plot_budget'] + .5)
     ax.legend(fontsize='small')
 
 
@@ -108,6 +117,9 @@ def _mean_convergence(report, ax):
         label = f'{algorithm} ({len(runs)} seeds)'
         if len(report['budgets']) > 1:
             label += '; budget ' + ', '.join(str(b) for b in sorted({r['budget'] for r in runs}))
+        incomplete = sum(run['incomplete'] for run in runs)
+        if incomplete:
+            label += f'; {incomplete} unfinished (snapshot)'
         if not any(math.isfinite(value) for value in means):
             label += '; no shared feasible result'
         ax.step(xs, means, where='post', color=color,
@@ -116,9 +128,11 @@ def _mean_convergence(report, ax):
         ax.fill_between(xs, [m-s for m, s in zip(means, deviations)],
                         [m+s for m, s in zip(means, deviations)],
                         step='post', color=color, alpha=.18, linewidth=0)
-    _style(ax, 'Mean convergence · shaded ±1 sample standard deviation',
-           'Evaluation attempts', 'Mean best feasible objective ↓')
-    ax.set_xlim(.5, report['budget'] + .5)
+    title = 'Mean convergence · shaded ±1 sample standard deviation'
+    if report['max_evaluations'] is not None:
+        title += f'\nFirst {report["max_evaluations"]} attempts'
+    _style(ax, title, 'Evaluation attempts', 'Mean best feasible objective ↓')
+    ax.set_xlim(.5, report['plot_budget'] + .5)
     ax.legend(fontsize='small')
 
 
@@ -217,9 +231,11 @@ def _ecdf(report, ax):
 
 
 def _plot(directories, draw, *, targets=(), ax=None, output=None, allow_unequal_budgets=False,
-          allow_different_failure_policies=False):
+          allow_different_failure_policies=False, allow_incomplete=False,
+          max_evaluations=None):
     report = _comparison(directories, targets, allow_unequal_budgets=allow_unequal_budgets,
-                         allow_different_failure_policies=allow_different_failure_policies)
+                         allow_different_failure_policies=allow_different_failure_policies,
+                         allow_incomplete=allow_incomplete, max_evaluations=max_evaluations)
     if ax is None:
         ax = _figure((7, 4.5)).subplots()
     draw(report, ax)
@@ -227,29 +243,37 @@ def _plot(directories, draw, *, targets=(), ax=None, output=None, allow_unequal_
     return ax
 
 
-def plot_convergence(directories, *, ax=None, output=None):
+def plot_convergence(directories, *, ax=None, output=None, allow_incomplete=False,
+                     max_evaluations=None):
     """Best feasible objective per attempt, one line per seed; return an Axes.
 
     Failed/infeasible attempts consume x-axis budget but cannot improve the best.
     Lines stop at the last actual attempt; no observations are extrapolated.
     Different declared budgets and optimizer failure policies are allowed and
     shown in the legend. Physical objective/configuration must still match.
+    allow_incomplete reads finished observations of active/interrupted runs;
+    max_evaluations caps each history before computing incumbents and axis limits.
     """
     return _plot(directories, _convergence, ax=ax, output=output, allow_unequal_budgets=True,
-                 allow_different_failure_policies=True)
+                 allow_different_failure_policies=True, allow_incomplete=allow_incomplete,
+                 max_evaluations=max_evaluations)
 
 
-def plot_mean_convergence(directories, *, ax=None, output=None):
+def plot_mean_convergence(directories, *, ax=None, output=None, allow_incomplete=False,
+                          max_evaluations=None):
     """Mean best-so-far across seeds, shaded by ±1 sample standard deviation.
 
-    Requires completed runs with matching objective and failure policy, and at
-    least two seeds per optimizer. Different budgets are labeled in the legend.
+    Requires matching objective and failure policy, and at least two seeds per
+    optimizer. Runs must be completed unless allow_incomplete is enabled.
+    Different budgets are labeled in the legend; max_evaluations caps histories
+    before aggregation. Unfinished runs are labeled as snapshots.
     Each mean stops at that optimizer's shortest run, without extrapolation or
     dropping shorter seeds. A point is missing until every seed has a feasible incumbent;
     failed seeds are never silently dropped. The band describes seed variation,
     not a confidence interval. Return an Axes without changing saved runs.
     """
-    return _plot(directories, _mean_convergence, ax=ax, output=output, allow_unequal_budgets=True)
+    return _plot(directories, _mean_convergence, ax=ax, output=output, allow_unequal_budgets=True,
+                 allow_incomplete=allow_incomplete, max_evaluations=max_evaluations)
 
 
 def plot_evaluations(directories, *, ax=None, output=None):
@@ -589,6 +613,10 @@ def main(argv=None):
     parser.add_argument('--objectives', nargs=2, metavar=('X', 'Y'),
                         help='Raw objective names for the Pareto x and y axes')
     parser.add_argument('--targets', type=float, nargs='+', default=[])
+    parser.add_argument('--max-evaluations', type=int, metavar='N',
+                        help='Convergence/mean-convergence only: plot the first N evaluation attempts')
+    parser.add_argument('--allow-incomplete', action='store_true',
+                        help='Convergence/mean-convergence only: read finished observations of unfinished runs')
     parser.add_argument('--field', choices=('indicator', 'design'),
                         help='Geometry field: reconstructed channel indicator (default) or raw nodal design')
     parser.add_argument('--threshold', type=float,
@@ -597,6 +625,13 @@ def main(argv=None):
                         help='Geometry only: pixel-exact PNG without axes (default grid: 65 rows × 33 columns)')
     parser.add_argument('--output', type=Path, required=True, help='PNG, SVG or PDF file')
     args = parser.parse_args(argv)
+    history_options = args.allow_incomplete or args.max_evaluations is not None
+    if history_options and args.kind not in ('convergence', 'mean-convergence'):
+        parser.error('--allow-incomplete and --max-evaluations require --kind convergence or mean-convergence')
+    if history_options and args.targets:
+        parser.error('--allow-incomplete and --max-evaluations cannot be combined with --targets')
+    if args.max_evaluations is not None and args.max_evaluations < 1:
+        parser.error('--max-evaluations must be a positive integer')
     if args.objectives is not None and args.kind != 'pareto':
         parser.error('--objectives is only supported with --kind pareto')
     if args.kind != 'geometry' and any(value is not None for value in (args.field, args.threshold, args.pixels_output)):
@@ -612,10 +647,12 @@ def main(argv=None):
         elif args.kind == 'geometry':
             plot_geometry(args.runs, field=args.field or 'indicator', threshold=args.threshold,
                           output=args.output, pixels_output=args.pixels_output)
+        elif args.kind in ('convergence', 'mean-convergence'):
+            function = plot_convergence if args.kind == 'convergence' else plot_mean_convergence
+            function(args.runs, output=args.output, allow_incomplete=args.allow_incomplete,
+                     max_evaluations=args.max_evaluations)
         else:
-            function = {'convergence': plot_convergence, 'evaluations': plot_evaluations,
-                        'objectives': plot_objectives,
-                        'mean-convergence': plot_mean_convergence,
+            function = {'evaluations': plot_evaluations, 'objectives': plot_objectives,
                         'fixed-budget': plot_fixed_budget}[args.kind]
             function(args.runs, output=args.output)
     except (OSError, ValueError, TypeError, RuntimeError) as exc:

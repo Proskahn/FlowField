@@ -6,7 +6,8 @@ from pathlib import Path
 
 
 def compare_runs(directories, *, targets=(), allow_unequal_budgets=False,
-                 allow_different_failure_policies=False):
+                 allow_different_failure_policies=False, allow_incomplete=False,
+                 max_evaluations=None):
     """Compare runs of the SAME objective/configuration and dimension.
 
     Only successful feasible observations can reach a target. Failed attempts
@@ -17,12 +18,19 @@ def compare_runs(directories, *, targets=(), allow_unequal_budgets=False,
     with fixed targets. Each run retains its own budget and final attempt.
     allow_different_failure_policies compares the same physical scalar objective
     with optimizer failure handling labeled separately. It is also trace-only.
+    allow_incomplete reads the finished journal prefix of unfinished runs without
+    recovering attempts. max_evaluations caps each trace, including failed attempts.
+    Both options require trace-only (allow_unequal_budgets) comparisons.
     """
     targets = list(targets)
     if allow_unequal_budgets and targets:
         raise ValueError('Unequal-budget comparisons support convergence only, without targets')
     if allow_different_failure_policies and targets:
         raise ValueError('Different failure policies support convergence only, without targets')
+    if max_evaluations is not None and (type(max_evaluations) is not int or max_evaluations < 1):
+        raise ValueError('max_evaluations must be a positive integer')
+    if (allow_incomplete or max_evaluations is not None) and (not allow_unequal_budgets or targets):
+        raise ValueError('Incomplete/capped histories support convergence only, without targets')
     if any(isinstance(t, bool) or not isinstance(t, (int, float)) or not math.isfinite(t) for t in targets):
         raise ValueError('Targets must be finite numbers')
     groups, identity = {}, None
@@ -30,7 +38,9 @@ def compare_runs(directories, *, targets=(), allow_unequal_budgets=False,
     for directory in directories:
         folder = Path(directory)
         experiment = json.loads((folder / 'experiment.json').read_text())
-        summary = json.loads((folder / 'summary.json').read_text())
+        summary_path = folder / 'summary.json'
+        summary = ({} if allow_incomplete and not summary_path.exists()
+                   else json.loads(summary_path.read_text()))
         problem_name = experiment['problem_name']
         penalty = experiment.get('failure_penalty')
         policy = 'stop' if penalty is None else f'penalty {penalty:.12g}'
@@ -53,18 +63,21 @@ def compare_runs(directories, *, targets=(), allow_unequal_budgets=False,
         if identity is None:
             reference_folder = folder
             identity = current
-        exhausted_failures = summary['status'] == 'failed' and summary.get('stop_reason') == 'evaluation_budget'
-        if summary['status'] not in ('completed', 'completed_with_failures') and not exhausted_failures:
+        exhausted_failures = summary.get('status') == 'failed' and summary.get('stop_reason') == 'evaluation_budget'
+        incomplete = summary.get('status') not in ('completed', 'completed_with_failures') and not exhausted_failures
+        if incomplete and not allow_incomplete:
             raise ValueError(f'Incomplete run: {folder}')
         # Include recovered attempts without counting their original partial rows twice.
         from ..optimization.state import load_history
-        rows, pending = load_history(folder, experiment['budget'], experiment.get('failure_penalty'))
+        rows, pending = load_history(folder, experiment['budget'], experiment.get('failure_penalty'),
+                                     completed_only=incomplete)
         if pending:
             raise ValueError(f'Run has unreconciled attempts: {folder}')
-        if not rows or summary.get('attempts') != len(rows):
+        if not incomplete and (not rows or summary.get('attempts') != len(rows)):
             raise ValueError(f'Run summary does not match its observation journal: {folder}')
         if exhausted_failures and len(rows) != experiment['budget']:
             raise ValueError(f'Failed run has not exhausted its budget: {folder}')
+        rows = rows[:max_evaluations]
         feasible = [r for r in rows if r['valid'] and r['feasible']]
         best, trace = None, []
         for row in rows:
@@ -76,6 +89,7 @@ def compare_runs(directories, *, targets=(), allow_unequal_budgets=False,
             algorithm += f' [on error: {policy}]'
         groups.setdefault(algorithm, []).append(dict(
             seed=experiment['seed'], attempts=len(rows), budget=experiment['budget'],
+            incomplete=incomplete,
             best_so_far=trace,
             evaluations=[dict(objective=r['objective'] if r['valid'] else None,
                               objectives=r['result'].get('objectives', {}) if r['valid'] else {},
@@ -98,5 +112,11 @@ def compare_runs(directories, *, targets=(), allow_unequal_budgets=False,
                 first_hits=hits))
         result[algorithm] = dict(runs=runs, targets=target_rows)
     budgets = sorted({run['budget'] for runs in groups.values() for run in runs})
+    plot_budget = max(budgets)
+    if allow_incomplete:
+        plot_budget = max(1, max(run['attempts'] for runs in groups.values() for run in runs))
+    if max_evaluations is not None:
+        plot_budget = min(plot_budget, max_evaluations)
     return dict(problem_name=identity[0], dimension=identity[1], budget=max(budgets),
-                budgets=budgets, algorithms=result)
+                budgets=budgets, algorithms=result, plot_budget=plot_budget,
+                max_evaluations=max_evaluations)

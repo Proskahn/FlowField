@@ -107,14 +107,17 @@ def check_legacy_pid(output):
                       'rename the stale PID file after verifying that fact.')
 
 
-def read_jsonl(path):
+def read_jsonl(path, *, allow_partial_tail=False):
     path = Path(path)
     if not path.exists():
         return []
     data = path.read_text()
-    # Fail closed: an incomplete started record could represent spent budget.
+    # Resume must fail closed: a partial started record could be spent budget.
+    # Read-only snapshots may omit the last line while the writer appends it.
     if data and not data.endswith('\n'):
-        raise ResumeError(f'Truncated journal: {path}; preserve it for recovery')
+        if not allow_partial_tail:
+            raise ResumeError(f'Truncated journal: {path}; preserve it for recovery')
+        data = data[:data.rfind('\n')+1]
     try:
         rows = [json.loads(line) for line in data.splitlines()]
         if any(not isinstance(row, dict) for row in rows):
@@ -129,17 +132,30 @@ def pristine_initialization(output):
     return all(path.name in ('.optimizer.lock','experiment.json.tmp') for path in Path(output).iterdir())
 
 
-def load_history(output, budget, penalty):
-    """Return chronological observations and explicit pending-attempt recoveries."""
+def load_history(output, budget, penalty, *, completed_only=False):
+    """Return chronological observations and explicit pending-attempt recoveries.
+
+    completed_only is for read-only plotting of active runs: return the finished
+    prefix, omit partial final lines, and never synthesize interruption penalties.
+    The default resume path retains all strict journal/recovery checks.
+    """
     output = Path(output)
-    events = read_jsonl(output/'events.jsonl')
+    if completed_only:
+        # Read dependent records before their prerequisites. An evaluation can
+        # finish between reads, but its started event must already be present.
+        recoveries = read_jsonl(output/'recoveries.jsonl', allow_partial_tail=True)
+        observations = read_jsonl(output/'evaluations.jsonl', allow_partial_tail=True)
+        events = read_jsonl(output/'events.jsonl', allow_partial_tail=True)
+    else:
+        events = read_jsonl(output/'events.jsonl')
     starts = [event for event in events if event.get('event') == 'started']
     if [row.get('evaluation') for row in starts] != list(range(1, len(starts)+1)):
         raise ResumeError('Started evaluations are not a contiguous unique sequence')
     if len(starts) > budget:
         raise ResumeError('Saved attempts exceed the original budget')
-    observations = read_jsonl(output/'evaluations.jsonl')
-    recoveries = read_jsonl(output/'recoveries.jsonl')
+    if not completed_only:
+        observations = read_jsonl(output/'evaluations.jsonl')
+        recoveries = read_jsonl(output/'recoveries.jsonl')
     by_index, recovered = {}, {}
     for rows, target in ((observations, by_index), (recoveries, recovered)):
         for row in rows:
@@ -160,6 +176,8 @@ def load_history(output, budget, penalty):
         elif index in recovered:
             row = recovered[index]
         else:
+            if completed_only:
+                break
             if penalty is None:
                 raise ResumeError(f'Evaluation {index} has no scalar result. Resuming it requires '
                                   'an originally configured --failure-penalty; no CFD is retried.')

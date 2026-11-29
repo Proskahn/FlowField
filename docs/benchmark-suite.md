@@ -1068,6 +1068,28 @@ data = manager.load(monotonic=False, include_meta_data=True)
 See the [IOHinspector project](https://github.com/IOHprofiler/IOHinspector) and
 its [multi-objective tutorial](https://github.com/IOHprofiler/IOHinspector/blob/main/examples/MO_Examples.ipynb).
 
+## Plot convergence while an optimization is running
+
+Compare just the first 200 evaluation attempts, including a running TuRBO job:
+
+```bash
+.venv/bin/flowfield-plot \
+    runs/p003/2145d/bo runs/p003/2145d/cmaes runs/p003/2145d/lqcmaes \
+    runs/p003/2145d/random runs/p003/2145d/turbo \
+    --kind convergence --allow-incomplete --max-evaluations 200 \
+    --output runs/p003/2145d/plots/convergence-first-200.png
+```
+
+`--max-evaluations` caps the history before computing best-so-far values, counting
+the baseline and saved failed attempts. `--allow-incomplete` reads a snapshot of
+finished observations without changing the active run, synthesizing interruption
+penalties, or rerunning CFD. Pending evaluations and partial final journal lines
+are omitted. Curves stop at the last available observation if it is below the
+limit. Remove the limit to show all available evaluations, or rerun to refresh.
+Both options also support `--kind mean-convergence`; its mean and standard
+deviation use the capped histories and stop at each optimizer's shortest seed.
+The default remains to require completed runs.
+
 ## Plot objective histories
 
 Plot the scalar score and every named raw objective against evaluation attempts:
