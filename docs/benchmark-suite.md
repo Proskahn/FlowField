@@ -1018,6 +1018,27 @@ The new analysis directory contains:
 - `analysis-settings.json` in multi mode: shared objective normalization and
   the hypervolume reference, plus the problem identity for reuse.
 
+To compare mean hypervolume across seeds for the 500-dimensional P003 runs:
+
+```bash
+base="runs/p003/multi-d500"
+.venv/bin/flowfield-analyze \
+    --input "$base/nsga2" "$base/qlognehvi" "$base/qlognparego" "$base/random" \
+    --regime multi --plot-kind mean-convergence \
+    --output "$base/plots/mean-hypervolume"
+```
+
+The figure is `plots/mean-hypervolume/convergence.png`. Use a new output
+directory for each analysis. Each curve averages the per-seed feasible
+hypervolumes, with a shaded ±1 sample standard deviation and the legend below
+the axes. All algorithms/seeds share the same normalization and reference.
+Higher hypervolume is better. The mean requires at least two seeds per algorithm
+and stops at its shortest seed history, including zero-hypervolume seeds.
+Pareto fronts are not pooled across seeds. Original vectors and individual
+indicator histories remain in the exports; omit `--plot-kind mean-convergence`
+to draw individual seed curves instead. Python callers can pass
+`plot_kind='mean-convergence'` to `analyze_runs(...)`.
+
 Hypervolume is computed by IOHinspector 0.2.1's `add_indicator` and `HyperVolume`,
 using moocore 0.3.2. Full histories are imported with `monotonic=False`; filtering
 by scalar improvements would lose genuine Pareto improvements. Invalid and

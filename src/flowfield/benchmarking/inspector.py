@@ -6,12 +6,14 @@ use FlowField's minimization convention, including negative power.
 """
 
 import argparse
+from collections import Counter
 import csv
 import hashlib
 import importlib.metadata
 import json
 import math
 from pathlib import Path
+from statistics import fmean, stdev
 
 from ..optimization.state import read_jsonl, save_json
 
@@ -231,18 +233,28 @@ def _export(runs, names, constraints, output):
     return mapping, objective_columns
 
 
-def analyze_runs(inputs, *, output, regime='multi', reference_point=None, settings=None):
+def analyze_runs(inputs, *, output, regime='multi', reference_point=None, settings=None,
+                 plot_kind='convergence'):
     """Export original vectors and compute indicators with no problem instantiation.
 
     Auto normalization is shared across all selected feasible observations. A
     saved settings file freezes it for future comparisons. With an explicit raw
     reference point, hypervolume is in raw objective units (no normalization).
+    mean-convergence averages each run's indicator, never pooled Pareto fronts.
+    It requires two seeds per algorithm and stops at the shortest seed history.
     """
     if regime not in ('single', 'multi'):
         raise ValueError('regime must be single or multi')
     if regime == 'single' and (reference_point is not None or settings is not None):
         raise ValueError('Hypervolume reference/settings require --regime multi')
+    if plot_kind not in ('convergence', 'mean-convergence'):
+        raise ValueError('plot_kind must be convergence or mean-convergence')
     runs, identity, names, constraints = _read_runs(inputs, regime)
+    if plot_kind == 'mean-convergence':
+        counts = Counter(run['experiment']['algorithm'] for run in runs)
+        for algorithm, count in counts.items():
+            if count < 2:
+                raise ValueError(f'Mean convergence requires at least two seeds for {algorithm}')
     config = _settings(runs, identity, names, reference_point, settings) if regime == 'multi' else None
     names = config['objectives'] if config else names or []
     inspector, np, pl = dependencies()
@@ -259,6 +271,7 @@ def analyze_runs(inputs, *, output, regime='multi', reference_point=None, settin
     # monotonic=True would discard scalar non-improvements that improve the Pareto front!
     data = manager.load(monotonic=False, include_meta_data=True)
     report = dict(schema_version=1, regime=regime, identity=identity, objectives=names,
+                  plot_kind=plot_kind,
                   indicator='hypervolume' if regime == 'multi' else 'best_feasible_objective',
                   indicator_direction='maximize' if regime == 'multi' else 'minimize',
                   versions={n: importlib.metadata.version(n) for n in ('iohinspector', 'moocore', 'polars')},
@@ -310,21 +323,51 @@ def analyze_runs(inputs, *, output, regime='multi', reference_point=None, settin
 
 
 def _plot(report, output):
-    from .plotting import _figure, _save, _style
-    figure = _figure((9, 5))
-    ax = figure.subplots()
+    from .plotting import _convergence_legend, _figure, _save, _style
+    mean_plot = report.get('plot_kind', 'convergence') == 'mean-convergence'
     algorithms = sorted({r['algorithm'] for r in report['runs']})
-    for run in report['runs']:
-        color = f'C{algorithms.index(run["algorithm"]) % 10}'
-        ax.step(run['evaluations'], [float('nan') if v is None else v for v in run['values']],
-                where='post', color=color, alpha=.75, label=f'{run["algorithm"]}; seed {run["seed"]}')
+    entries = len(algorithms) if mean_plot else len(report['runs'])
+    figure = _figure((9, 6 + .15*max(0, entries-5)))
+    ax = figure.subplots()
+    for index, algorithm in enumerate(algorithms):
+        color = f'C{index % 10}'
+        runs = [run for run in report['runs'] if run['algorithm'] == algorithm]
+        if mean_plot:
+            if len(runs) < 2:
+                raise ValueError(f'Mean convergence requires at least two seeds for {algorithm}')
+            means, deviations = [], []
+            # Keep the same seed cohort at every point, with no extrapolation.
+            for values in zip(*(run['values'] for run in runs)):
+                if any(value is None for value in values):
+                    mean = deviation = float('nan')
+                else:
+                    mean, deviation = fmean(values), stdev(values)
+                means.append(mean)
+                deviations.append(deviation)
+            xs = runs[0]['evaluations'][:len(means)]
+            ax.step(xs, means, where='post', color=color,
+                    linestyle=('-', '--', '-.', ':')[index % 4],
+                    marker='.' if len(means) == 1 else None,
+                    label=f'{algorithm} ({len(runs)} seeds)')
+            ax.fill_between(xs, [m-s for m, s in zip(means, deviations)],
+                            [m+s for m, s in zip(means, deviations)],
+                            step='post', color=color, alpha=.18, linewidth=0)
+        else:
+            for run in runs:
+                ax.step(run['evaluations'], [float('nan') if v is None else v for v in run['values']],
+                        where='post', color=color, alpha=.75, label=f'{algorithm}; seed {run["seed"]}')
     ylabel = ('Feasible hypervolume ↑' if report['regime'] == 'multi' else 'Best feasible objective ↓')
     if report['regime'] == 'multi' and report['settings']['normalization'] != 'none':
         ylabel = 'Feasible hypervolume (normalized objectives) ↑'
-    _style(ax, f'{report["identity"]["problem"]} · {report["identity"]["dimension"]} variables',
+    title = f'{report["identity"]["problem"]} · {report["identity"]["dimension"]} variables'
+    if mean_plot:
+        title += '\nMean across seeds · shaded ±1 sample standard deviation'
+        ylabel = 'Mean ' + ylabel[0].lower() + ylabel[1:]
+    _style(ax, title,
            'Evaluation attempts (including failures)', ylabel)
-    ax.legend(fontsize='small')
+    _convergence_legend(ax)
     _save(figure, output)
+    return ax
 
 
 def main(argv=None):
@@ -332,13 +375,16 @@ def main(argv=None):
     parser.add_argument('--input', nargs='+', required=True, type=Path, help='Run/benchmark directories or evaluations.jsonl files')
     parser.add_argument('--output', type=Path, required=True, help='New analysis directory')
     parser.add_argument('--regime', choices=('single', 'multi'), default='multi')
+    parser.add_argument('--plot-kind', choices=('convergence', 'mean-convergence'), default='convergence',
+                        help='Individual seed curves or mean indicator with ±1 sample standard deviation')
     reference = parser.add_mutually_exclusive_group()
     reference.add_argument('--reference-point', type=json.loads, help='JSON map of objective names to RAW minimized values')
     reference.add_argument('--settings', type=Path, help='Reuse analysis-settings.json to freeze normalization and reference')
     args = parser.parse_args(argv)
     try:
         report = analyze_runs(args.input, output=args.output, regime=args.regime,
-                              reference_point=args.reference_point, settings=args.settings)
+                              reference_point=args.reference_point, settings=args.settings,
+                              plot_kind=args.plot_kind)
     except (OSError, ValueError, TypeError, RuntimeError) as exc:
         parser.exit(1, f'flowfield-analyze: {exc}\n')
     print(json.dumps(dict(output=str(args.output.resolve()), indicator=report['indicator'],
