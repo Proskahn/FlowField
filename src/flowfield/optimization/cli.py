@@ -10,7 +10,6 @@ import sys
 from ..config import load_config
 from ..problem import CFDProblem
 from ..problems.p000.config import MESHES
-from ..problems.level1_small_continuous.p006.config import DEFAULT_TIMEOUT_S as P006_TIMEOUT_S, MESH_LEVELS as P006_MESH_LEVELS
 from ..problems.level4_high_dimensional_topology.p003.scalability import (
     add_dimension_argument, config_from_dimension, grid_summary)
 from ..registry import create_problem, list_problems, problem_config_type
@@ -27,6 +26,9 @@ from .state import (ResumeError, check_legacy_pid, load_history, next_session,
                     validate_experiment, extend_budget_metadata)
 
 _save = save_json
+# CLI choices/defaults must not require an unrelated problem package to import.
+MESH_LEVELS = ('screening-coarse', 'screening', 'coarse', 'medium', 'fine')
+LONG_COMMAND_TIMEOUT_S = 14400
 
 
 def _command_timeout(identifier, args):
@@ -34,7 +36,7 @@ def _command_timeout(identifier, args):
         return args.timeout
     # A resumed run keeps the effective limits recorded in its plan.
     saved = getattr(args, 'command_timeouts', {})
-    return saved.get(identifier, P006_TIMEOUT_S if identifier in ('P006','P010','P011') else 1800)
+    return saved.get(identifier, LONG_COMMAND_TIMEOUT_S if identifier in ('P006','P010','P011') else 1800)
 
 
 def _make_problem(identifier, args):
@@ -97,7 +99,7 @@ def main(argv=None):
     parser.add_argument('--config', type=Path, help='Problem configuration JSON; --mesh overrides its mesh setting')
     add_dimension_argument(parser)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--mesh', choices=P006_MESH_LEVELS, default=None,
+    parser.add_argument('--mesh', choices=MESH_LEVELS, default=None,
                         help='Mesh override; screening and screening-coarse are P006-only')
     parser.add_argument('--backend', choices=('auto','native','docker'), default='auto')
     parser.add_argument('--image', default=DEFAULT_IMAGE)

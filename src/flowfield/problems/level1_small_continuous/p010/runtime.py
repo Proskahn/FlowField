@@ -9,9 +9,8 @@ import re
 import subprocess
 import threading
 import time
-from ..p006.runtime import _run_command
 import uuid
-from ....runtime import SimulationError
+from ....runtime import SimulationError, _run_command
 
 
 def iteration_limit_reason(case):
