@@ -1,0 +1,64 @@
+{
+  "name": "n04-stokes",
+  "nx": 80,
+  "transverse_cells": 4,
+  "inlet_profile": "unchanged production uniform profile",
+  "result": {
+    "converged": true,
+    "iterations": 43,
+    "cells": 1280,
+    "inertia_scale": 0,
+    "velocity_change": 1.353711529569308e-09,
+    "momentum_residual": 5.176495637201652e-10,
+    "gas_residual": 6.784024916876666e-13,
+    "gas_cell_balance": 1.958987443588806e-13,
+    "inlet_flow_m3_s": 4.010354348687866e-07,
+    "outlet_flow_m3_s": 4.01035434868779e-07,
+    "analytic_shape_factor": 28.45415376956191,
+    "analytic_fully_developed_dp_Pa": 4.564449572319833,
+    "end_to_end_dp_Pa": 3.761948759126911,
+    "interior_gradient_Pa_m": 186.6637659881204,
+    "analytic_gradient_Pa_m": 228.2224786159917,
+    "interior_gradient_relative_error": -0.1820973677960889,
+    "interior_velocity_profile_relative_L2_error": 0.1058600768589978,
+    "interior_cross_velocity_relative_max": 1.463963124129292e-08,
+    "end_effect_pressure_Pa": 0.0286734393645031
+  },
+  "independent_audit": {
+    "converged": true,
+    "finite_saved_fields": true,
+    "last_five_iterations_qualified": true,
+    "gas_cell_balance_below_1e-8": true,
+    "inlet_outlet_flow_agree_to_1e-8": true,
+    "prescribed_inlet_flow_matches_to_1e-10": true,
+    "independent_pressure_gradient_matches_to_1e-9": true,
+    "independent_analytic_gradient_matches_to_1e-12": true,
+    "independent_velocity_profile_error_matches_to_1e-9": true,
+    "independent_port_pressure_matches_to_1e-10": true,
+    "independent_face_flux_cell_balance_below_1e-8": true
+  },
+  "all_checks_passed": true,
+  "saved_boundary_flux_audit_available": true,
+  "boundary_pressure_statistics": {
+    "inlet_pressure_min_Pa": 3.662500240367925,
+    "inlet_pressure_area_mean_Pa": 3.761948759126911,
+    "inlet_pressure_max_Pa": 3.854056568808814,
+    "outlet_pressure_area_mean_Pa": 0.0
+  },
+  "saved_boundary_field_serialization_qualified": false,
+  "saved_boundary_field_limitation": "Historical harness initialized U and p with zeroGradient patches. The explicit production flow operator still imposed no-slip and prescribed inlet flow, but saved U reconstructs nonzero wall values and saved p omits computed port values. Use internal fields, result metrics, and exported face CSV where present; do not use those historical raw patch types as physical boundary data.",
+  "production_header_sha256": {
+    "Common.H": "37a70c46271dc87ac5066bb719cd3eebe8cb4503aa3f6d27e9fdfa0d5d8e4116",
+    "NonOrth.H": "c6c85ac2afbe62ee8e456d4775d6e644d36ffdf65b78924bbd5a587234c350bf",
+    "Gas.H": "2d96cc867dcb8eed233611ba3762b4daad32acc4760792ea8e038c35e15e1a3f"
+  },
+  "executed_header_sha256": {
+    "Common.H": "37a70c46271dc87ac5066bb719cd3eebe8cb4503aa3f6d27e9fdfa0d5d8e4116",
+    "NonOrth.H": "c6c85ac2afbe62ee8e456d4775d6e644d36ffdf65b78924bbd5a587234c350bf",
+    "Gas.H": "2d96cc867dcb8eed233611ba3762b4daad32acc4760792ea8e038c35e15e1a3f"
+  },
+  "harness_sha256": "e425cd631ac1e22c179e45a01442d7071127a4344d3a372eb4db2346fd1e0775",
+  "result_sha256": "6ec6fd63047eb99c2da7f9335cfd337a0576d5f29ccc26dfc8721dfc870c8fbf",
+  "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-reference-investigation-20261204/hydraulics/axial-corners/n04-stokes",
+  "evidence_directory": "verification_logs/hydraulics-v6/axial-corners/n04-stokes"
+}

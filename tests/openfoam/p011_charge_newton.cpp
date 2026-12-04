@@ -161,6 +161,108 @@ static void butlerVolmer()
     }
 }
 
+static void asymmetricButlerVolmer()
+{
+    const double pref = 12.64372567338, fOverRT = 33.81861083338;
+    const double betaOx = .3*fOverRT, betaRed = 1.*fOverRT;
+    const auto equilibrium = p011Charge::kinetics(pref, betaOx, betaRed, 0.);
+    require(equilibrium.rate == 0., "Asymmetric kinetics moved equilibrium");
+    require(std::abs(equilibrium.slope/(pref*(betaOx+betaRed))-1.) < 1e-14,
+            "Equilibrium differential conductance does not include both branches");
+    for (double eta : {-1e-20, 1e-20})
+    {
+        const auto value = p011Charge::kinetics(pref, betaOx, betaRed, eta);
+        require(std::abs(value.rate/(pref*(betaOx+betaRed)*eta)-1.) < 1e-14,
+                "Asymmetric near-equilibrium current was lost to cancellation");
+    }
+    double previous = -std::numeric_limits<double>::infinity();
+    for (double eta : {-.9, -.2, -1e-8, -1e-20, 0., 1e-20, 1e-8, .2, .9})
+    {
+        const auto value = p011Charge::kinetics(pref, betaOx, betaRed, eta);
+        const long double e = eta, p = pref, ox = betaOx, red = betaRed;
+        const double reference = static_cast<double>(p*(std::expm1(ox*e)-std::expm1(-red*e)));
+        const double derivative = static_cast<double>(p*(ox*std::exp(ox*e)+red*std::exp(-red*e)));
+        require(value.rate > previous, "Asymmetric rate is not strictly increasing");
+        require(eta == 0. || value.rate*eta > 0., "Reaction direction disagrees with overpotential");
+        require(std::abs(value.rate-reference) <= 5e-14*std::max(std::abs(reference), 1e-300),
+                "Asymmetric current disagrees with independent long-double evaluation");
+        require(value.slope > 0. && std::abs(value.slope/derivative-1.) < 5e-14,
+                "Asymmetric derivative has the wrong branch coefficient");
+        previous = value.rate;
+    }
+    for (double eta : {-.5, -.05, -1e-5, 0., .03, .5})
+    {
+        const double h = 1e-6;
+        const double difference = (p011Charge::kinetics(pref, betaOx, betaRed, eta+h).rate
+                                 -p011Charge::kinetics(pref, betaOx, betaRed, eta-h).rate)/(2*h);
+        const double derivative = p011Charge::kinetics(pref, betaOx, betaRed, eta).slope;
+        require(std::abs(difference/derivative-1.) < 5e-8,
+                "Asymmetric Newton Jacobian disagrees with finite differences");
+    }
+    const auto reduction = p011Charge::kinetics(pref, .5*fOverRT, 1.*fOverRT, -.4);
+    const auto oxidation = p011Charge::kinetics(pref, .5*fOverRT, 1.*fOverRT, .4);
+    require(std::abs(reduction.rate) > 100*oxidation.rate,
+            "Effective coefficient one was ignored or the branches were made symmetric");
+}
+
+static void symmetricLegacyKinetics()
+{
+    const double pref = 1.05e10, beta = 16.9;
+    for (double arg : {-40., -1., -1e-6, -1e-20, 0., 1e-20, 1e-6, 1., 40.})
+    {
+        const auto value = p011Charge::kinetics(pref, beta, beta, arg/beta);
+        const double oldRate = p011Charge::rate(pref, arg);
+        const double oldSlope = p011Charge::slope(pref, beta, arg);
+        require(std::abs(value.rate-oldRate) <= 2e-13*std::max(std::abs(oldRate), 1e-300),
+                "Equal branch coefficients changed the legacy physical rate");
+        require(std::abs(value.slope/oldSlope-1.) < 2e-13,
+                "Equal branch coefficients changed the legacy physical derivative");
+    }
+}
+
+static void clippedKineticDerivative()
+{
+    const double pref = 3.;
+    // At a clipped dominant branch, the derivative must retain only the
+    // unclipped branch. These are deliberately unphysical Newton trial states.
+    for (const auto& value : {p011Charge::kinetics(pref, 100., 10., .6),
+                              p011Charge::kinetics(pref, 10., 100., -.6)})
+    {
+        require(std::isfinite(value.rate), "Exponent cap failed to bound a Newton trial");
+        require(std::abs(value.slope/(pref*10.*std::exp(-6.))-1.) < 1e-14,
+                "A clipped branch incorrectly contributes to the Newton Jacobian");
+    }
+    for (double eta : {-.6, .6})
+    {
+        const auto value = p011Charge::kinetics(pref, 100., 100., eta);
+        require(std::isfinite(value.rate) && value.slope == 0.,
+                "Fully clipped trial is not finite and locally constant");
+        require(value.rate == p011Charge::kinetics(pref, 100., 100., eta+1e-6).rate,
+                "Fully clipped current unexpectedly changes with overpotential");
+    }
+}
+
+static void asymmetricNewtonConvergence()
+{
+    for (double solution : {-.3, .3})
+    {
+        const double pref = 37., betaOx = 11., betaRed = 29.;
+        const double targetRate = pref*(std::exp(betaOx*solution)-std::exp(-betaRed*solution));
+        Vec x = Vec::Zero(1);
+        auto assemble = [=](const Vec& value, Vec& residual, std::vector<Triplet>* jacobian)
+        {
+            const auto kinetic = p011Charge::kinetics(pref, betaOx, betaRed, value[0]);
+            residual = Vec::Constant(1, kinetic.rate-targetRate);
+            if (jacobian) jacobian->emplace_back(0, 0, kinetic.slope);
+        };
+        const auto result = p011Charge::solve(x, std::max(std::abs(targetRate), 1.), assemble, linearSolve);
+        require(result.residual < p011Charge::target && !result.stagnated,
+                "Asymmetric charge kinetics failed the existing Newton accuracy target");
+        require(std::abs(x[0]-solution) < 1e-10,
+                "Asymmetric Newton solve found the wrong overpotential");
+    }
+}
+
 int main(int argc, char** argv)
 {
     try
@@ -173,6 +275,10 @@ int main(int argc, char** argv)
         else if (scenario == "nonlinear") nonlinearConvergence();
         else if (scenario == "scale") invalidScale();
         else if (scenario == "bv") butlerVolmer();
+        else if (scenario == "bv-asymmetric") asymmetricButlerVolmer();
+        else if (scenario == "bv-legacy") symmetricLegacyKinetics();
+        else if (scenario == "bv-clipped") clippedKineticDerivative();
+        else if (scenario == "bv-newton") asymmetricNewtonConvergence();
         else if (scenario == "iterate" || scenario == "residual" ||
                  scenario == "correction" || scenario == "trial") nonfiniteState(scenario);
         else throw std::runtime_error("Unknown scenario: " + scenario);

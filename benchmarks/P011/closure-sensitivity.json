@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-04",
+  "model_revision": "tapered-pemfc-two-phase-v8",
+  "paper_validated": false,
+  "promoted_to_default": false,
+  "calibration_performed": false,
+  "conclusion": "The corrected v8 saturated-conductivity sensitivity still misses paper current and pressure. It is not promoted by fitting; the default remains an explicitly identified conservative reconstruction, not an author-confirmed saturation law.",
+  "historical_v7_observations": [
+    {
+      "label": "constant-j0-CFC-coarse",
+      "description": "Saturated-vapor PEM conductivity at local temperature; conservative water transport unchanged.",
+      "status": "ok",
+      "config_sha256": "b670728ed8c7ca1d088aea577ab2661c80fe56025bcfbdb25c483852bb6789cf",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-corrected-v7-20261204/constant-j0-CFC-coarse/P011-d4de9279f5714f06842fe90a3bea223e",
+      "evidence_directory": "benchmarks/P011/verification_logs/closure-sensitivity-v7/constant-j0-CFC-coarse",
+      "current_density_A_cm2": 0.9731105179876902,
+      "pressure_drop_Pa": 4.79804775011577,
+      "max_audit_error": 4.570559663175842e-05,
+      "current_error_vs_paper": -0.19049120872831693,
+      "pressure_error_vs_paper": -0.6628216619735932
+    },
+    {
+      "label": "tref328-CFC-coarse",
+      "description": "Additional unverified Arrhenius normalization Tref328 K, Ea20/66kJ/mol; sensitivity only, not inferred author parameters.",
+      "status": "ok",
+      "config_sha256": "c4d8876a932600450ceebc764cea55993b82c608412c0b32e599ab1636cbc436",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-corrected-v7-20261204/tref328-CFC-coarse/P011-036fabe326254ece9753a10ce189ac58",
+      "evidence_directory": "benchmarks/P011/verification_logs/closure-sensitivity-v7/tref328-CFC-coarse",
+      "current_density_A_cm2": 1.040955281058963,
+      "pressure_drop_Pa": 4.809550076931076,
+      "max_audit_error": 2.7197049983706597e-05,
+      "current_error_vs_paper": -0.13405267360538797,
+      "pressure_error_vs_paper": -0.6620133466668252
+    }
+  ],
+  "observations": [
+    {
+      "label": "saturated-CFC-coarse",
+      "model_revision": "tapered-pemfc-two-phase-v8",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-corrected-v8-20261204/saturated-CFC-coarse/P011-acc8f36ff7d2477e8b6d1ec00f11408f",
+      "evidence_directory": "benchmarks/P011/verification_logs/closure-sensitivity-v8",
+      "config_sha256": "52ae076d59fa6c726e91c171665e34a94e59145ca1cd1367b46c81157a55f329",
+      "current_density_A_cm2": 0.9730360852198726,
+      "pressure_drop_Pa": 4.702685167069369,
+      "max_audit_error": 4.569546974273121e-05,
+      "current_error_vs_paper": -0.19055312767667199,
+      "pressure_error_vs_paper": -0.6695231787020823
+    }
+  ],
+  "membrane_caveat": "Local hydration is a conservative supplementary model and can depart from the paper permanently-saturated interpretation. The saturated_vapor mode prescribes conductivity at lambda14.003 but does not prescribe a saturated transported water state. Neither numeric conductivity nor a unique lambda is supplied by the target."
+}

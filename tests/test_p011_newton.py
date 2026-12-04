@@ -60,6 +60,18 @@ class P011NewtonTests(unittest.TestCase):
     def test_butler_volmer_preserves_small_overpotential_currents_and_derivative(self):
         self.scenario('bv')
 
+    def test_asymmetric_kinetics_preserve_equilibrium_direction_and_exact_derivative(self):
+        self.scenario('bv-asymmetric')
+
+    def test_equal_branch_coefficients_preserve_legacy_kinetics(self):
+        self.scenario('bv-legacy')
+
+    def test_trial_exponent_caps_have_consistent_jacobian(self):
+        self.scenario('bv-clipped')
+
+    def test_asymmetric_reactions_converge_with_the_existing_newton_accuracy(self):
+        self.scenario('bv-newton')
+
 
 if __name__ == '__main__':
     unittest.main()

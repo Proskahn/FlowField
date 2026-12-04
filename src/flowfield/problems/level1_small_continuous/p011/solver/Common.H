@@ -11,6 +11,7 @@
 #include <map>
 #include <memory>
 #include "NonOrth.H"
+#include "Darcy.H"
 using namespace Foam;
 using SparseMatrix=Eigen::SparseMatrix<double>;
 using Vec=Eigen::VectorXd;
@@ -106,10 +107,24 @@ public:
   properties();for(label f=0;f<nf;f++)if(faces[f].kind==1)gasQ[f]=-feed(faces[f].o)*faces[f].area/inletArea(faces[f].patch);
  }
  scalar par(const word& k)const{return props.get<scalar>(k);}
+ scalar porousMobility(label c,scalar viscosity)const{
+  const word mode=props.getOrDefault<word>("porous_mobility_model","legacy_porosity_squared");
+  if(mode!="darcy_superficial"&&mode!="legacy_porosity_squared")
+   FatalErrorInFunction<<"Unknown porous mobility model: "<<mode<<exit(FatalError);
+  // gasQ/ct and liquidQ/molLiquid are superficial volume fluxes through
+  // the total face area. Their Darcy coefficient is K/mu, not K/(eps^2*mu).
+  return p011Darcy::baseMobility(K[c],viscosity,eps[c],mode=="legacy_porosity_squared");
+ }
  bool gas(label c)const{return mat[c]==1||mat[c]==2||mat[c]==3||mat[c]==5||mat[c]==6||mat[c]==7;}
  bool channel(label c)const{return mat[c]==1||mat[c]==7;}
  bool cl(label c)const{return mat[c]==3||mat[c]==5;}
  bool ionic(label c)const{return mat[c]>=3&&mat[c]<=5;}
+ bool prescribedWetVapor()const{
+  const word mode=props.getOrDefault<word>("water_transport_model","conservative_multiphase");
+  if(mode!="conservative_multiphase"&&mode!="prescribed_wet_vapor")
+   FatalErrorInFunction<<"Unknown water transport model: "<<mode<<exit(FatalError);
+  return mode=="prescribed_wet_vapor";
+ }
  bool electronic(label c)const{return mat[c]!=1&&mat[c]!=4&&mat[c]!=7;}
  bool anode(label c)const{return mat[c]>=5;}
  // Mixture-averaged binary diffusivities from Table 2, before Bruggeman scaling.

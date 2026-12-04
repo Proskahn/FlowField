@@ -1,0 +1,589 @@
+{
+  "scope": "Conserved port water/gas inventory and velocity scale comparison from converged saved v9 fields; no CFD launch or production changes.",
+  "paper_validated": false,
+  "water_reference_caveat": "The target paper provides no measured or separately tabulated cathode outlet gas/water flow. Comparison is to source stoichiometry, conservation, and the conditional global water budget, not an observed outlet-flow validation target.",
+  "velocity_reference_caveat": "Li Fig9 shows selected transverse sections and separate channel/GDL interfaces. The published maximum selection/domain and section locations are not stated. Its equivalence to the all-channel cell-center maximum here is unestablished; this comparison is a scale check, not exact velocity validation.",
+  "input_sha256": "10be5fc1c21559ce23fb453db7a0874c78133879bcdff2c76de3a649618a4a4e",
+  "script_sha256": "fdb24021117903856c3be97461a0802d6f3be9c34521d8600971db86f1bbf0fa",
+  "cases": [
+    {
+      "label": "default-CFC-coarse",
+      "geometry": "CFC",
+      "iteration": 397,
+      "current_A": 0.38921443408795,
+      "current_density_A_cm2": 0.9730360852198748,
+      "paper_reference": {
+        "j_A_cm2": 1.2021,
+        "dp_Pa": 14.23,
+        "maxU_m_s": 0.824
+      },
+      "velocity": {
+        "saved_global_cathode_channel_cell_center_max_m_s": 0.8065516924217485,
+        "paper_reported_maximum_m_s": 0.824,
+        "caveat": "Li Fig9 shows selected transverse sections and separate channel/GDL interfaces. The published maximum selection/domain and section locations are not stated. Its equivalence to the all-channel cell-center maximum here is unestablished; this comparison is a scale check, not exact velocity validation.",
+        "relative_difference_percent_unmatched_spatial_support": -2.1175130556130406
+      },
+      "signed_port_fluxes": {
+        "cathodeInlet": {
+          "Gas_outward_mol_s": -1.424274924750848e-05,
+          "React_outward_mol_s": -2.07285393132352e-06,
+          "Vapor_outward_mol_s": -4.372016241205569e-06,
+          "Liquid_outward_mol_s": 0.0,
+          "Water_total_outward_mol_s": -4.372016241205569e-06
+        },
+        "cathodeOutlet": {
+          "Gas_outward_mol_s": 1.407192675895834e-05,
+          "React_outward_mol_s": 1.0643655466535821e-06,
+          "Vapor_outward_mol_s": 5.209692940429407e-06,
+          "Liquid_outward_mol_s": 2.373088262974076e-06,
+          "Water_total_outward_mol_s": 7.582781203403483e-06
+        },
+        "anodeInlet": {
+          "Gas_outward_mol_s": -5.981954683953444e-06,
+          "React_outward_mol_s": -4.145707862647104e-06,
+          "Vapor_outward_mol_s": -1.836246821306368e-06,
+          "Liquid_outward_mol_s": 0.0,
+          "Water_total_outward_mol_s": -1.836246821306368e-06
+        },
+        "anodeOutlet": {
+          "Gas_outward_mol_s": 2.7712717411726278e-06,
+          "React_outward_mol_s": 2.128672401096641e-06,
+          "Vapor_outward_mol_s": 6.425993400759912e-07,
+          "Liquid_outward_mol_s": 1.6678450507973956e-82,
+          "Water_total_outward_mol_s": 6.425993400759912e-07
+        }
+      },
+      "cathode_inlet_gas_mol_s": 1.424274924750848e-05,
+      "cathode_outlet_gas_mol_s": 1.407192675895834e-05,
+      "cathode_outlet_to_inlet_molar_ratio": 0.9880063542802299,
+      "cathode_inlet_volume_m3_s": 4.010354348687949e-07,
+      "cathode_outlet_volume_m3_s": 4.0036232941739496e-07,
+      "cathode_outlet_to_inlet_volume_ratio": 0.9983215811051206,
+      "ORR_product_water_mol_s": 2.0169616745676904e-06,
+      "ORR_oxygen_sink_mol_s": 1.0084808372838452e-06,
+      "net_water_anode_to_cathode_from_anode_port_inventory_mol_s": 1.193647481230377e-06,
+      "net_water_anode_to_cathode_from_cathode_port_inventory_mol_s": 1.1938032876302235e-06,
+      "net_water_per_proton_from_anode_inventory": 0.29590237045188766,
+      "global_water_inventory_residual_mol_s": 1.5580639984656399e-10,
+      "global_water_inventory_relative_residual": 2.5096616924528784e-05,
+      "cathode_gas_species_identity_residual_mol_s": -1.835049013229922e-11,
+      "conservative_global_upper_bound": {
+        "formula": "Nc,out <= Nc,in + I/(4F) + Wa,in; all both-side inlet water and ORR product allowed in cathode outlet vapor, after subtracting consumed oxygen.",
+        "actual_current_outlet_molar_upper_mol_s": 1.7087476906098692e-05,
+        "actual_current_outlet_over_inlet_upper": 1.1997316395279407,
+        "actual_current_outlet_Q_upper_if_Tin_m3_s": 4.8113489978394e-07,
+        "paper_current_outlet_molar_upper_mol_s": 1.7324884924236867e-05,
+        "paper_current_outlet_over_inlet_upper": 1.2164003327705537,
+        "paper_current_outlet_Q_upper_if_Tin_m3_s": 4.878196364271858e-07,
+        "observed_outlet_molar_minus_upper_mol_s": -3.0155501471403517e-06,
+        "assumptions": "Steady global water inventory; no external reservoir or liquid inlet, no inward water through nominal outlets, no crossover reactions. Volumetric equivalent uses inlet T; actual outlet volume also includes its temperature.",
+        "limitation": "This is an integrated outlet inventory bound, not a local pressure bound. Liquid blockage, capillary forces, or internal evaporation/condensation with return liquid can change local hydraulic resistance or local flow."
+      },
+      "input_sha256": {
+        "case.json": "f7d515715eb90d28dbb65c55b4af2cb8177bf6a075bf7936bbe03dad09232605",
+        "design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+        "history.csv": "80ef7c0b2d65b1816e44d2b5cc7949615805d4e3d10576ac1eee82013954ff3f",
+        "phiGas": "eab7e0380d910ad51c881ddd90ff6394f95b91c20004c8ae63eaf9c77c9432c2",
+        "phiReact": "af70175f74a7756a10f28f1c53230a583f6201269f22d1bdbea7edbbd2b14cc3",
+        "phiVapor": "62613784109f6f8656979b5420e47d7019e9570923669c0e354a805d3d2bbd9d",
+        "phiLiquid": "06c6569b93b487233cf1f3e5c38bfd0866a4958ae206b7478eac8bb117cd4908"
+      }
+    },
+    {
+      "label": "default-CFC-medium",
+      "geometry": "CFC",
+      "iteration": 402,
+      "current_A": 0.41006096569842,
+      "current_density_A_cm2": 1.02515241424605,
+      "paper_reference": {
+        "j_A_cm2": 1.2021,
+        "dp_Pa": 14.23,
+        "maxU_m_s": 0.824
+      },
+      "velocity": {
+        "saved_global_cathode_channel_cell_center_max_m_s": 0.8386640872361371,
+        "paper_reported_maximum_m_s": 0.824,
+        "caveat": "Li Fig9 shows selected transverse sections and separate channel/GDL interfaces. The published maximum selection/domain and section locations are not stated. Its equivalence to the all-channel cell-center maximum here is unestablished; this comparison is a scale check, not exact velocity validation.",
+        "relative_difference_percent_unmatched_spatial_support": 1.779622237395273
+      },
+      "signed_port_fluxes": {
+        "cathodeInlet": {
+          "Gas_outward_mol_s": -1.4242749247508175e-05,
+          "React_outward_mol_s": -2.072853931323524e-06,
+          "Vapor_outward_mol_s": -4.372016241205599e-06,
+          "Liquid_outward_mol_s": 0.0,
+          "Water_total_outward_mol_s": -4.372016241205599e-06
+        },
+        "cathodeOutlet": {
+          "Gas_outward_mol_s": 1.4023383262657323e-05,
+          "React_outward_mol_s": 1.0103533587154065e-06,
+          "Vapor_outward_mol_s": 5.215160806213527e-06,
+          "Liquid_outward_mol_s": 2.5068161598093334e-06,
+          "Water_total_outward_mol_s": 7.721976966022861e-06
+        },
+        "anodeInlet": {
+          "Gas_outward_mol_s": -5.981954683953438e-06,
+          "React_outward_mol_s": -4.145707862647104e-06,
+          "Vapor_outward_mol_s": -1.836246821306344e-06,
+          "Liquid_outward_mol_s": 0.0,
+          "Water_total_outward_mol_s": -1.836246821306344e-06
+        },
+        "anodeOutlet": {
+          "Gas_outward_mol_s": 2.632063104488901e-06,
+          "React_outward_mol_s": 2.020654331741876e-06,
+          "Vapor_outward_mol_s": 6.114087727470252e-07,
+          "Liquid_outward_mol_s": 2.713266757254829e-83,
+          "Water_total_outward_mol_s": 6.114087727470252e-07
+        }
+      },
+      "cathode_inlet_gas_mol_s": 1.4242749247508175e-05,
+      "cathode_outlet_gas_mol_s": 1.4023383262657323e-05,
+      "cathode_outlet_to_inlet_molar_ratio": 0.9845980589113278,
+      "cathode_inlet_volume_m3_s": 4.0103543486878634e-07,
+      "cathode_outlet_volume_m3_s": 3.9906064125834253e-07,
+      "cathode_outlet_to_inlet_volume_ratio": 0.995075762791161,
+      "ORR_product_water_mol_s": 2.1249912120757488e-06,
+      "ORR_oxygen_sink_mol_s": 1.0624956060378744e-06,
+      "net_water_anode_to_cathode_from_anode_port_inventory_mol_s": 1.2248380485593188e-06,
+      "net_water_anode_to_cathode_from_cathode_port_inventory_mol_s": 1.224969512741513e-06,
+      "net_water_per_proton_from_anode_inventory": 0.2881983797389129,
+      "global_water_inventory_residual_mol_s": 1.3146418219425114e-10,
+      "global_water_inventory_relative_residual": 2.1175678425755857e-05,
+      "cathode_gas_species_identity_residual_mol_s": -1.4943820904835098e-11,
+      "conservative_global_upper_bound": {
+        "formula": "Nc,out <= Nc,in + I/(4F) + Wa,in; all both-side inlet water and ORR product allowed in cathode outlet vapor, after subtracting consumed oxygen.",
+        "actual_current_outlet_molar_upper_mol_s": 1.7141491674852393e-05,
+        "actual_current_outlet_over_inlet_upper": 1.203524079303114,
+        "actual_current_outlet_Q_upper_if_Tin_m3_s": 4.826558025183798e-07,
+        "paper_current_outlet_molar_upper_mol_s": 1.7324884924236538e-05,
+        "paper_current_outlet_over_inlet_upper": 1.2164003327705566,
+        "paper_current_outlet_Q_upper_if_Tin_m3_s": 4.878196364271765e-07,
+        "observed_outlet_molar_minus_upper_mol_s": -3.1181084121950703e-06,
+        "assumptions": "Steady global water inventory; no external reservoir or liquid inlet, no inward water through nominal outlets, no crossover reactions. Volumetric equivalent uses inlet T; actual outlet volume also includes its temperature.",
+        "limitation": "This is an integrated outlet inventory bound, not a local pressure bound. Liquid blockage, capillary forces, or internal evaporation/condensation with return liquid can change local hydraulic resistance or local flow."
+      },
+      "input_sha256": {
+        "case.json": "c6a068514d869be331d9bb3388da5317f56b01ed4f4dabd240fb8a1ff313445a",
+        "design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+        "history.csv": "dd40a9aa1d6f81ecb34a67c0e3c4e144ffb866978bc386968a6484df307bd14c",
+        "phiGas": "9e3cec547bfba9fd29a545fb9f1f296e6cd6c7e9c0b0e58d5ff19440bc0cc68b",
+        "phiReact": "4501bbb6cdc582564782ddd68f30135e014faabc21898a7aa93553e5676546ef",
+        "phiVapor": "4fc74b51a81a60870819062d73e40f4d6f1b77b546179506bf744fc82db353a7",
+        "phiLiquid": "dff92aede1cdeaeebfe0480c566156697efd2a1b3cbd805b4404e2c27dfecfad"
+      }
+    },
+    {
+      "label": "default-CFC-fine",
+      "geometry": "CFC",
+      "iteration": 408,
+      "current_A": 0.42036338250412,
+      "current_density_A_cm2": 1.0509084562603,
+      "paper_reference": {
+        "j_A_cm2": 1.2021,
+        "dp_Pa": 14.23,
+        "maxU_m_s": 0.824
+      },
+      "velocity": {
+        "saved_global_cathode_channel_cell_center_max_m_s": 0.850949405162402,
+        "paper_reported_maximum_m_s": 0.824,
+        "caveat": "Li Fig9 shows selected transverse sections and separate channel/GDL interfaces. The published maximum selection/domain and section locations are not stated. Its equivalence to the all-channel cell-center maximum here is unestablished; this comparison is a scale check, not exact velocity validation.",
+        "relative_difference_percent_unmatched_spatial_support": 3.2705588789322837
+      },
+      "signed_port_fluxes": {
+        "cathodeInlet": {
+          "Gas_outward_mol_s": -1.4242749247508224e-05,
+          "React_outward_mol_s": -2.072853931323546e-06,
+          "Vapor_outward_mol_s": -4.3720162412055035e-06,
+          "Liquid_outward_mol_s": 0.0,
+          "Water_total_outward_mol_s": -4.3720162412055035e-06
+        },
+        "cathodeOutlet": {
+          "Gas_outward_mol_s": 1.4001417094982457e-05,
+          "React_outward_mol_s": 9.83660638759363e-07,
+          "Vapor_outward_mol_s": 5.219885974222069e-06,
+          "Liquid_outward_mol_s": 2.570556446130234e-06,
+          "Water_total_outward_mol_s": 7.790442420352303e-06
+        },
+        "anodeInlet": {
+          "Gas_outward_mol_s": -5.981954683953406e-06,
+          "React_outward_mol_s": -4.14570786264704e-06,
+          "Vapor_outward_mol_s": -1.836246821306342e-06,
+          "Liquid_outward_mol_s": 0.0,
+          "Water_total_outward_mol_s": -1.836246821306342e-06
+        },
+        "anodeOutlet": {
+          "Gas_outward_mol_s": 2.5635851584369827e-06,
+          "React_outward_mol_s": 1.9672770923078483e-06,
+          "Vapor_outward_mol_s": 5.963080661291337e-07,
+          "Liquid_outward_mol_s": 3.8271836621568924e-79,
+          "Water_total_outward_mol_s": 5.963080661291337e-07
+        }
+      },
+      "cathode_inlet_gas_mol_s": 1.4242749247508224e-05,
+      "cathode_outlet_gas_mol_s": 1.4001417094982457e-05,
+      "cathode_outlet_to_inlet_molar_ratio": 0.9830557887152308,
+      "cathode_inlet_volume_m3_s": 4.010354348687877e-07,
+      "cathode_outlet_volume_m3_s": 3.984703476793071e-07,
+      "cathode_outlet_to_inlet_volume_ratio": 0.9936038390464926,
+      "ORR_product_water_mol_s": 2.1783797250203214e-06,
+      "ORR_oxygen_sink_mol_s": 1.0891898625101607e-06,
+      "net_water_anode_to_cathode_from_anode_port_inventory_mol_s": 1.2399387551772082e-06,
+      "net_water_anode_to_cathode_from_cathode_port_inventory_mol_s": 1.2400464541264783e-06,
+      "net_water_per_proton_from_anode_inventory": 0.2846011512445658,
+      "global_water_inventory_residual_mol_s": 1.0769894926980386e-10,
+      "global_water_inventory_relative_residual": 1.7347678116305396e-05,
+      "cathode_gas_species_identity_residual_mol_s": -1.2023032171255409e-11,
+      "conservative_global_upper_bound": {
+        "formula": "Nc,out <= Nc,in + I/(4F) + Wa,in; all both-side inlet water and ORR product allowed in cathode outlet vapor, after subtracting consumed oxygen.",
+        "actual_current_outlet_molar_upper_mol_s": 1.7168185931324725e-05,
+        "actual_current_outlet_over_inlet_upper": 1.205398314116097,
+        "actual_current_outlet_Q_upper_if_Tin_m3_s": 4.834074370916525e-07,
+        "paper_current_outlet_molar_upper_mol_s": 1.7324884924236582e-05,
+        "paper_current_outlet_over_inlet_upper": 1.2164003327705555,
+        "paper_current_outlet_Q_upper_if_Tin_m3_s": 4.878196364271778e-07,
+        "observed_outlet_molar_minus_upper_mol_s": -3.1667688363422673e-06,
+        "assumptions": "Steady global water inventory; no external reservoir or liquid inlet, no inward water through nominal outlets, no crossover reactions. Volumetric equivalent uses inlet T; actual outlet volume also includes its temperature.",
+        "limitation": "This is an integrated outlet inventory bound, not a local pressure bound. Liquid blockage, capillary forces, or internal evaporation/condensation with return liquid can change local hydraulic resistance or local flow."
+      },
+      "input_sha256": {
+        "case.json": "5325d30880edb0bc4a9bb05688a586e2093d18717492f1aef8848447a613f938",
+        "design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+        "history.csv": "7a65800b677e01a5938c55744adf482185819640a9c3b78398273991300b4140",
+        "phiGas": "3feb5d5933a6285b6de4f694b20fae4282053c7708d6f045c3e06b85cf7d7c8e",
+        "phiReact": "b2f4f571106e4cffc82201724c6a395d124c13e81f127127498a03fd359c8510",
+        "phiVapor": "37d32c48cc56c112b38c5912e3fd7d3409e561799f78a264caa16f7d4ad7d4c8",
+        "phiLiquid": "a600aeadd868b5ac1ce69e9467fd2bb556161f5d000985822ede2bf4c4985890"
+      }
+    },
+    {
+      "label": "default-IGA-coarse",
+      "geometry": "IGA",
+      "iteration": 390,
+      "current_A": 0.42825428637346,
+      "current_density_A_cm2": 1.07063571593365,
+      "paper_reference": {
+        "j_A_cm2": 1.4307,
+        "dp_Pa": 16.05,
+        "maxU_m_s": 0.909
+      },
+      "velocity": {
+        "saved_global_cathode_channel_cell_center_max_m_s": 0.7681307143483967,
+        "paper_reported_maximum_m_s": 0.909,
+        "caveat": "Li Fig9 shows selected transverse sections and separate channel/GDL interfaces. The published maximum selection/domain and section locations are not stated. Its equivalence to the all-channel cell-center maximum here is unestablished; this comparison is a scale check, not exact velocity validation.",
+        "relative_difference_percent_unmatched_spatial_support": -15.497171138790245
+      },
+      "signed_port_fluxes": {
+        "cathodeInlet": {
+          "Gas_outward_mol_s": -1.4242749247508322e-05,
+          "React_outward_mol_s": -2.072853931323544e-06,
+          "Vapor_outward_mol_s": -4.372016241205584e-06,
+          "Liquid_outward_mol_s": 0.0,
+          "Water_total_outward_mol_s": -4.372016241205584e-06
+        },
+        "cathodeOutlet": {
+          "Gas_outward_mol_s": 1.4406052172546621e-05,
+          "React_outward_mol_s": 9.632170746154544e-07,
+          "Vapor_outward_mol_s": 5.644961028028961e-06,
+          "Liquid_outward_mol_s": 2.223031217468999e-06,
+          "Water_total_outward_mol_s": 7.86799224549796e-06
+        },
+        "anodeInlet": {
+          "Gas_outward_mol_s": -5.981954683953435e-06,
+          "React_outward_mol_s": -4.145707862647104e-06,
+          "Vapor_outward_mol_s": -1.836246821306368e-06,
+          "Liquid_outward_mol_s": 0.0,
+          "Water_total_outward_mol_s": -1.836246821306368e-06
+        },
+        "anodeOutlet": {
+          "Gas_outward_mol_s": 2.485997195829437e-06,
+          "React_outward_mol_s": 1.926423482776286e-06,
+          "Vapor_outward_mol_s": 5.595737130531535e-07,
+          "Liquid_outward_mol_s": 1.7945894618311405e-81,
+          "Water_total_outward_mol_s": 5.595737130531535e-07
+        }
+      },
+      "cathode_inlet_gas_mol_s": 1.4242749247508322e-05,
+      "cathode_outlet_gas_mol_s": 1.4406052172546621e-05,
+      "cathode_outlet_to_inlet_molar_ratio": 1.011465688414536,
+      "cathode_inlet_volume_m3_s": 4.0103543486879053e-07,
+      "cathode_outlet_volume_m3_s": 4.1101626257070653e-07,
+      "cathode_outlet_to_inlet_volume_ratio": 1.0248876454151277,
+      "ORR_product_water_mol_s": 2.2192714527884656e-06,
+      "ORR_oxygen_sink_mol_s": 1.1096357263942328e-06,
+      "net_water_anode_to_cathode_from_anode_port_inventory_mol_s": 1.2766731082532144e-06,
+      "net_water_anode_to_cathode_from_cathode_port_inventory_mol_s": 1.2767045515039097e-06,
+      "net_water_per_proton_from_anode_inventory": 0.2876333822636034,
+      "global_water_inventory_residual_mol_s": 3.144325069531008e-11,
+      "global_water_inventory_relative_residual": 5.064742002505882e-06,
+      "cathode_gas_species_identity_residual_mol_s": -6.1353908444212074e-12,
+      "conservative_global_upper_bound": {
+        "formula": "Nc,out <= Nc,in + I/(4F) + Wa,in; all both-side inlet water and ORR product allowed in cathode outlet vapor, after subtracting consumed oxygen.",
+        "actual_current_outlet_molar_upper_mol_s": 1.7188631795208922e-05,
+        "actual_current_outlet_over_inlet_upper": 1.2068338420137505,
+        "actual_current_outlet_Q_upper_if_Tin_m3_s": 4.839831346463576e-07,
+        "paper_current_outlet_molar_upper_mol_s": 1.756181212858699e-05,
+        "paper_current_outlet_over_inlet_upper": 1.2330352675175626,
+        "paper_current_outlet_Q_upper_if_Tin_m3_s": 4.944908347174611e-07,
+        "observed_outlet_molar_minus_upper_mol_s": -2.7825796226623004e-06,
+        "assumptions": "Steady global water inventory; no external reservoir or liquid inlet, no inward water through nominal outlets, no crossover reactions. Volumetric equivalent uses inlet T; actual outlet volume also includes its temperature.",
+        "limitation": "This is an integrated outlet inventory bound, not a local pressure bound. Liquid blockage, capillary forces, or internal evaporation/condensation with return liquid can change local hydraulic resistance or local flow."
+      },
+      "input_sha256": {
+        "case.json": "355a3eb970fa2060192caef88a6a5c5cefcf146bf9ec0e51effe427fdc80ca7d",
+        "design.json": "2115f44a9598df581cc964a8fb780680449ab65666bc07f7dc37c3569c550cfb",
+        "history.csv": "0937105c75839cad0796228c4f9df44d3620693fa543d6eea5c196c7574f2551",
+        "phiGas": "ce90ac858ca0b92ef3c4c5f01342ed97e97b81d8903dcd5115f8294644110047",
+        "phiReact": "284c422c18852486898cd545846ad700113aa51c31ff413b56618d292d1a7405",
+        "phiVapor": "d87e9194a8060b2cb29efc7bda10487eb44962562f47206b9f6dacc509aa7324",
+        "phiLiquid": "d43d0d12c82349597000b073e60921035300ed018524d6872ee44cae80afd5d0"
+      }
+    },
+    {
+      "label": "default-IGA-medium",
+      "geometry": "IGA",
+      "iteration": 365,
+      "current_A": 0.45967005649692,
+      "current_density_A_cm2": 1.1491751412423,
+      "paper_reference": {
+        "j_A_cm2": 1.4307,
+        "dp_Pa": 16.05,
+        "maxU_m_s": 0.909
+      },
+      "velocity": {
+        "saved_global_cathode_channel_cell_center_max_m_s": 0.8004380515690999,
+        "paper_reported_maximum_m_s": 0.909,
+        "caveat": "Li Fig9 shows selected transverse sections and separate channel/GDL interfaces. The published maximum selection/domain and section locations are not stated. Its equivalence to the all-channel cell-center maximum here is unestablished; this comparison is a scale check, not exact velocity validation.",
+        "relative_difference_percent_unmatched_spatial_support": -11.943008628261842
+      },
+      "signed_port_fluxes": {
+        "cathodeInlet": {
+          "Gas_outward_mol_s": -1.4242749247508164e-05,
+          "React_outward_mol_s": -2.072853931323564e-06,
+          "Vapor_outward_mol_s": -4.372016241205585e-06,
+          "Liquid_outward_mol_s": 0.0,
+          "Water_total_outward_mol_s": -4.372016241205585e-06
+        },
+        "cathodeOutlet": {
+          "Gas_outward_mol_s": 1.435721277915159e-05,
+          "React_outward_mol_s": 8.818141601544352e-07,
+          "Vapor_outward_mol_s": 5.677532590353093e-06,
+          "Liquid_outward_mol_s": 2.4056440669831773e-06,
+          "Water_total_outward_mol_s": 8.08317665733627e-06
+        },
+        "anodeInlet": {
+          "Gas_outward_mol_s": -5.981954683953422e-06,
+          "React_outward_mol_s": -4.1457078626471026e-06,
+          "Vapor_outward_mol_s": -1.8362468213063178e-06,
+          "Liquid_outward_mol_s": 0.0,
+          "Water_total_outward_mol_s": -1.8362468213063178e-06
+        },
+        "anodeOutlet": {
+          "Gas_outward_mol_s": 2.2708495105459874e-06,
+          "React_outward_mol_s": 1.763594347436697e-06,
+          "Vapor_outward_mol_s": 5.072551631092947e-07,
+          "Liquid_outward_mol_s": 4.09753965824188e-74,
+          "Water_total_outward_mol_s": 5.072551631092947e-07
+        }
+      },
+      "cathode_inlet_gas_mol_s": 1.4242749247508164e-05,
+      "cathode_outlet_gas_mol_s": 1.435721277915159e-05,
+      "cathode_outlet_to_inlet_molar_ratio": 1.008036617766296,
+      "cathode_inlet_volume_m3_s": 4.010354348687861e-07,
+      "cathode_outlet_volume_m3_s": 4.097561038137551e-07,
+      "cathode_outlet_to_inlet_volume_ratio": 1.0217453825441194,
+      "ORR_product_water_mol_s": 2.3820722093033927e-06,
+      "ORR_oxygen_sink_mol_s": 1.1910361046516964e-06,
+      "net_water_anode_to_cathode_from_anode_port_inventory_mol_s": 1.3289916581970232e-06,
+      "net_water_anode_to_cathode_from_cathode_port_inventory_mol_s": 1.3290882068272923e-06,
+      "net_water_per_proton_from_anode_inventory": 0.2789570469372275,
+      "global_water_inventory_residual_mol_s": 9.654863026914838e-11,
+      "global_water_inventory_relative_residual": 1.5551633250232183e-05,
+      "cathode_gas_species_identity_residual_mol_s": -1.67128523862553e-11,
+      "conservative_global_upper_bound": {
+        "formula": "Nc,out <= Nc,in + I/(4F) + Wa,in; all both-side inlet water and ORR product allowed in cathode outlet vapor, after subtracting consumed oxygen.",
+        "actual_current_outlet_molar_upper_mol_s": 1.7270032173466178e-05,
+        "actual_current_outlet_over_inlet_upper": 1.2125490573027993,
+        "actual_current_outlet_Q_upper_if_Tin_m3_s": 4.862751384951646e-07,
+        "paper_current_outlet_molar_upper_mol_s": 1.756181212858678e-05,
+        "paper_current_outlet_over_inlet_upper": 1.2330352675175615,
+        "paper_current_outlet_Q_upper_if_Tin_m3_s": 4.944908347174552e-07,
+        "observed_outlet_molar_minus_upper_mol_s": -2.912819394314588e-06,
+        "assumptions": "Steady global water inventory; no external reservoir or liquid inlet, no inward water through nominal outlets, no crossover reactions. Volumetric equivalent uses inlet T; actual outlet volume also includes its temperature.",
+        "limitation": "This is an integrated outlet inventory bound, not a local pressure bound. Liquid blockage, capillary forces, or internal evaporation/condensation with return liquid can change local hydraulic resistance or local flow."
+      },
+      "input_sha256": {
+        "case.json": "a2b2ec1ac867586782aae546ccbe03153a5691a4a1b6f9dea44fd69afc8ad315",
+        "design.json": "2115f44a9598df581cc964a8fb780680449ab65666bc07f7dc37c3569c550cfb",
+        "history.csv": "bfb53f3bc11a06e0956e1c7978092807baa3fb3d68e379946254d844c6bb9840",
+        "phiGas": "a831355183649f4bf7293c2b17320ea1e0a6bfb54fa05826b30fd80665b230ed",
+        "phiReact": "bf9a9985a2ad7ae073cb8ff27b9b3779c062e9eb6c895011033fa8c76f8b18f3",
+        "phiVapor": "f2877267f4fa0ef906ea90dbc903bf2d0d019f2145a91828b4d2fb3ab0b1cd52",
+        "phiLiquid": "16a617585e318fe9d33597e8c46e89b91b0830f600fdb116aaf341a0d64a9c87"
+      }
+    },
+    {
+      "label": "default-IGA-fine",
+      "geometry": "IGA",
+      "iteration": 370,
+      "current_A": 0.47596134178232,
+      "current_density_A_cm2": 1.1899033544558,
+      "paper_reference": {
+        "j_A_cm2": 1.4307,
+        "dp_Pa": 16.05,
+        "maxU_m_s": 0.909
+      },
+      "velocity": {
+        "saved_global_cathode_channel_cell_center_max_m_s": 0.8135960291986392,
+        "paper_reported_maximum_m_s": 0.909,
+        "caveat": "Li Fig9 shows selected transverse sections and separate channel/GDL interfaces. The published maximum selection/domain and section locations are not stated. Its equivalence to the all-channel cell-center maximum here is unestablished; this comparison is a scale check, not exact velocity validation.",
+        "relative_difference_percent_unmatched_spatial_support": -10.495486336783378
+      },
+      "signed_port_fluxes": {
+        "cathodeInlet": {
+          "Gas_outward_mol_s": -1.4242749247508224e-05,
+          "React_outward_mol_s": -2.072853931323553e-06,
+          "Vapor_outward_mol_s": -4.372016241205568e-06,
+          "Liquid_outward_mol_s": 0.0,
+          "Water_total_outward_mol_s": -4.372016241205568e-06
+        },
+        "cathodeOutlet": {
+          "Gas_outward_mol_s": 1.4333142943736835e-05,
+          "React_outward_mol_s": 8.396026961269096e-07,
+          "Vapor_outward_mol_s": 5.695671894737871e-06,
+          "Liquid_outward_mol_s": 2.4981981123796118e-06,
+          "Water_total_outward_mol_s": 8.193870007117483e-06
+        },
+        "anodeInlet": {
+          "Gas_outward_mol_s": -5.981954683953537e-06,
+          "React_outward_mol_s": -4.145707862647041e-06,
+          "Vapor_outward_mol_s": -1.836246821306355e-06,
+          "Liquid_outward_mol_s": 0.0,
+          "Water_total_outward_mol_s": -1.836246821306355e-06
+        },
+        "anodeOutlet": {
+          "Gas_outward_mol_s": 2.1601505250383635e-06,
+          "React_outward_mol_s": 1.679173210595581e-06,
+          "Vapor_outward_mol_s": 4.809773144427829e-07,
+          "Liquid_outward_mol_s": 1.925973623663357e-78,
+          "Water_total_outward_mol_s": 4.809773144427829e-07
+        }
+      },
+      "cathode_inlet_gas_mol_s": 1.4242749247508224e-05,
+      "cathode_outlet_gas_mol_s": 1.4333142943736835e-05,
+      "cathode_outlet_to_inlet_molar_ratio": 1.0063466466099884,
+      "cathode_inlet_volume_m3_s": 4.0103543486878756e-07,
+      "cathode_outlet_volume_m3_s": 4.091161657149708e-07,
+      "cathode_outlet_to_inlet_volume_ratio": 1.0201496679435,
+      "ORR_product_water_mol_s": 2.46649584617878e-06,
+      "ORR_oxygen_sink_mol_s": 1.23324792308939e-06,
+      "net_water_anode_to_cathode_from_anode_port_inventory_mol_s": 1.3552695068635722e-06,
+      "net_water_anode_to_cathode_from_cathode_port_inventory_mol_s": 1.3553579197331355e-06,
+      "net_water_per_proton_from_anode_inventory": 0.2747358178127939,
+      "global_water_inventory_residual_mol_s": 8.841286956328862e-11,
+      "global_water_inventory_relative_residual": 1.4241160316991454e-05,
+      "cathode_gas_species_identity_residual_mol_s": -1.4034214301539508e-11,
+      "conservative_global_upper_bound": {
+        "formula": "Nc,out <= Nc,in + I/(4F) + Wa,in; all both-side inlet water and ORR product allowed in cathode outlet vapor, after subtracting consumed oxygen.",
+        "actual_current_outlet_molar_upper_mol_s": 1.7312243991903968e-05,
+        "actual_current_outlet_over_inlet_upper": 1.215512798200302,
+        "actual_current_outlet_Q_upper_if_Tin_m3_s": 4.874637036148351e-07,
+        "paper_current_outlet_molar_upper_mol_s": 1.7561812128586877e-05,
+        "paper_current_outlet_over_inlet_upper": 1.2330352675175633,
+        "paper_current_outlet_Q_upper_if_Tin_m3_s": 4.94490834717458e-07,
+        "observed_outlet_molar_minus_upper_mol_s": -2.9791010481671327e-06,
+        "assumptions": "Steady global water inventory; no external reservoir or liquid inlet, no inward water through nominal outlets, no crossover reactions. Volumetric equivalent uses inlet T; actual outlet volume also includes its temperature.",
+        "limitation": "This is an integrated outlet inventory bound, not a local pressure bound. Liquid blockage, capillary forces, or internal evaporation/condensation with return liquid can change local hydraulic resistance or local flow."
+      },
+      "input_sha256": {
+        "case.json": "844c203399e9d1567fd87ec55a10e90b07242d604d8d7a12a3b1f8b4a907ae95",
+        "design.json": "2115f44a9598df581cc964a8fb780680449ab65666bc07f7dc37c3569c550cfb",
+        "history.csv": "761817adb351c3c58b5956beb5a59f3deba0af64e64a428c11968a520d1a8158",
+        "phiGas": "bccda73ca4db3c9b2f7108664aa1d14119cd5cea13ac39a8cdfc77009336622d",
+        "phiReact": "b21e04d5c8ac978896a956bea9e8766316819b23231fb63e70b59a98a55e0638",
+        "phiVapor": "64eea34f07aecabd774460f80e18efa5148967cfd2dc441a8fcc95113714e8e2",
+        "phiLiquid": "ee85848fadee3b3ed3fe2b4053ddca805470d0cd32a3419f4ee4ac8e2424a73e"
+      }
+    },
+    {
+      "label": "default-GA-medium",
+      "geometry": "GA",
+      "iteration": 371,
+      "current_A": 0.45972093926581,
+      "current_density_A_cm2": 1.1493023481645248,
+      "paper_reference": {
+        "j_A_cm2": 1.3729,
+        "dp_Pa": 15.88
+      },
+      "velocity": {
+        "saved_global_cathode_channel_cell_center_max_m_s": 0.8037690235762435,
+        "paper_reported_maximum_m_s": null,
+        "caveat": "Li Fig9 shows selected transverse sections and separate channel/GDL interfaces. The published maximum selection/domain and section locations are not stated. Its equivalence to the all-channel cell-center maximum here is unestablished; this comparison is a scale check, not exact velocity validation."
+      },
+      "signed_port_fluxes": {
+        "cathodeInlet": {
+          "Gas_outward_mol_s": -1.4242749247508203e-05,
+          "React_outward_mol_s": -2.0728539313236e-06,
+          "Vapor_outward_mol_s": -4.372016241205584e-06,
+          "Liquid_outward_mol_s": 0.0,
+          "Water_total_outward_mol_s": -4.372016241205584e-06
+        },
+        "cathodeOutlet": {
+          "Gas_outward_mol_s": 1.433652934022055e-05,
+          "React_outward_mol_s": 8.81682159482537e-07,
+          "Vapor_outward_mol_s": 5.656979927349906e-06,
+          "Liquid_outward_mol_s": 2.429773728810101e-06,
+          "Water_total_outward_mol_s": 8.086753656160007e-06
+        },
+        "anodeInlet": {
+          "Gas_outward_mol_s": -5.981954683953467e-06,
+          "React_outward_mol_s": -4.1457078626470806e-06,
+          "Vapor_outward_mol_s": -1.8362468213063883e-06,
+          "Liquid_outward_mol_s": 0.0,
+          "Water_total_outward_mol_s": -1.8362468213063883e-06
+        },
+        "anodeOutlet": {
+          "Gas_outward_mol_s": 2.267270282792373e-06,
+          "React_outward_mol_s": 1.763331692223752e-06,
+          "Vapor_outward_mol_s": 5.039385905686185e-07,
+          "Liquid_outward_mol_s": 4.863588203365116e-75,
+          "Water_total_outward_mol_s": 5.039385905686185e-07
+        }
+      },
+      "cathode_inlet_gas_mol_s": 1.4242749247508203e-05,
+      "cathode_outlet_gas_mol_s": 1.433652934022055e-05,
+      "cathode_outlet_to_inlet_molar_ratio": 1.0065844094481093,
+      "cathode_inlet_volume_m3_s": 4.0103543486878714e-07,
+      "cathode_outlet_volume_m3_s": 4.091640323902365e-07,
+      "cathode_outlet_to_inlet_volume_ratio": 1.0202690256638018,
+      "ORR_product_water_mol_s": 2.382335890672218e-06,
+      "ORR_oxygen_sink_mol_s": 1.191167945336109e-06,
+      "net_water_anode_to_cathode_from_anode_port_inventory_mol_s": 1.3323082307377699e-06,
+      "net_water_anode_to_cathode_from_cathode_port_inventory_mol_s": 1.3324015242822049e-06,
+      "net_water_per_proton_from_anode_inventory": 0.2796222472142322,
+      "global_water_inventory_residual_mol_s": 9.329354443500976e-11,
+      "global_water_inventory_relative_residual": 1.5027318187973425e-05,
+      "cathode_gas_species_identity_residual_mol_s": -1.564809586656551e-11,
+      "conservative_global_upper_bound": {
+        "formula": "Nc,out <= Nc,in + I/(4F) + Wa,in; all both-side inlet water and ORR product allowed in cathode outlet vapor, after subtracting consumed oxygen.",
+        "actual_current_outlet_molar_upper_mol_s": 1.72701640141507e-05,
+        "actual_current_outlet_over_inlet_upper": 1.2125583139906888,
+        "actual_current_outlet_Q_upper_if_Tin_m3_s": 4.862788507550192e-07,
+        "paper_current_outlet_molar_upper_mol_s": 1.750190664997164e-05,
+        "paper_current_outlet_over_inlet_upper": 1.228829234147588,
+        "paper_current_outlet_Q_upper_if_Tin_m3_s": 4.928040662958565e-07,
+        "observed_outlet_molar_minus_upper_mol_s": -2.93363467393015e-06,
+        "assumptions": "Steady global water inventory; no external reservoir or liquid inlet, no inward water through nominal outlets, no crossover reactions. Volumetric equivalent uses inlet T; actual outlet volume also includes its temperature.",
+        "limitation": "This is an integrated outlet inventory bound, not a local pressure bound. Liquid blockage, capillary forces, or internal evaporation/condensation with return liquid can change local hydraulic resistance or local flow."
+      },
+      "input_sha256": {
+        "case.json": "f9075555e0a646d5c674c9a24fc25348f7f470276bb3a2688c109bb40dcea13c",
+        "design.json": "3722295df8d998abec342aff3050c1e9524b16e8e4002e05e229d6d9d68cf140",
+        "history.csv": "d3089e395e07d6d38a3b37f02375b6b41b05d8423d31e81c719ac9071211cd82",
+        "phiGas": "93f869ea2c4042405cbae8dd18aff1dce027cfb47fd84249cf6a8d54ddd96c79",
+        "phiReact": "70f487cf28e6576ad9a71291ff3df64ed54e62f6630b993f6d54745854803a37",
+        "phiVapor": "f06c0a17effb5049274439c9a05a7aa9f40ab9bd22d8aa5c13e566d52363bd1e",
+        "phiLiquid": "a814c1f35239edb69731532ffcf5410ed89343c4232cb750c7bd6175c8151614"
+      }
+    }
+  ]
+}

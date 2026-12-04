@@ -1,0 +1,163 @@
+{
+  "primary": [
+    {
+      "title": "Li et al. 2026 target",
+      "doi": "10.1016/j.renene.2026.125531",
+      "path": "/Users/zhuang/Desktop/Flow_Field/1-s2.0-S0960148126003563-main.pdf",
+      "evidence": "Page3 assumption3, Table1; page4 source equations; page6 Eq19 and Figure6.",
+      "sha256": "516e4de6b959d90d7621e4f17f6e31c5d17693a3e3cb5d4bc5fa310e1f72af8d"
+    },
+    {
+      "title": "Xia et al. 2021",
+      "doi": "10.1016/j.enconman.2021.114707",
+      "path": "/Users/zhuang/Library/Containers/com.tencent.xinWeChat/Data/Documents/xwechat_files/wxid_dn86a6ko6xqc21_7fbe/temp/drag/main.pdf",
+      "evidence": "Table2 and equations24-25,28; distinct source parameter set.",
+      "sha256": "0b92169a55a1b371a0d4dac92be5820339e40e1d7a2b1f1864182156ec87c864"
+    },
+    {
+      "title": "Sivertsen and Djilali 2005",
+      "doi": "10.1016/j.jpowsour.2004.08.054",
+      "url": "https://www.engr.uvic.ca/~ndjilali/Papers/JPS_Sivertsen_2005.pdf",
+      "evidence": "Page70: fixed hydrated conductivity and separate water chemical-potential transport."
+    },
+    {
+      "title": "Springer et al. 1991",
+      "doi": "10.1149/1.2085971",
+      "url": "https://iopscience.iop.org/article/10.1149/1.2085971/pdf",
+      "evidence": "Conductivity unit conversion, vapor/liquid hydration distinction and intrinsic versus net drag; source audit records inspected pages."
+    },
+    {
+      "title": "COMSOL 6.4 mixture-averaged diffusion",
+      "url": "https://doc.comsol.com/6.4/doc/com.comsol.help.cfd/cfd_ug_chemsptrans.11.154.html",
+      "evidence": "Mass-relative diffusion and common correction velocity; directly reopened during this review."
+    },
+    {
+      "title": "COMSOL 6.4 electroosmotic water drag",
+      "url": "https://doc.comsol.com/6.4/doc/com.comsol.help.fce/fce_ug_electrochem_fce.06.51.html",
+      "evidence": "Local gas/CL-ionomer equilibrium approximation, vapor/liquid wetting distinction, reciprocal water/current coupling, paired phase and absorption heat; directly reopened."
+    },
+    {
+      "title": "Mortensen et al. rectangular duct theory",
+      "doi": "10.1103/PhysRevE.71.057301",
+      "evidence": "Pressure audit independently uses exact square-duct resistance/profile as a scale check, not a recovered feed."
+    }
+  ],
+  "code": [
+    {
+      "path": "src/flowfield/problems/level1_small_continuous/p011/config.py",
+      "sha256": "019bcffc0394920aeaed89e18ded3991b8dc223ee03accc58863792ff9e2667d",
+      "promotion_snapshot": "benchmarks/P011/verification_logs/promotion-v10/python-source/flowfield/problems/level1_small_continuous/p011/config.py",
+      "snapshot_identical": true
+    },
+    {
+      "path": "src/flowfield/problems/level1_small_continuous/p011/geometry.py",
+      "sha256": "85508e9e1c088eaef1e19997bc16c0305a6e1afdf9444aed8fc50a3b0d9d4dcc",
+      "promotion_snapshot": "benchmarks/P011/verification_logs/promotion-v10/python-source/flowfield/problems/level1_small_continuous/p011/geometry.py",
+      "snapshot_identical": true
+    },
+    {
+      "path": "src/flowfield/problems/level1_small_continuous/p011/kinetics.py",
+      "sha256": "230dddbac9621642dd8bd2d29488cb131898961818f7d9ee92c844df800cc4b3",
+      "promotion_snapshot": "benchmarks/P011/verification_logs/promotion-v10/python-source/flowfield/problems/level1_small_continuous/p011/kinetics.py",
+      "snapshot_identical": true
+    },
+    {
+      "path": "src/flowfield/problems/level1_small_continuous/p011/metrics.py",
+      "sha256": "d3279cbbd2ed6d91131ed34a286d5bfa9548063043c9601959e53148816e4677",
+      "promotion_snapshot": "benchmarks/P011/verification_logs/promotion-v10/python-source/flowfield/problems/level1_small_continuous/p011/metrics.py",
+      "snapshot_identical": true
+    },
+    {
+      "path": "src/flowfield/problems/level1_small_continuous/p011/case.py",
+      "sha256": "b730894403b9dd983260c77a5061f8d2f3ec29dea18b4083e28541867f47c8e3",
+      "promotion_snapshot": "benchmarks/P011/verification_logs/promotion-v10/python-source/flowfield/problems/level1_small_continuous/p011/case.py",
+      "snapshot_identical": true
+    },
+    {
+      "path": "src/flowfield/problems/level1_small_continuous/p011/solver/Common.H",
+      "sha256": "9738af69422a27080cb39c30c274d503439975598b63a505a729f443b6078e13",
+      "promotion_snapshot": "benchmarks/P011/verification_logs/promotion-v10/python-source/flowfield/problems/level1_small_continuous/p011/solver/Common.H",
+      "snapshot_identical": true
+    },
+    {
+      "path": "src/flowfield/problems/level1_small_continuous/p011/solver/Charge.H",
+      "sha256": "fed6519acf5cf684149aec78c07ba3c0eda2e2eb95eaa16d5b6a306274f47f06",
+      "promotion_snapshot": "benchmarks/P011/verification_logs/promotion-v10/python-source/flowfield/problems/level1_small_continuous/p011/solver/Charge.H",
+      "snapshot_identical": true
+    },
+    {
+      "path": "src/flowfield/problems/level1_small_continuous/p011/solver/Gas.H",
+      "sha256": "6ef6027625a27d4593a4ae7433a79104a44f238064b173bd5eb880734232d142",
+      "promotion_snapshot": "benchmarks/P011/verification_logs/promotion-v10/python-source/flowfield/problems/level1_small_continuous/p011/solver/Gas.H",
+      "snapshot_identical": true
+    },
+    {
+      "path": "src/flowfield/problems/level1_small_continuous/p011/solver/WaterHeat.H",
+      "sha256": "cde46b77b7b2fc9d551a85db94db96822cc298119d824e98c35b0259d0e4e833",
+      "promotion_snapshot": "benchmarks/P011/verification_logs/promotion-v10/python-source/flowfield/problems/level1_small_continuous/p011/solver/WaterHeat.H",
+      "snapshot_identical": true
+    }
+  ],
+  "evidence": [
+    {
+      "path": "benchmarks/P011/verification_logs/wetted-reference-reconstruction-v9/source-audit.json",
+      "sha256": "f98c912b924fc264c79997e8db612c15eb93463171ec150836b7fdde2bd2ed0a",
+      "archived_copy": "audits/wetted-source-audit.json"
+    },
+    {
+      "path": "benchmarks/P011/verification_logs/velocity-frame-v9/assessment.txt",
+      "sha256": "3275ab1e0b70ce857cdef501052c15a255d4f4a2ee7ce574f9056ca63beee6cb",
+      "archived_copy": "audits/velocity-frame-assessment.txt"
+    },
+    {
+      "path": "benchmarks/P011/verification_logs/velocity-frame-v9/field-audit.json",
+      "sha256": "57e666aac3d6ab922b708a40277ae0929666c7354da6cf5369a56e95f630b334",
+      "archived_copy": "audits/velocity-frame-field-audit.json"
+    },
+    {
+      "path": "benchmarks/P011/verification_logs/pressure-definition-reconstruction-v9/README.md",
+      "sha256": "f4ee88a36d8cc8d8c24f9dfab6302ed5931e07590397a8cd750db3358c0aa4f3",
+      "archived_copy": "audits/pressure-definition-README.md"
+    },
+    {
+      "path": "benchmarks/P011/verification_logs/pressure-definition-reconstruction-v9/primary-source-audit.json",
+      "sha256": "79ddd5a021e7e269a9d49b021b337493c1e252ec69f29d40b906a001ade1c3cc",
+      "archived_copy": "audits/pressure-primary-source-audit.json"
+    },
+    {
+      "path": "benchmarks/P011/verification_logs/pressure-default-v9/README.md",
+      "sha256": "2b0c2d238b201317efc2216e820eedf503a07e4bae9680cca7b5cdc97125d13f",
+      "archived_copy": "audits/pressure-default-README.md"
+    },
+    {
+      "path": "benchmarks/P011/verification_logs/pressure-default-v9/summary.json",
+      "sha256": "42628bcddadbd4b256e098eb7578af5b3ff06cdcea29ad7f2a49bdfddfc9a076",
+      "archived_copy": "audits/pressure-default-summary.json"
+    },
+    {
+      "path": "benchmarks/P011/verification_logs/graded-membrane-control-v9/report.json",
+      "sha256": "dffdac1acfc0506cbc0756e4818b5679f5c0c50ac96cc991fab231e8b4a15b1e",
+      "archived_copy": "audits/graded-membrane-control-report.json"
+    },
+    {
+      "path": "benchmarks/P011/verification_logs/graded-mesh-probe-v9/summary.json",
+      "sha256": "c1b70d5ef783872a07def813194749cbfc5e0a06f14d25d197a5523baf33b6c5",
+      "archived_copy": "audits/graded-mesh-quality-summary.json"
+    },
+    {
+      "path": "benchmarks/P011/verification_logs/promotion-v10/report.json",
+      "sha256": "5ab59d1c6bc2c5dc8ee38b70fd1cd680ca421d47714159cc06f7ac4a2f93ebff",
+      "archived_copy": "audits/promotion-v10-report.json"
+    },
+    {
+      "path": "benchmarks/P011/verification_logs/wet-reconstruction-v9/report.json",
+      "sha256": "2f282a3aac88dcdaeac84c345ee82423c2be4f925302887326c6552a6fc5cdc2",
+      "archived_copy": "audits/wet-reconstruction-v9-report.json"
+    },
+    {
+      "path": "benchmarks/P011/graded-reconstruction-study.json",
+      "sha256": "5c29dab971af9a337043351cc3d566147a41b285ae67fac9374c532ebcba0fcd",
+      "archived_copy": "audits/graded-study.json"
+    }
+  ]
+}

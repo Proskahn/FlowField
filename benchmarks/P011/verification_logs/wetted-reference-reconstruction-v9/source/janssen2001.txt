@@ -1,0 +1,1025 @@
+                                               Journal of The Electrochemical Society, 148 共12兲 A1313-A1323 共2001兲                                            A1313
+                                                     0013-4651/2001/148共12兲/A1313/11/$7.00 © The Electrochemical Society, Inc.
+
+
+                                     A Phenomenological Model of Water Transport in a Proton
+                                     Exchange Membrane Fuel Cell
+                                     G. J. M. Janssenz
+                                     Netherlands Energy Research Foundation ECN, Clean Fossil Fuels, 1755 ZG Petten, The Netherlands
+
+                       A steady-state, two-dimensional model is presented and discussed that describes the water transport in a proton exchange mem-
+                       brane fuel cell. Concentrated solution theory is used to describe the transport of water in the membrane, and of water vapor and
+                       liquid water in the electrodes. The inclusion of the liquid water transport into the model turned out to be essential for explaining
+                       recent experimental results on the effective drag coefficient and its dependence on operating conditions as well as on variations of
+                       the components that constitute the membrane electrode assembly.
+                       © 2001 The Electrochemical Society. 关DOI: 10.1149/1.1415031兴 All rights reserved.
+
+                       Manuscript submitted October 16, 2000; revised manuscript received July 24, 2001. Available electronically November 1, 2001.
+
+
+         The operation of state-of-the-art proton exchange membrane fuel                    tially compensates the electro-osmotic drag. The back transport may
+     cells 共PEMFCs兲 requires a careful consideration of water manage-                       be increased by applying a pressure difference between the cathode
+     ment. The membrane electrode assembly 共MEA兲 should at all cir-                         and anode. However, this model is not applicable in the case of
+     cumstances be well humidified. At low humidity, the proton ex-                         nonsaturated gases when no liquid water will be present in the elec-
+     change membrane will loose water which leads to a rapid increase                       trodes.
+     of the ohmic resistance and additional losses in the activation en-                        The comparison of the diffusion model and the hydraulic model
+     ergy. On the other hand, if too much liquid water is present in the                    suggests that, in order to be applicable for both saturated and non-
+     cell, the pores in the electrodes will fill with water and obstruct the                saturated gas conditions, a water transport model should 共i兲 include
+     passage of reactant gases. Operating conditions and MEA compo-                         two-phase transport in the electrodes and 共ii兲 describe well the water
+     nents have to be well matched to avoid drying out or flooding.                         transport in a partially dry membrane as well as in a membrane
+     Models for water management are useful for understanding and de-                       containing excess water. A model that includes two-phase water
+     scribing the processes that govern the water transport. Such under-                    transport in the electrodes was recently presented by Wang et al.12
+     standing will guide the optimization of the operating conditions as                    This model, however, was not coupled to a membrane model and
+     well as of the materials for the MEA components.                                       therefore is of limited use for description of the water transport in a
+         Many modeling studies have been reported in the literature,1-12                    fuel cell. A new phenomenological model for water transport in the
+     containing various degrees of complexity. Some models are                              membrane was developed by Eikerling et al.4 This model assumes a
+     one-dimensional, focusing on the transport in the membrane,1-6                         Darcy flow mechanism for the back transport of water and provides
+     others include a full hydrodynamic description of water and gas                        an alternative to the traditional diffusion model for water transport
+     transport in the electrodes and the gas channels as well.7-12 Another                  in a partially dry membrane. It seems better suited for extension to
+     distinction can be made on the basis of the underlying physical                        saturated conditions since effectively gradients in the hydraulic pres-
+     assumptions for the water transport. Many authors have adopted the                     sure are responsible for the back transport. So far, this model has not
+     so-called diffusion model,3,5,6,8-10 while others use a hydraulic                      been used in combination with a description for water transport in
+     model.2,11                                                                             the electrodes.
+         The diffusion model was first presented by Springer et al.3 This                       The aim of the present work was to develop a model that de-
+     model assumes that in a working PEMFC a gradient of the water                          scribes, in steady state, the water transport in the membrane and the
+     concentration arises in the membrane as a result of electro-osmotic                    electrodes, at saturated and nonsaturated gas conditions. The model
+                                                                                            should be able to explain the observed behavior regarding the net
+     drag and water production. As a result of this concentration gradient
+                                                                                            water transport and describe how this corresponds to the distribution
+     a diffusion flow arises that partially compensates the electro-osmotic
+                                                                                            of the water content in the PEMFCs. The net water transport in a
+     drag. Also the water transport through the electrodes takes place by
+                                                                                            PEMFC, characterized by effective drag coefficient, is relatively
+     diffusion, and it is supposed that all water in the electrodes is in the
+                                                                                            easy to measure and an extensive set of data was presented in a
+     vapor phase. At the membrane/electrode boundaries the water con-
+                                                                                            previous paper.15 The measurements were done with different MEAs
+     centration in the membrane is related to the humidity of the reactant
+                                                                                            consisting of a Nafion® 105 or Nafion 112 membrane, equipped with
+     gases by means of the sorption isotherms of the membrane.13,14
+                                                                                            commercially available electrodes. The results showed a strong de-
+     However, as a result of water production and reactant gas consump-
+                                                                                            pendence of the measured drag coefficient on the gas conditions, in
+     tion the gases will in many cases reach supersaturated conditions.
+                                                                                            particular the humidification of the inlet gases. Of the material prop-
+     For this situation the diffusion model is less suitable, since it ex-
+                                                                                            erties, the thickness of the membrane was the most significant. The
+     cludes the possibility of condensation of water in the porous elec-
+                                                                                            effective drag coefficient did not seem to depend significantly on the
+     trode and it requires that the sorption curves are extrapolated to a                   current density. Contrary to what is suggested by the hydraulic
+     region that is physically not well understood due to the existence of                  model, application of a pressure difference between the cathode and
+     the Schröder paradox for Nafion membranes.13,14 This sorption                         anode did not have a large effect upon the measured drag coefficient
+     curve is needed not only to calculate the concentration gradients but                  in a cell operated with saturated gases.
+     also to obtain the chemical diffusion constant.                                            The large dependence of the drag coefficient on the gas condi-
+         The hydraulic model developed by Bernardi and Verbrugge2 as-                       tions implies that, in order to calculate correctly the effective drag
+     sumes that the membrane is fully saturated with water and that most                    coefficient in a PEMFC, a two-dimensional, along-the-channel
+     of the water is transported through the electrodes in the liquid phase.                model is required to account for the changing conditions along the
+     In this model the hydraulic pressure differences that build up in the                  gas channels. Such a model will predict the distribution of the rela-
+     MEA as a result of the limited permeability of the electrodes and                      tive humidity along the gas channel as well as through the MEA.
+     membrane, are responsible for the back transport of water that par-                    Experimentally, the distribution of the water content in a PEMFC is
+                                                                                            not easily established. Recently, it has been attempted to measure
+                                                                                            in situ the water content of a membrane in a working PEMFC.
+        z
+            E-mail: janssen@ecn.nl                                                          This was done, directly by means of neutron scattering,16 and
+Downloaded on 2016-03-06 to IP 130.203.136.75 address. Redistribution subject to ECS terms of use (see ecsdl.org/site/terms_use) unless CC License in place (see abstract).
+     A1314                                  Journal of The Electrochemical Society, 148 共12兲 A1313-A1323 共2001兲
+
+                                                                                        total water removal rate must also scale with the current density.
+                                                                                        There are two ways for water removal: 共i兲 through the cathode, and
+                                                                                        共ii兲 through the membrane and the anode. Water that is removed
+                                                                                        through the membrane and anode compensates, at least in part, the
+                                                                                        electro-osmotic drag. The net effective drag coefficient is given by
+                                                                                                                                   mem
+                                                                                                                                  Nw
+                                                                                                                       r d,ov ⫽                                   关3兴
+                                                                                                                                   j/F
+
+                                                                                        The purpose of the model is therefore to calculate the net water flux
+                                                                                                                     mem
+                                                                                        through the membrane, N w        .
+                                                                                            As stated in the introduction, the intention was to keep the water
+                                                                                        transport model as simple as possible. Therefore a few gross simpli-
+                                                                                        fications were made.
+                                                                                            1. A stationary state is considered.
+                                                                                            2. The temperature is assumed uniform throughout the MEA and
+     Figure 1. Schematic representation of the water transport in a PEMFC. The          gas channels.
+     roman numbers I-IV are indexes for the interfaces in the cell. Water transport         3. The current density is the same everywhere. In reality, the
+     through the membrane is in the z direction, positive from anode to cathode.        current density will vary along the gas channel, due to varying
+     Transport in the gas channels is along the y direction, positive in the direc-     Nernst, activation, and ohmic losses.
+     tion of the air flow.
+                                                                                            4. The mass transport along the gas channel and through the
+                                                                                        MEA are both taken to be one-dimensional: in the gas channel along
+                                                                                        the y direction, in the MEA along the z direction. The transport
+     indirectly by measuring the local resistance.17 These studies indi-                along the gas channel is further simplified; the gas composition is
+     cated that gradients in the water content might be much smaller than               determined by the mass balance and instant perfect homogeneity in
+     what is predicted by, e.g., the diffusion model of Springer et al.3 So             the z direction is assumed. Gas pressure drops are neglected, in the
+     far, however, for practical reasons these studies have only been car-              gas channel as well as in the MEA. Recent studies involving two-
+     ried out with extremely thick membranes.                                           dimensional transport in the MEA and gas channel have shown this
+         Most models presented in the literature were validated by com-                 assumption to be justified.9,12
+     parisons of calculated and measured V ⫺ j characteristics. A V                         5. The MEA is assumed to consist of three homogeneous com-
+     ⫺ j characteristic, however, is the result of many physical and                    ponents, i.e., the membrane and two electrodes. The assumption that
+     chemical processes in a cell, and it is very hard to single out the                the electrodes are homogeneous means the effect of different layers
+     effect of the water transport. For instance, it is often difficult to              that might compose the electrode are not considered. In particular,
+     distinguish between the effects of drying-out of the membrane and                  the catalyst layer is not treated explicitly. Since this layer is very thin
+     of mass-transport limitations as a result of flooded pores.18 For the              compared to the other components, this assumption seems justified
+     present model it was therefore decided to focus on a description of                as long as only the water transport is being considered.
+     the water transport and to use only effective drag coefficient data to                 In the next section the concentrated solution theory is used to
+     validate the model.                                                                describe the one-dimensional water transport through the MEA,
+         The phenomenological model presented here is based upon the                    both in the gas phase as well as the liquid phase. In subsequent
+     transport theory of irreversible thermodynamics. This theory was                   sections the model is extended to two dimensions by coupling the
+     recently described and applied to PEMFCs by Kjelstrup et al.19 In                  water transport through the MEA to transport in the gas channels,
+     the absence of thermal gradients this theory is equivalent to the                  and further details on the numerical implementation and parameters
+     concentrated solution theory which was used for PEMFCs by Fuller                   are given.
+     and Newman.1 The model describes water transport in the mem-
+     brane and two-phase water transport in the electrodes. Only the                       The one-dimensional model for water transport through the
+     basic elements of the electrochemical processes in the cell have been              MEA.—Membrane.—In the membrane the water transport is
+     included and hence the model is not a full cell model. However, it is              coupled with proton transport. The equations for the transport of
+     demonstrated below that the model can be used to describe how                      protons and water are
+     different operating conditions and material properties of the compo-                                      j ⫽ ⫺L ⫹⫹ⵜ⌽ ⫺ L ⫹wⵜ␮ w                             关4兴
+     nents of the MEA affect the effective drag coefficient.
+                                                                                                              mem
+                                                                                                             Nw   ⫽ ⫺L w⫹ⵜ⌽ ⫺ L wwⵜ␮ w                            关5兴
+                                       Theory
+         In a PEM fuel cell accumulation of water occurs at the cathode/                according to the Onsager relations L ⫹w ⫽ L w⫹ , so there are
+     membrane interface. One source of water is the oxygen reduction                    only three independent coefficients describing the proton and water
+     reaction occurring at the interface, the other is the electro-osmotic              transport.1,19 In an experiment the current density j is easier to con-
+     drag, i.e., water is carried to the interface by the proton current. Both          trol than gradients in the electrostatic potential. Therefore the water
+     the production N prod and the electro-osmotic flux N el-os are propor-             flux is often expressed in terms of j
+     tional to the current density 共see Fig. 1兲
+                                                                                                                 mem
+                                                                                                                Nw   ⫽ t w j ⫺ l memⵜ␮ w                          关6兴
+                                               j
+                                     N prod ⫽                                  关1兴                                                L w⫹
+                                              2F                                                                         tw ⫽                                     关7兴
+                                                                                                                                  L ⫹⫹
+                                                  j
+                                    N el-os ⫽ ␰                                关2兴                                                  L ⫹wL ⫹w
+                                                  F                                                              l mem ⫽ L ww ⫺                                   关8兴
+                                                                                                                                      L ⫹⫹
+     In the stationary state the rate of water removal from the cathode/
+     membrane interface must equal the rate at which water is produced                  With this formulation the physical interpretation of L ⫹⫹ and L w⫹ is
+     and dragged to the interface. This means that in the range of current              straightforward; L ⫹⫹ is the specific proton conductivity ␬. The pa-
+     densities where the stable operation of the PEMFC is possible, the                 rameter t w is a measure for the electro-osmotic drag, the number of
+Downloaded on 2016-03-06 to IP 130.203.136.75 address. Redistribution subject to ECS terms of use (see ecsdl.org/site/terms_use) unless CC License in place (see abstract).
+                                                    Journal of The Electrochemical Society, 148 共12兲 A1313-A1323 共2001兲                                             A1315
+
+     water molecules ␰ transported with each proton, i.e., t w ⫽ ␰/F, and               gen, this liquid phase in the electrode is a one-component system
+     it follows that L w⫹ ⫽ ␰␬/F. Several authors have used this inter-                 and the equation for this water transport may simply be written as
+     pretation of the model, although the second term in the expression                                              elec
+                                                                                                                   N w,l  ⫽ ⫺l elec,lⵜ␮ w,l                          关15兴
+     for j was often omitted. More diversity exists on the interpretation of
+     the term l memⵜ␮ w , which describes the back transport of water in
+                                                                                        Here, only the presence of a gradient in the chemical potential of
+     the membrane. In the model of Springer et al.3 ⵜ␮ was written as a
+                                                                                        liquid water can produce a flux. The effective permeability will de-
+     gradient of the concentration of water in the membrane, and l mem                  pend mainly upon the structural properties of the electrode such as
+     was related to the diffusion constant of water in the membrane.                    hydrophobicity and pore size. Providing the structural properties of
+     Bernardi and Verbrugge2 assumed that ⵜ␮ was determined by the                      the anode and cathode are the same, they will be expected to have
+     gradient of the hydraulic pressure. Here, no specific transport                    the same permeability for liquid water. However, as pointed out in
+     mechanism is coupled to this term.
+                                                                                        the Discussion section, l elec,l as well as l elec,v, may be affected by the
+     Electrodes.—In the electrodes water transport can take place in the                amount of liquid water present in the electrode.
+     gas phase as well as in the liquid phase. In the gas phase the water
+                                                                                        Boundary conditions.—The equations for the fluxes are in the dif-
+     transport is coupled to the transport of reactant gases, i.e., H2 at the           ferent MEA components and phases are coupled through boundary
+     anode and O2 at the cathode. The gas phase at the anode is a two-                  equations. At the electrode/membrane interfaces the mass balances
+     component system, i.e., it consists of water vapor and hydrogen. The               impose relations between the fluxes
+     three-component gas phase at the cathode 共nitrogen, oxygen, and
+     water vapor兲 is treated as a quasi-two-component system. The nitro-                                         cat
+                                                                                                               N w,v ⫹ N w,l
+                                                                                                                         cat
+                                                                                                                             ⫽ N prod ⫹ N w
+                                                                                                                                          mem
+                                                                                                                                                                     关16兴
+     gen flux is zero and the diffusion properties of oxygen are taken
+     equal to those of nitrogen. Analogously to Eq. 6 the water flux in the
+                                                                                                                     an
+                                                                                                                   N w,v ⫹ N w,l
+                                                                                                                             an
+                                                                                                                                 ⫽ Nw
+                                                                                                                                    mem
+                                                                                                                                                                     关17兴
+     gas phase can be written as
+                                                                                        The expression for N prod is given in Eq. 1.
+                                    L wg elec                                              At the membrane/electrode interface local equilibrium is as-
+                           elec
+                         N w,v  ⫽       N ⫺ l elec,vⵜ␮ w,v                      关9兴
+                                    L gg g                                              sumed, which means that at this interface the water in the membrane
+                                                                                        and the water vapor are in equilibrium. When the partial water pres-
+     The flux of the reactant gas N elec is j/2F at the anode and ⫺j/4F at              sure exceeds the saturation pressure both phases are also in equilib-
+                                    g
+     the cathode, respectively. Since pressure gradients are neglected, the             rium with a third phase, the liquid water phase in the electrode. If
+     gas transport through the MEA is driven by diffusion. Hence, Eq. 9                 the partial water pressure at interface II or III does not exceed p sat ,
+     is equal to the Stefan-Maxwell diffusion for a two-component sys-                  there is no liquid phase in the anode or cathode, respectively.
+     tem. By letting                                                                       For interface II 共see Fig. 1兲 this leads to the following equations
+
+                                              pw
+                                                                                                                                                an
+                                                                                                                                               pw 共 II兲
+                                 ⵜ␮ w ⫽ ⵜRT ln 0                               关10兴                        ␮ w,v
+                                                                                                             mem
+                                                                                                                 共 II兲 ⫽ ␮ w,v
+                                                                                                                           0
+                                                                                                                               ⫹ RT ln                               关18兴
+                                              p                                                                                                  p0
+
+                                  L wg       pw
+                                                                                                                                  an
+                                                                                                                                 pw 共 II兲
+                                       ⫽ elec                                  关11兴                ␮ w,l
+                                                                                                     an
+                                                                                                        共 II兲 ⫽ ␮ w,v
+                                                                                                                  0
+                                                                                                                      ⫹ RT ln                   an
+                                                                                                                                             , pw 共 II兲 ⬎ p sat
+                                                                                                                                                            an
+                                                                                                                                                                     关19兴
+                                  L gg  p ⫺ pw                                                                                     p0
+
+                                                pw      pD elec                         and at interface III
+                            l elec,v ⫽                •                        关12兴
+                                         p   elec
+                                                 ⫺ p w 共 RT 兲 2                                                                                cat
+                                                                                                                                              pw  共 III兲
+                                                                                                           ␮ w,v
+                                                                                                             mem
+                                                                                                                 共 II兲 ⫽ ␮ w,v
+                                                                                                                           0
+                                                                                                                               ⫹ RT ln                               关20兴
+                                                                                                                                                 p0
+     a more familiar form of the Stefan-Maxwell equation can be ob-
+     tained                                                                                                                      cat
+                                                                                                                                pw  共 III兲
+                                                                                                 ␮ w,l
+                                                                                                   cat
+                                                                                                      共 III兲 ⫽ ␮ w,v
+                                                                                                                 0
+                                                                                                                     ⫹ RT ln                    cat
+                                                                                                                                             , pw  共 III兲 ⬎ p sat
+                                                                                                                                                              cat
+                                                                                                                                                                     关21兴
+                                                            RT                                                                     p0
+                    ⵜp w ⫽ 共 p wN g ⫺ 共 p elec ⫺ p w兲 N w兲                     关13兴
+                                                           pD elec
+                                                                                        In the gas channels the chemical potential of water in the vapor
+                                                                                        phase is given by
+     In the above equations D elec is the binary gas diffusion constant of
+     hydrogen/water vapor at the anode or nitrogen/water vapor at the                                                                          an
+                                                                                                                                              pw 共 I兲
+     cathode corrected for the porosity ⑀ and the tortuosity ␶                                               ␮ w,v
+                                                                                                               an
+                                                                                                                  共 I兲 ⫽ ␮ w,v
+                                                                                                                           0
+                                                                                                                               ⫹ RT ln                               关22兴
+                                                                                                                                                p0
+                                                         ␧
+                                    D elec ⫽ D w,g                             关14兴
+                                                                                                                                               cat
+                                                                                                                                              pw  共 IV兲
+                                                         ␶                                                 ␮ w,v
+                                                                                                             cat
+                                                                                                                 共 IV兲 ⫽ ␮ w,v
+                                                                                                                           0
+                                                                                                                               ⫹ RT ln                               关23兴
+                                                                                                                                                 p0
+     A consequence of Eq. 9 or 13 is that the water flux is not zero when               The partial pressure of water in the gas channel is given by
+     there are no gradients of the chemical potential of the water vapor
+     共i.e., of the partial water pressure兲. In those cases, a small convective                                   elec
+                                                                                                                pw    ⫽ min共 x w   p ,p sat 兲
+                                                                                                                               elec elec elec
+                                                                                                                                                                     关24兴
+     flux proportional to, and in the same direction as, the gas flux re-
+     mains. Furthermore it should be noted that the effective permeability              i.e., it is assumed that supersaturation of the gas does not occur in
+     l elec,v for the vapor transport is not a constant depending on the                the gas channel. If a liquid phase exists in the electrode, the chemi-
+     electrode structural parameters only, but according to Eq. 12, also                cal potential of the liquid phase at the channel/electrode is given by
+     depends explicitly on the temperature, total gas pressure, and on the              the chemical potential of bulk water
+     partial water pressure, and through the diffusion constant D w,g on the                                                                           elec
+     nature of the gas mixture at the electrode. In particular the parameter                                                                         p sat
+                                                                                                          ␮ w,l
+                                                                                                            elec
+                                                                                                                共 I or IV兲 ⫽ ␮ w,v
+                                                                                                                               0
+                                                                                                                                   ⫹ RT ln                           关25兴
+     will have different values for the anode (l an,v) and the cathode                                                                                p0
+     (l cat,v) and will depend on the partial water pressure in the electrode.
+           The other means of water transport through the electrode is in the           Equations 18-25 imply that only at the membrane/electrode interface
+     liquid phase. Neglecting the transport of dissolved hydrogen or oxy-               there is always local equilibrium between the gas and liquid phase
+Downloaded on 2016-03-06 to IP 130.203.136.75 address. Redistribution subject to ECS terms of use (see ecsdl.org/site/terms_use) unless CC License in place (see abstract).
+     A1316                                    Journal of The Electrochemical Society, 148 共12兲 A1313-A1323 共2001兲
+
+     of water. Water transport takes place only in the vapor phase as long                         pD an    p an ⫺ p w
+                                                                                                                     an
+                                                                                                                       共 II兲        an
+                                                                                                                                   pw 共 II兲 ⫹ p w
+                                                                                                                                                an
+                                                                                                                                                  共 I兲      j
+     as the partial water pressure at the electrode/membrane interface is                  an
+                                                                                         N w,v ⫽          ln an              ⫹                           •
+     lower than the saturation pressure. The water vapor transport can be                          RTd an   p ⫺ p w 共 I兲
+                                                                                                                      an
+                                                                                                                               2p ⫺ p w 共 II兲 ⫺ p w 共 I兲 2F
+                                                                                                                                 an       an          an
+
+     toward or from the membrane, depending on the difference of the                                                                                       关33兴
+     partial water pressure at the membrane/electrode interface and in the
+                                                                                        and Eq. 15 is used for the liquid water transport. Equations 29-32
+     gas channel. When at the electrode/membrane interface the partial
+     water pressure exceeds the saturation pressure, part of the water                  are used to calculate p w an
+                                                                                                                     共I兲 in the element i ⫽ m el ⫺ 1. Using a
+     transport will take place in the liquid phase. This transport will
+                                                                                                             an
+                                                                                        similar procedure N w and p w   an
+                                                                                                                          共I兲 are calculated for all i.
+     always take place from the membrane to the gas channel as the                          3. Using the mass balance Eq. 17 and Eq. 6 for the water flux in
+     chemical potential of liquid water at the membrane/electrode inter-                the membrane all values for p w    cat
+                                                                                                                               共III兲 are obtained.
+     face always exceeds the chemical potential of water in the gas chan-                   4. In the cathode inlet cell i ⫽ 1, the cathode water flux N w
+                                                                                                                                                         cat
+                                                                                                                                                             (1)
+     nel. In the gas channel equilibrium between the two water phases is                is calculated, using
+     not imposed. The partial water pressure in the gas channel may still
+     be smaller than the saturation pressure even in the presence of liquid                                     pD cat   p cat ⫺ p w
+                                                                                                                                   cat
+                                                                                                                                      共 IV兲
+                                                                                                        cat
+                                                                                                      N w,v ⫽          ln cat
+     water transport. This assumption is in agreement with a picture of                                         RTd cat p ⫺ p w    cat
+                                                                                                                                       共 III兲
+     physically separate pores for liquid water and vapor transport. The
+     fluxes of water vapor and liquid water do not vary with z and water
+                                                                                                                               sat
+                                                                                                                              pw  共 III兲 ⫹ p w
+                                                                                                                                             cat
+                                                                                                                                                共 IV兲       j
+     transported in the liquid phase can only evaporate when it has                                             ⫺                                                关34兴
+                                                                                                                       2p   cat
+                                                                                                                                  ⫺ pw
+                                                                                                                                     cat
+                                                                                                                                        共 III兲 ⫺ p w
+                                                                                                                                                   cat
+                                                                                                                                                      共 IV兲 4F
+     reached the gas channel.
+         The two-dimensional model.—Coupling with water transport in                    and Eq. 15. p w cat
+                                                                                                            共IV兲 in element i ⫽ 2 is calculated in from Eq.
+     the gas channels.—For modeling purposes the cell is divided into a                 26-28 and 32. Subsequently all N w  cat       cat
+                                                                                                                                and p w   共IV兲 are calculated.
+     finite number (m el) of elements in the y direction, indexed by i. In                 5. In an iterative process all p w 共II兲 are adjusted such that
+                                                                                                                            an
+
+     the y direction the equations are given by the down-the-channel                                    m el
+
+                                                                                                       兺 兩N
+     coupling of the mass balances. Counter flow of gases is assumed.
+     The direction from cathode entrance to cathode exit was chosen as
+                                                                                                                prod
+                                                                                                                    共i兲 ⫺ 共Nw
+                                                                                                                            cat
+                                                                                                                               共i兲 ⫺ Nw
+                                                                                                                                      an
+                                                                                                                                        共 i 兲兲 兩 ⬍ ␹             关35兴
+                                                                                                       i⫽1
+     the positive y direction. Through the MEA, the direction from anode
+     to cathode is the positive z direction 共see Fig. 1兲.                               with ␹ a number close to zero. In this process all steps 2-4 are
+         At the cathode                                                                 repeated until convergence is achieved. This ensures that Eq. 16 is
+                                                        cat
+                                                       Nw  共i兲 • S
+                                                                                        fulfilled in all elements.
+                                                                                                                                              an    mem    cat
+                        cat
+                       nw  共i ⫹ 1兲 ⫽ nw
+                                      cat
+                                         共i兲 ⫹                               关26兴            6. The final result is the distribution of N w      , Nw   , Nw   , and
+                                                            m el
+                                                                                        p w 共I兲, p w 共II兲, p w 共III兲, p w 共IV兲 in the cell. The net drag coefficient
+                                                                                          an       an        cat        cat
+
+                                                           j•S                          in the cell is calculated from
+                           g 共i ⫹ 1兲 ⫽ ng 共i兲 ⫺
+                         n cat                                               关27兴
+                                        cat
+                                                                                                                                        m
+                                                                                                                                   1 兺 i⫽1        共i兲
+                                                          4Fm el                                                                         el   mem
+                                                                                                                                            Nw
+                                                                                                                  r d,ov ⫽                                       关36兴
+                             cat
+                            Nw  共 i 兲 ⫽ N w,v
+                                          cat
+                                              共 i 兲 ⫹ N w,l
+                                                        cat
+                                                           共i兲               关28兴                                                 m el    共 j/F 兲
+                                                                                        Parameters.—The model contains only a limited set of parameters.
+     At i ⫽ 1 the flows are equal to the cathode inlet flows.                           Some of these parameters correspond to operating conditions
+        At the anode                                                                    ( j,T v ,p elec) or to material properties that are usually fairly well
+                                                                                        known (d,␧,␶). The electro-osmotic drag ␰ has been the subject of
+                                                       an
+                                                      Nw 共i兲 • S
+                         an
+                        nw 共i ⫺ 1兲 ⫽ nw
+                                      an
+                                        共i兲 ⫺                                关29兴       several studies. For Nafion 1100 values between 1 and 3 have been
+                                                           m el                         reported, and ␰ may depend on the temperature as well as the water
+                                                                                        content of the membrane.20-22 Literature values can be found for the
+                                                          j•S                           binary diffusion constants.23 The choice for l mem and l elec,l values are
+                            g 共i ⫺ 1兲 ⫽ ng 共i兲 ⫺
+                          n an                                               关30兴
+                                         an
+                                                         2Fm el                         discussed in the next section. It should be noted that when the hy-
+                                                                                        drogen stoichiometry ␭ H2 and the air stoichiometry ␭ air are constant
+                             an
+                            Nw 共 i 兲 ⫽ N w,v
+                                         an
+                                            共 i 兲 ⫹ N w,l
+                                                      an
+                                                         共i兲                 关31兴       in the cell, the results will not depend on the active area S or on the
+                                                                                        channel length.
+     At i ⫽ m el the flows are equal to the anode inlet flows.
+        In each element the partial water pressure in the gas channels can                                      Results for Saturated Gases
+     be calculated from                                                                     When the gases in both gas channels are saturated along the
+                                                                                        entire channel length, the boundary conditions are the same in each
+                                              n w共 i 兲                                  of the m el elements, as supersaturation in the gas channel was ex-
+                             ch
+                            pw 共i兲 ⫽                        p ch             关32兴
+                                        n w共 i 兲 ⫹ n g共 i 兲                             cluded. As a result the solution of the equations is the same in all
+     Numerical implementation.—The permeability for liquid water                        elements and the model reduces to a one-dimensional model. In
+                                                                                        practice this situation only occurs when the overall drag is small
+     transport in cathode and anode l elec,l , as well as the permeability
+                                                                                        enough to prevent drying out of the anode gas. As hydrogen is
+     l mem of the membrane, are taken as constant in each element. This is              consumed at the anode, a proportional amount of water may be
+     not a requirement to solve the model, but it was used here to facili-              transported to the cathode without drying out the anode. It can be
+     tate the implementation. The procedure to solve the two-dimensional                established that the anode gas leaves the cell fully humidified when
+     model can be divided into the following steps.                                     the net drag does not exceed the convective flux through the anode
+         1. The inlet gas compositions are given as well as the tempera-                at saturated gas conditions
+     ture. The effective diffusion constants and the saturation pressure at
+     this temperature are calculated. Values for all p w an
+                                                            共II兲 are assumed.                                                      1     p sat
+         2. For the anode inlet cell i ⫽ m el the water flux through the                                            r d,ov ⭐         •                           关37兴
+                                                                                                                                   2 p an ⫺ p sat
+               an
+     anode N w   (m el) is calculated. To this end the solution of the Stefan-
+     Maxwell equation for water vapor transport, Eq. 13, is approximated                   Investigation of the one-dimensional model is useful as it ex-
+     by                                                                                 plains many features of the model and clarifies the role of unknown
+Downloaded on 2016-03-06 to IP 130.203.136.75 address. Redistribution subject to ECS terms of use (see ecsdl.org/site/terms_use) unless CC License in place (see abstract).
+                                               Journal of The Electrochemical Society, 148 共12兲 A1313-A1323 共2001兲                                                   A1317
+
+
+         Table I. Values for the parameters of the reference case.
+
+         Parameter                                    Value
+                                      2
+         j                  0.4 A/cm
+         T                  80°C
+         p elec             1.5 bar
+         p sat              0.481 bar
+         R H anode          100%
+         R H cathode        100%
+         ␰                  3
+         d mem              125 ␮m
+         d elec             250 ␮m
+         ␧                  0.4 共Ref. 24兲
+         ␶                  7 共Ref. 24兲
+         D wg               pD w⫺H2 ⫽ 22.31 • 关 (T ⫹ 273)/353兴 2.334N/s 共Ref. 23兲
+                            pD w⫺N2 ⫽ 3.93 • 关 (T ⫹ 273)/353兴 2.334N/s 共Ref. 23兲
+                                                                                           Figure 3. The partial water pressure calculated at the interfaces with the
+                                                                                           one-dimensional model for the reference case, for j ⫽ 0.4 A/cm2. Other
+     parameters l elec,l and l mem . In the following the results for a refer-                                                                                           sat
+                                                                                           details are the same as in Fig. 2, i.e., the curves shown are for l elec,l /l cat,v
+     ence case are discussed. The parameters for this case are as listed in                ⫽ 0.1, 1, 10, and 100, respectively.
+     Table I unless stated otherwise. The material properties of the refer-
+     ence case were selected such that they mimic a MEA consisting of a
+     Nafion 105 membrane and two standard E-TEK electrodes. In the
+                                                                                           100% at the larger values. 共Values large than 100% are obtained
+     section on comparison with experiments the calculated results are
+                                                                                           because the liquid flux also compensates the convective vapor flux
+     compared to experimental results obtained with such a MEA.
+                                                                                           towards the membrane.兲 In the calculations it was assumed that the
+           The reference case.—The present model combines transport of                     liquid water transport through the electrode did not affect the poros-
+     water vapor and liquid water. Equations 9 and 15 show that the                        ity for the gas diffusion. When diffusion dominates, the effective
+     relative importance of these two means of transport is determined by                  drag coefficient becomes dependent on the current density, because
+     the ratio of l elec,l and l elec,v . In principle, the value of l elec,v will not     the effective permeability for the vapor transport depends on the
+     be constant in the electrode but vary with p w . A good estimate of                   partial water pressure. As the current density increases, p w at the
+     the order of magnitude can be obtained by substituting p w ⫽ p sat in                 cathode in particular increases, and this leads to a larger value of
+     Eq. 12 resulting in l cat,v          sat
+                                              ⫽ 1.23 • 10⫺8 and l sat        an,v ⫽ 7.08
+                                                                                           l cat,v and hence a larger effective overall drag coefficient.
+     • 10⫺8 mol2 s/共m3 kg兲. In Fig. 2 the calculated net drag coeffi-                            Figure 3 shows the values obtained for the partial water pressure
+                                                                 sat                       at the four interfaces in the cell. When diffusion is the predominant
+     cient is given as a function of j, for several l elec,l /l cat,v . The value for      process, a large value of the partial water pressure, i.e., severe su-
+                                                                       sat
+     l an,l was taken equal to l cat,l(⫽l elec,l). At each l elec,l /l cat,v , the value   persaturation, at the cathode/electrode interface is needed to obtain a
+     of l mem was adapted to give r d,ov ⬇ 0.2 at j ⫽ 0.4 A/cm2, in order                  sufficiently large flux. A larger permeability for liquid water leads to
+     to compare similar amounts of water transport.                                        values that are much closer to the saturation value. This in itself
+                                                       sat
+           Figure 2 shows that for small l elec,l /l cat,v  the net drag coefficient       seems to be a more realistic picture and is confirmed by the experi-
+     increases with the current density, whereas for large ratios the drag                 mental results of Ref. 15, which showed that the drag coefficient
+     coefficient becomes independent of the current density. Further                       was largely independent of j. Note also that a large difference be-
+     analysis of the results showed that, as expected, the percentage of                   tween the partial water pressure at interface II and III results in a
+     water transport in the liquid phase at the cathode increases from                     large gradient of the chemical potential of water over the membrane.
+                        sat
+     10% at l elec,l /l cat,v ⫽ 0.1 to 55% at l elec,l /l cat,v
+                                                           sat
+                                                                ⫽ 1 and more than          This means that the back-drag, i.e., the second term on the right side
+                                                                                           of Eq. 4 cannot be neglected when diffusion dominates the water
+                                                                                           transport through the electrodes.
+                                                                                                 Figure 4 shows the wide range of values of the effective drag
+                                                                                           coefficient for the reference case that can be obtained when l elec,l and
+                                                                                           l mem are varied. Some limiting cases are easily identified. When l mem
+                                                                                           is small and l elec,l is large, all water dragged to the membrane/
+                                                                                           cathode interface will leave the cathode as liquid water and r ov,d will
+                                                                                           approach ␰. In a fuel cell, even when operated with saturated gases,
+                                                                                           this will result in dehydration of the anode and increased ohmic
+                                                                                           losses due to dehydration of the membrane. Therefore, in fuel cells
+                                                                                           usually hydrophobic electrodes are used which have relatively small
+                                                                                           values of l elec,l . A large value of l mem on the other hand results in a
+                                                                                           large back transport of water, which compensates the electro-
+                                                                                           osmotic drag. If the value of l elec,l is large as well, product water will
+                                                                                           be equally divided between the anode and cathode, i.e., r ov,d ⬇
+                                                                                           ⫺ 1/4. However, if a large value of l mem is coupled to a small value
+                                                                                           of l elec,l , most of the water will be transported in the vapor phase.
+                                                                                           Since vapor diffusion is faster at the anode, the product water
+                                                                                           mainly leaves the MEA at the anode, so r ov,d ⬇ ⫺ 1/2. Large val-
+                                                                                           ues of l mem will be favorable, but cannot be tailored at will. Reduc-
+     Figure 2. The effective drag coefficient r d,ov calculated with the one-              ing the membrane thickness, however, will have a similar effect as is
+     dimensional model for the reference case as a function of the current density.        shown below.
+                                          sat
+     The curves shown are for l elec,l /l cat,v ⫽ 0.1, 1, 10, and 100, respectively. In
+     all curves l mem was adapted to give r d,ov ⬇ 0.2 for j ⫽ 0.4 A/cm2.                      A simplified model.—As inferred above, for a PEMFC with satu-
+Downloaded on 2016-03-06 to IP 130.203.136.75 address. Redistribution subject to ECS terms of use (see ecsdl.org/site/terms_use) unless CC License in place (see abstract).
+     A1318                                         Journal of The Electrochemical Society, 148 共12兲 A1313-A1323 共2001兲
+
+                                                                                         with
+                                                                                                          d mem                  d cat                      d an
+                                                                                                A mem ⫽         , A cat ⫽                   , A an ⫽
+                                                                                                          l mem           l cat,l ⫹ l cat,v          l an,l ⫹ l an,v
+
+                                                                                         or
+                                                                                                                                     d an
+                                                                                                                           A an ⫽                                      关44兴
+                                                                                                                                    l an,v
+                                                                                         Note that this derivation is similar to the one used by Bernardi and
+                                                                                         Verbrugge for their ‘‘simplified equations for water management.’’2
+                                                                                         Equation 43 confirms the result obtained above, i.e., when the gases
+                                                                                         are saturated and the partial water pressures in the MEA are not
+                                                                                         much larger than the saturation pressure, the effective drag coeffi-
+                                                                                         cient is a constant. Furthermore, it gives the dependence of the ef-
+                                                                                         fective drag coefficient on material properties of all three compo-
+                                                                                         nents, i.e., the thickness of the membrane and electrode, the
+                                                                                         permeability of the membrane, the gas transport properties of the
+                                                                                         electrode, and the liquid transport properties. However, parameter
+                                                                                         A an is not exclusively determined by material properties but also by
+                                                                                         the occurrence of liquid water transport at the anode.
+                                                                                             A closer inspection of Eq. 43 reveals more features of the
+     Figure 4. The effective drag coefficient for the reference case calculated          effective drag coefficient. First, the limit r ov,d ⫽ ␰ for A mem
+     with the one-dimensional model using various values of l elec,l and l mem .         Ⰷ A cat ,A an , which agrees with the observation made above. By
+                                                                                         taking A cat ⫽ A an Ⰷ A mem and assuming near cancellation of the
+                                                                                         convection related terms, Eq. 43 reduces again to r ov,d ⬇ ⫺1/4. Two
+     rated gases liquid water transport is important. Therefore we further
+                                                                                         interesting limits can be obtained when A mem ⬇ A cat , depending on
+                                       sat
+     investigated the case l elec,l /l cat,v ⭓ 10. According to Fig. 3 we can            the occurrence of liquid water transport at the anode.
+     then make the assumption p w ⬇ p sat , so l cat,v and l an,v can to a good              First, only water vapor transports at the anode. In this case A an
+     approximation also be considered constant. Furthermore, it is as-                   ⫽ d an /l an,v and A an Ⰷ A cat ,A mem . To a good approximation the
+     sumed that p sat is the same at the cathode and anode. This enables a               overall drag becomes
+     simplification of the one-dimensional model. With Eq. 6 written as
+                                                                                                                                1     p sat
+                                   ␰           ␮ w共 III兲 ⫺ ␮ w共 II兲                                                  r ov,d ⫽                                          关45兴
+                      mem
+                     Nw   ⫽          j ⫺ l mem                                    关38兴                                          2 p an ⫺ p sat
+                                   F                   d mem
+                                                                                         This means that the drag will decrease as the pressure at the anode
+                               ␰    l memRT   pwcat
+                                                   共 III兲                                increases, and will decrease with temperature as a result of a lower
+                             ⫽   j⫺         ln an                                 关39兴   p sat . This limit does not depend on the value of ␰. Comparison with
+                               F      d mem    p w 共 II兲
+                                                                                         Eq. 37 shows that with this drag the anode will not dry out.
+                                                                                              Second, liquid water transport also dominates at the anode. Here,
+     and applying Eq. 9-12 and 15 for the cathode and using the mass
+     balance in Eq. 16 with Eq. 1 it is found that                                       A an ⫽ d an /(l an,l ⫹ l an,v) and A an ⫽ A cat ⬇ A mem . All terms in Eq.
+                                                                                         43 become of similar weight. By putting A an ⫽ A cat and p an
+                     mem
+                    Nw   ⫽⫺         冉        p sat
+                                                     •
+                                                       j
+                                        p cat ⫺ p sat 4F
+                                                         ⫹
+                                                            j
+                                                           2F            冊               ⫽ p cat a further simplification follows
+                                                                                                                           1         1      p sat
+                                                                                                                ␰A mem ⫺      A ⫹                   A
+                                        共 l cat,v ⫹ l cat,l兲 RT
+                                                                      cat
+                                                                     pw  共 III兲                                            2 cat     4 p cat ⫺ p sat cat
+                               ⫹                                ln                关40兴               r d,ov ⫽                                                          关46兴
+                                                  d cat                p sat                                              A mem ⫹ A cat ⫹ A an
+                                                                                         In this case the drag is less than that given by Eq. 45, and can be
+     For the anode a distinction must be made between cases with liquid                  negative. The temperature and gas pressure will only have a small
+     water transport at the anode and cases where only water vapor trans-                effect on the drag. The overall drag depends on ␰, but this term will
+     port occurs. A similar procedure for the cathode using Eq. 17 for the               not dominate.
+     mass balance leads to                                                                    The difference between case 1 and case 2 is the presence of
+                        p sat    j   共 l an,v ⫹ l an,l兲 RT
+                                                               an
+                                                              pw 共 II兲                   liquid water at the anode. In the model the criterion for this is that
+             mem
+            Nw   ⫽             •   ⫺                       ln          关41兴              the partial water pressure at the anode/membrane interface p w          an
+                                                                                                                                                                    共II兲
+                      p ⫺ p sat 2F
+                        an
+                                               d an            p sat
+                                                                                         exceeds the saturation pressure. The value for p w 共II兲 will increase
+                                                                                                                                                 an
+
+
+     in the case of liquid water at the anode, and to                                    when p w   cat
+                                                                                                        共III兲 increases or when the difference between p w
+                                                                                                                                                         cat
+                                                                                                                                                             共III兲 and
+                                                                                         p w 共II兲 becomes smaller. Both cases correspond to a decrease of
+                                                                                           an
+
+                                 p sat   j   l an,vRT     an
+                                                         pw 共 II兲                        A mem /A cat . The solid line in Fig. 5 shows the drag as a function of
+                  mem
+                 Nw   ⫽                •   ⫺          ln                          关42兴
+                             p ⫺ p sat 2F
+                              an
+                                                d an      p sat                          A mem /A cat , where A mem /A cat is varied by varying l mem . At small
+                                                                                         A mem /A cat the drag is about ⫺0.25, then increases with a kink at
+     in the case of vapor transport only. Combination of Eq. 39-42 and                   A mem /A cat ⬇ 0.3 where Eq. 45 applies, and then increases with de-
+                      an
+     elimination of p w  共II兲 and pw
+                                   cat
+                                       共III兲 results in                                  creasing l mem . If, on the other hand, l mem is kept constant and l elec,l
+
+                               冉                             冊
+                                                                                         varied, the dotted line is obtained. For this case, the values of
+                                   1      p sat      1          1     p sat
+                  ␰A mem ⫺                         ⫹     A ⫹                   A         pwcat
+                                                                                               共III兲 and p w   an
+                                                                                                                 共II兲 are large at small values of A mem /A cat , and
+            j                      4 p cat ⫺ p sat   2 cat      2 p an ⫺ p sat an        water transport through the anode is in the liquid phase and the
+      mem
+     Nw   ⫽
+            F                              A mem ⫹ A cat ⫹ A an                          vapor phase. With increasing l elec,l the p w values become lower until
+                                                                              关43兴       at about A mem /A cat ⬇ 0.3 there is no liquid water at the anode. Here,
+Downloaded on 2016-03-06 to IP 130.203.136.75 address. Redistribution subject to ECS terms of use (see ecsdl.org/site/terms_use) unless CC License in place (see abstract).
+                                            Journal of The Electrochemical Society, 148 共12兲 A1313-A1323 共2001兲                                                 A1319
+
+                                                                                                 3. A mem 共N105兲, A mem 共N112兲 ⬇ A cat
+                                                                                             Given values for the electrode and membrane thickness, these rela-
+                                                                                             tions establish a lower boundary for l elec,l and l mem .
+                                                                                                 The experimental results also establish a kind of upper boundary.
+                                                                                             Experimentally, the effect of a differential pressure is very small. It
+                                                                                             can be derived that in the case of a differential pressure an additional
+                                                                                                     mem                                                          mem
+                                                                                             term N w,⌬p  must be added to the right side of Eq. 43, with N w,⌬p
+                                                                                             given by
+
+                                                                                                                               ⫺V m共 p cat ⫺ p an兲
+                                                                                                                        p ⫽                                         关47兴
+                                                                                                                    mem
+                                                                                                                  N w,⌬
+                                                                                                                              A mem ⫹ A cat ⫹ A an
+
+                                                                                             To derive this additional term it must be realized that, if the total gas
+                                                                                             pressure at the anode and electrode differ, the saturation pressures at
+     Figure 5. The effective drag coefficient for the reference case calculated
+                                                                                             the anode and electrode will be different even if the temperature is
+     with the one-dimensional model, as a function of A mem /A cat . The solid line
+                                                                                             constant. The difference in chemical potential for bulk water at the
+     shows the results for the case where l elec,l ⫽ 1.2 • 10⫺6 mol2 s/共m3 kg兲
+                                                                                             anode and cathode will be reflected in the ratio of the respective
+     and l mem is varied. The dotted line shows results for l mem ⫽ 2.2
+                                                                                             saturation pressures according to
+     • 10⫺6 mol2 s/共m3kg兲 and variable l elec,l .
+                                                                                                                            cat
+                                                                                                                          p sat
+                                                                                                                  RT ln     an    ⫽ V m共 p cat ⫺ p an兲              关48兴
+                                                                                                                          p sat
+
+     Eq. 45 is valid. When l elec,l is further increased, the drag coefficient
+     is practically unchanged since increasing l elec,l now only reduces A cat               In the range considered in this paper the effect of increased pressure
+     which is not relevant in Eq. 45.                                                        on the saturation pressure will be very small. However, when Eq. 48
+                                                                                             is used in combination with Eq. 39-42 this results in the addition of
+         Comparison with experiments.—Having established the proper-                           mem
+                                                                                             N w,⌬p  to Eq. 43. This term does not scale with the current density, so
+     ties of the one-dimensional model, we can now compare the model                         in principle the drag becomes current dependent when a differential
+     results to the experimental results from Ref. 15. The experimental                      pressure is assumed. The denominator of Eq. 47 determines whether
+     results in Ref. 15 were obtained using a cell with a 50 cm2 active                      the pressure term can be neglected. This will be the case when either
+     area. Both at the anode and cathode three parallel serpentine gas
+                                                                                             vapor transport dominates at the anode, or when A mem and A cat are
+     channels were used with a length of 90 cm each. The MEAs inves-
+                                                                                             sufficiently large. The latter requirement puts an upper boundary on
+     tigated contained a Nafion 105 or a Nafion 112 membrane. Most
+                                                                                             the values for the permeability, at given thicknesses of the compo-
+     measurements were carried out with MEAs containing two standard
+                                                                                             nents.
+     E-TEK E-LAT electrodes 共0.35 mg Pt/cm2, 20% Pt on Vulcan, hy-
+                                                                                                 Table II also shows results of calculations using parameters that
+     drophobic layers applied on both sides of the cloth兲. Additional mea-
+                                                                                             fulfill the above relations 共Table III兲. The value of l elec,l for a stan-
+     surements were done with alternative electrodes. A summary of the
+                                                                                             dard E-TEK electrode was set somewhat arbitrarily at ten times the
+     measured net drag coefficients is given in Table II, where the rel-
+     evant values calculated from Eq. 45 are also given.
+                                                                                                         sat
+                                                                                             value of l cat,v at 80°C. Calculation I 共Table II兲 was performed with a
+         The values obtained for the MEAs with a Nafion 105 membrane                         value of l mem that reproduces well the results obtained at 80°C and
+     are close to the values calculated from Eq. 45. This suggests that in                   1.5 bar. With this l mem value the calculated results for the other cases
+     these cases liquid water transport dominates at the cathode and va-                     are quite satisfactory. Adaptation of l mem to fit the experimental drag
+     por transport at the anode. The substitution of Nafion 105 by Nafion                    coefficient found at 60°C 共calculation II兲 gives better agreement
+     112, expected to cause a reduction of A mem /A cat , results in a nega-                 with experimental data measured at this temperature, but at 80°C
+     tive drag coefficient, i.e., liquid water is also present at the anode.                 causes liquid water transport at the anode and a lower drag coeffi-
+     From these observations conclusions can be drawn with regard to                         cient. The value of l mem is also dependent on the choice made for ␰.
+     values of the permeability of the membrane and electrode                                As shown by Eq. 43, the l mem will be inversely proportional to ␰,
+         1. l elec,l Ⰷ l cat,v                                                               when the term ␰A mem is dominant. In other cases, the relation be-
+         2. A an 共vapor phase兲 Ⰷ A mem 共N105兲                                                tween l mem and ␰ will be weaker.
+
+
+
+            Table II. Experimental, limiting, and calculated values of the drag coefficient in MEAs operated with saturated gases. The MEAs have two
+            identical electrodes.
+
+            MEA                                T 共°C兲           p an 共bar兲            p cat 共bar兲         Exp.a           Limitb             Calc. Ic      Calc. IIc
+
+            Nafion 105/E-TEK                     80                1.5                   1.5              0.21              0.24               0.20          0.10
+            Nafion 105/E-TEK                     80                3                     3                0.07              0.10               0.12          0.07
+            Nafion 105/E-TEK                     60                1.5                   1.5              0.06              0.07               0.10          0.06
+            Nafion 105/E-TEK                     60                1.5                   3                0.05              0.07               0.09          0.05
+            Nafion 105/E-TEK                     60                3                     1.5              0.05              0.03               0.10          0.04
+            Nafion 105/electrode A               60                1.5                   1.5              0.09              0.07               0.14          0.12
+            Nafion 105/electrode B               60                1.5                   1.5              0.10              0.07               0.16          0.14
+            Nafion 112/E-TEK                     60                1.5                   1.5             ⫺0.09              0.07              ⫺0.08         ⫺0.12
+        a
+          Ref. 15.
+       b
+          Eq. 45.
+        c
+          See Table III.
+
+Downloaded on 2016-03-06 to IP 130.203.136.75 address. Redistribution subject to ECS terms of use (see ecsdl.org/site/terms_use) unless CC License in place (see abstract).
+     A1320                                        Journal of The Electrochemical Society, 148 共12兲 A1313-A1323 共2001兲
+
+
+            Table III. Parameters used for the MEA components in the cal-
+            culations.
+
+            Component                 Calc.             d 共␮m兲         l 共mol2 s/m3 kg兲
+            Nafion 105                   I               125                2.35 • 10⫺7
+            Nafion 105                  II               125                3.20 • 10⫺7
+            Nafion 112                   I                50                2.35 • 10⫺7
+            Nafion 112                  II                50                3.20 • 10⫺7
+            E-TEKa                   I and II            250                1.23 • 10⫺7
+            Electrode Aa             I and II            250                2.46 • 10⫺7
+            Electrode Ba             I and II            250                3.69 • 10⫺7
+        a
+            The parameter l refers to l elec,l . The diffusion-related parameters for
+            the electrodes were the same and as listed in Table I.
+
+
+
+         The l elec,l values for the alternative electrodes A and B are chosen               Figure 6. Distribution of the calculated partial water pressure at the gas
+     just to demonstrate that increasing this permeability has only a lim-                   channel/electrode and membrane/electrode interfaces when dry air is fed at
+     ited effect on the drag.                                                                the cathode and saturated hydrogen at the anode. Standard conditions are
+                                                                                             used 共Table III兲 and parameters of Table II set II for Nafion 105 and E-TEK.
+                                    Results for Dry Gases                                    At this scale, the curves for the interfaces I, II, and III almost coincide. I
+                                                                                             共⽧兲, II 共䊐兲, III 共䊊兲. On the right axis the values of the local drag coefficient
+         In the case where one, or both, of the reactant gases are dry, the                  are plotted.
+     humidity near the interfaces and the local drag will vary along the
+     channel and the full two-dimensional model is needed. In Table IV
+     calculated values for the average or effective drag coefficient, using
+     the two-dimensional model, are compared to experimental values                              In Fig. 6 the partial water pressures at the interface are plotted
+     from Ref. 15. Since the experimental values were obtained at 60°C,                      for the case where dry air is supplied to the cell, while feeding
+     the parameters were the ones used in calculation II for the saturated                   saturated H2 at the anode 共in counter flow兲. The air is humidified
+     gases. In the calculation m el ⫽ 60 elements were used. This was                        mainly by product water that diffuses from the cathode/membrane
+     sufficient to describe adequately the change in humidity along the                      interface to the channel and only in part by water dragged from the
+     gas channel. In the calculations the same values for permeability                       anode. The humidity of the air flow increases steadily until p w
+     were used in all of the m el elements. As can be seen in Table IV, the                  ⫽ p sat , i.e., 0.195 bar at 60°C. From that point onward gases at
+     agreement between experiment and model calculation is very good,                        both sides of the MEA are saturated and the drag is what would be
+     especially when we take into account the simplicity of the model                        expected under saturated conditions. The product water is removed
+     and the fact that all the parameters were derived from the case for                     in the liquid phase. In this section of the cell the drag coefficient is
+     saturated gases.                                                                        slightly smaller than the maximum drag coefficient allowed to keep
+         The two-dimensional model provides detailed information on the                      the anode saturated 共0.06 vs. 0.07兲. Hence, some water condenses at
+     distribution of the relative humidity in the MEA, as is demonstrated                    the anode as H2 is consumed. This means that the anode flow will,
+     by a more detailed discussion of some of the cases in Table IV. The                     from the inlet onward, first gain liquid water. Further along the
+     discussion focuses on the effect of the humidification of the inlet                     anode channel, i.e., closer to the air inlet where nonsaturated air is
+     gases and the effect of the hydrogen stochiometry. Experiments15                        present this water again evaporates and contributes to the enhanced
+     showed that both these factors could have a large effect on the net                     drag coefficient obtained there. The small difference between the
+     drag coefficient as well as on the cell voltage. For normal operation                   lower partial water pressure at the membrane/anode interface and
+     with pure hydrogen as a fuel a value for ␭ H2 of 1.5 or less would be                   the anode channel at this location induces this enhanced vapor flux
+     chosen. Higher values of ␭ H2 are interesting as they correspond with                   through the anode. Quite close to the hydrogen outlet/air inlet all
+     total gas flows that would arise when reformate gas 共containing CO2                     liquid water at the anode has been evaporated and further water
+     and N2 in addition to H2兲 is used as a fuel.                                            transport reduces the humidity of the anode.
+                                                                                                 Further calculations showed that the main effect of a reduction of
+                                                                                             the hydrogen stoichiometry was that the relative humidity of the
+                                                                                             anode gas channel and of the membrane near the air inlet decreased
+            Table IV. Calculateda and experimentalb values of the effective                  to 66%. The local and the net drag coefficients were hardly affected.
+            drag coefficient in MEAs consisting of two standard E-TEK elec-                  In Ref. 15 it was found that this low humidity of the membrane near
+            trodes and a Nafion 105 membrane, using dry air, dry H2, or                      the air inlet caused a substantial loss of cell performance. This was
+            both.                                                                            ascribed in part to increased ohmic losses in the membrane but most
+                                                                                             of all to increased activation losses at the cathode.
+                                     Dry air/sat. H2     Dry H2 /sat. air   Dry air/dry H2
+                                                                                                 Next, we take a closer look at what happens when dry hydrogen
+            Case                     Meas.      Calc.    Meas.    Calc.     Meas.   Calc.    is fed to the cell, while feeding saturated air to the cathode. Table IV
+                                                                                             shows that this results in a dramatic decrease of the effective drag
+            Standard conditions c
+                                      0.09      0.09     ⫺0.22    ⫺0.23     ⫺0.16   ⫺0.20    coefficient. Figure 7 shows that near the anode inlet product water as
+            j ⫽ 0.6 A/cm2             0.09      0.08     ⫺0.20    ⫺0.23     ⫺0.16   ⫺0.22
+                                                                                             well as water from the cathode channel is transported to the anode.
+            ␭ H2 ⫽ 1.5                0.09      0.10     ⫺0.03    ⫺0.05     ⫺0.01   ⫺0.02
+                                                                                             This process continues until the anode becomes saturated. Notice
+            p an ⫽ 3 bar              0.06      0.06     ⫺0.07    ⫺0.10     ⫺0.06   ⫺0.08
+                                                                                             that the water transported from the cathode to the anode will not
+            p cat ⫽ 3 bar             0.06      0.06     ⫺0.23    ⫺0.23     ⫺0.20   ⫺0.22
+                                                                                             easily result in dehydration of the air since the water is mainly
+            Nafion 112d               0.05      0.00     ⫺0.32    ⫺0.35     ⫺0.18   ⫺0.23
+                                                                                             transported from locations close to the air outlet where sufficient
+        a
+         Parameters as in calculation II 共see Table III兲.                                    liquid water will be present. The amount of water needed to saturate
+       b
+         Ref. 15.                                                                            the anode is what determines the drag coefficient in these cases. Due
+       c
+         Standard conditions: T ⫽ 60°C, p an ⫽ 1.5 bar, p cat ⫽ 1.5 bar, j                   to the fast diffusion in the anode the partial water pressure at the
+         ⫽ 0.4 A/cm2, ␭ H2 ⫽ 4, and ␭ air ⫽ 2.                                               anode/membrane interface becomes lower, and since a high perme-
+       d
+         Nafion 105 membrane replaced by Nafion 112.                                         ability for the membrane was used this in turn reduces the partial
+Downloaded on 2016-03-06 to IP 130.203.136.75 address. Redistribution subject to ECS terms of use (see ecsdl.org/site/terms_use) unless CC License in place (see abstract).
+                                            Journal of The Electrochemical Society, 148 共12兲 A1313-A1323 共2001兲                                               A1321
+
+                                                                                        cathode flow. At higher stoichiometries this will no longer be the
+                                                                                        case, which means that there will be an optimal hydrogen stoichi-
+                                                                                        ometry.
+
+                                                                                                                        Discussion
+                                                                                            The present model gives a good description of the water trans-
+                                                                                        port in a PEMFC both at saturated and at nonsaturated gas condi-
+                                                                                        tions. The difference between the present model and previous mod-
+                                                                                        els is that the present model incorporates two-phase transport of
+                                                                                        water in the electrodes and that it does not presuppose a mechanism
+                                                                                        for water transport through the MEA. The occurrence of liquid water
+                                                                                        transport was found to be essential to explain why the observed
+                                                                                        values of the drag coefficient are largely independent of the current
+                                                                                        density. Moreover, it avoids having to assume that highly supersatu-
+                                                                                        rated gases exist in the electrodes when saturated gases are fed to the
+                                                                                        cell.
+                                                                                            It should be emphasized that, for the description of water trans-
+     Figure 7. As in Fig. 6, but when saturated air is fed at the cathode and dry
+                                                                                        port in a cell operating with partially dry gases, the liquid water
+     hydrogen at the anode.
+                                                                                        transport is also an important feature. When dry inlet gases are being
+                                                                                        used, saturation of the gases can occur along the channel, and this
+                                                                                        affects the effective drag coefficient. Differences between the drag
+     water pressure at the cathode side of the membrane. This process                   coefficient at saturated conditions and at dry conditions are ex-
+     continues until the hydrogen is saturated. When the H2 stoichiom-                  plained by additional diffusion induced by large gradients of the
+     etry is decreased 共i.e., the flow is decreased兲 this condition is                  partial water pressure. With the present model a smooth transition
+     achieved closer to the anode inlet and the drag coefficient is less                between water vapor diffusion only and two-phase transport in the
+     negative. A similar situation arises when the gas pressure is in-                  electrodes is possible.
+     creased at the anode. Diffusion at the cathode contributes only a                      In the model presented here no specific mechanism is used for
+     little, therefore increasing the cathode pressure has no effect.                   the transport of liquid water through the electrode and of water
+          The results obtained for a dry H2 gas suggest that a severe drying            through the membrane. This was done because, as already pointed
+     out of the membrane and catalyst layers can occur near the anode                   out by Eikerling et al.,4 there can be many contributions to the driv-
+     inlet. However, this was not reflected by a reduction of the measured              ing force of the water transport. In the components of the MEA
+     cell performance.15 In the present calculation a high value for the                capillary forces, elastic forces, gradients of the hydraulic pressure,
+     permeability was used, i.e., one that results in small gradients of the            and concentration gradients can all contribute. Only in the case of
+     chemical potential of water in the membrane. This may be suited for                water vapor transport a choice was made for diffusion as the domi-
+     a well-humidified membrane, but, as the humidity decreases the wa-                 nant means of transport.
+     ter content will decrease and hence the permeability. Such depen-                      For saturated gases the present model resembles the Bernardi and
+     dence is used by the diffusion model3 as well as by the model of                   Verbrugge2 model to a large extent. However, hydraulic forces are
+     Eikerling et al.4 A lower permeability will increase the difference                not per se predominant here. The values for permeability used here
+                  an           cat
+     between p w    (II) and p w   (III), bringing the latter closer to the satu-       are 20 to 30 times smaller than the values used by Bernardi and
+     ration level. This point is further discussed in the next section.                 Verbrugge, and hydraulic effects alone play a smaller role. If the
+          Table IV also contains results for cases where dry inlet gas was              hydraulic forces were as important as assumed in the model by
+     used both at the anode and at the cathode. Figure 8 shows that the                 Bernardi and Verbrugge, the effect of gas pressure differences would
+     results are in fact combinations of the results with dry hydrogen and              be much larger than experimentally observed.
+     dry air only. However, where in the case of dry air/saturated hydro-                   The model presented here is a water transport model only and
+     gen, a higher hydrogen stoichiometry would always result in a                      should be coupled to a cell model in order to describe fully the effect
+     higher humidity at the hydrogen outlet, this is not so in the case of              of water transport on the cell performance. Under realistic operation
+     both gases being fed dry. In the example shown in Fig. 8 the hydro-                conditions several assumptions made in this paper will not hold.
+     gen flow can reach a point of saturation before losing water to the                This may be due to cell design aspects such as the cell dimensions,
+                                                                                        the geometry of the gas channels, the cooling mechanism, which all
+                                                                                        will affect the temperature distribution and pressure gradients along
+                                                                                        the gas channel. Other violations of the assumptions, however, will
+                                                                                        be the direct effect of the water transport itself.
+                                                                                            The model results show that the gases in the anode and cathode
+                                                                                        channels will, at least in a substantial part of the cell, be saturated
+                                                                                        with water. It was also shown that this implies that liquid water is
+                                                                                        transported through the electrodes and that gases near the membrane
+                                                                                        interfaces are supersaturated with water. In theory, the presence of
+                                                                                        liquid water will reduce the pore space available for gas transport.
+                                                                                        Since the molar volume of the transported liquid water is much
+                                                                                        smaller than the molar volume of the transported gases this is not a
+                                                                                        serious effect as long as no water accumulates in the cell. However,
+                                                                                        as the current density increases, the water vapor pressure in the
+                                                                                        electrodes will increase. At a certain level, depending upon the pore
+                                                                                        size and the hydrophobicity, the water will condense, and this will
+                                                                                        lead to an increase of pores being blocked with water. Although this
+                                                                                        may enhance the permeability for liquid water l elec,l , it will also
+                                                                                        decrease the gas porosity, ␧, and this will result first of all in a
+     Figure 8. As in Fig. 6 and Fig. 7 but with dry air at the cathode and dry          limitation of the oxygen transport and therefore increased diffusion
+     hydrogen at the anode.                                                             losses. It will depend very much on the pore size distribution of the
+Downloaded on 2016-03-06 to IP 130.203.136.75 address. Redistribution subject to ECS terms of use (see ecsdl.org/site/terms_use) unless CC License in place (see abstract).
+     A1322                                  Journal of The Electrochemical Society, 148 共12兲 A1313-A1323 共2001兲
+
+     electrodes at which partial water pressures which percentage of the                    Netherlands Energy Research Foundation assisted in meeting the publi-
+     pores will be blocked.                                                             cation costs of this article.
+         Ideally, it seems that for saturated gases the electrode should
+     have some hydrophilic pores as well as small hydrophobic pores.
+     The hydrophilic pores ensure that diffusion does not have to be the                                                   List of Symbols
+     main means of water transport, i.e., the partial water pressures re-
+     main close to the saturation level and the small hydrophobic pores                    Ai    quotient of the thickness d and the permeability l of component i
+                                                                                            D    diffusion constant, m2/s
+     will not become easily flooded. However, a too large permeability of                   di   thickness, m, of component i
+     the electrode can lead to dehydration of the anode, as shown in the                    F    Faraday constant, 96,485 C/mol
+     previous section.                                                                       j   current density, A/cm2
+         Drying-out phenomena will occur as soon as the partial water                       L    Onsager coefficient
+                                                                                            li   permeability, mol2 s/m3 kg, of component i
+     pressure at a membrane/electrode interface becomes lower than the
+                                                                                         m el    number of elements in which the cell is divided in the y direction
+     saturation pressure. As has been well established this will reduce the                  n   molar flow, mol/s
+     conductivity of the membrane and therefore affect the current den-                     N    molar flux, mol/s cm2
+     sity distribution. Moreover, in this case the assumption of a constant                  p   pressure, bar
+                                                                                         p sat   saturation pressure, bar
+     l mem needs reconsideration. When the membrane looses water the                        R    gas constant, J/mol K
+     permeability will decrease. In the membrane model of Ref. 4 the                    r d,ov   overall or effective drag coefficient
+     permeability decreases rapidly with the decreasing water content as                     S   active area
+     the larger pores dry first and are no longer available for water trans-                T    temperature
+     port. In the diffusion model the dependence of the effective perme-                   tw    transport number of water
+                                                                                          Vm     molar volume of water
+     ability on the water contents is linear, see, e.g., Ref. 5. In our cal-               x1    fraction of gas species I in the dry flow
+     culations with dry hydrogen a very low humidity at the membrane                         y   coordinate along the gas channel
+     interfaces occurred. At the anode side of the membrane this is ex-                      z   coordinate through the MEA
+     pected as the diffusion in the anode is fast and gradients in the                           Greek
+     partial water pressure in the anode will be small. When the perme-
+     ability of the membrane is taken to be dependent on the water con-                    ␧     porosity of the electrode
+     tent, the permeability of the membrane will be lower in this area.                    ␬     specific proton conductivity of the membrane, S/m
+                                                                                           ␭     stoichiometry
+     This in turn will give rise to a larger gradient of the chemical po-                  ␮     chemical potential, J/mol
+     tential of water in the membrane, i.e., the relative humidity at the                 ␮o     chemical potential at standard conditions, J/mol
+     cathode/membrane interface will increase. This means that the par-                    ␰     number of water molecules per proton in the electro-osmotic flow
+     tial pressure at the cathode/membrane interface will approach the                     ␶     tortuosity of the electrode
+                                                                                          ⌽      potential in the membrane, V
+     value of the channel.
+         For this to happen a dependence as suggested in Ref. 4 is neces-                        Superscripts and subscripts
+     sary and this will result in a water profile that is low at the anode/
+                                                                                          ⫹      proton
+     membrane interface only. Numerical incorporation of this depen-                      an     anode
+     dence in the model requires a careful integration of Eq. 5 and 6 and                cat     cathode
+     is beyond the scope of this paper. It should be noted that in first-                 ch     channel
+     order such an approach would not affect the net drag coefficient. The              elec     electrode: cathode and/or anode
+                                                                                        el-os    electro-osmosis
+     hydrogen is mainly humidified by product water, and the fact that                     g     gas: H2 or air
+     the water vapor flux from the cathode is reduced only results in a                     l    liquid water
+     somewhat slower saturation of the anode.                                           mem      membrane
+         In the case of dry air being fed to the cell, the back flux is much            prod     produced
+                                                                                           v     water vapor
+     smaller and the humidity at the anode will be higher and therefore                    w     water
+     the effect of a water-content-dependent permeability will be smaller.
+     As was found in Ref. 15 a low humidity in the cathode catalyst layer                                                      References
+     leads to increased activation losses. It was also found that the mag-               1. T. F. Fuller and J. Newman, in Fuel cells, R. E. White and A. J. Appleby, Editors,
+     nitude of the losses was closely related to the electrode material.                    PV 89-14, p. 25, The Electrochemical Society Proceedings Series, Pennington, NJ
+                                                                                            共1989兲.
+                                                                                         2. D. M. Bernardi and M. W. Verbrugge, J. Electrochem. Soc., 139, 2477 共1992兲.
+                                                                                         3. T. E. Springer, T. A. Zawodzinski, and S. Gottesfeld, J. Electrochem. Soc., 138,
+                                    Conclusions                                             2334 共1991兲.
+                                                                                         4. M. Eikerling, A. A. Kornyshev, Y. Kharkats, and Y. Volfkovich, J. Electrochem.
+         It was shown that with a simple, phenomenological model based                      Soc., 145, 2684 共1998兲.
+     on concentrated solution theory the experimentally observed water                   5. T. Okada, G. Xie, and M. Meeg, Electrochim. Acta, 43, 2141 共1998兲.
+     transport in a PEMFC can be well described. The most important                      6. M. Wöhr, K. Bolwin, W. Schnurnberger, M. Fischer, W. Neubrand, and G. Eigen-
+     improvement with respect to previous models is that water vapor                        berger, Int. J. Hydrogen Energy, 23, 213 共1998兲.
+                                                                                         7. T. F. Fuller and J. Newman, J. Electrochem. Soc., 140, 1218 共1993兲.
+     transport and liquid water transport in the electrodes are both taken               8. J. S. Yi and T. V. Nguyen, J. Electrochem. Soc., 146, 38 共1999兲.
+     into account. The liquid water transport turned out to be essential to              9. P. Futerko and I. Hsing, Electrochim. Acta, 45, 1741 共2000兲.
+     understand the observed features of the overall drag coefficient, es-              10. I.-M. Hsing and P. Futerko, Chem. Eng. Sci., 55, 4209 共2000兲.
+     pecially when the cell is operated with saturated gases.                           11. D. Singh, D. M. Lu, and N. Djilali, Int. J. Eng. Sci., 37, 431 共1999兲.
+                                                                                        12. C. Y. Wang, Z. H. Wang, and Y. Pan, in Proceedings of the ASME Heat Transfer
+         It was found the electrode properties could be as important as the                 Division, 364-1, p. 351, ASME, New York, 共1999兲.
+     membrane properties in determining the effective drag coefficient.                 13. J. T. Hinatsu, M. Mizuhata, and H. Takenaka, J. Electrochem. Soc., 141, 1493
+     The changes that occur in the water management when one or both                        共1994兲.
+     of the reactant gases are dry can easily be accounted for by the                   14. T. A. Zawodzinski, Jr., C. Derouin, S. Radzinski, R. J. Sherman, V. T. Smith, T. E.
+                                                                                            Springer, and S. Gottesfeld, J. Electrochem. Soc., 140, 1041 共1993兲.
+     additional diffusion that is caused by water concentration gradients               15. G. J. M. Janssen and M. L. J. Overvelde, J. Power Sources, 101, 117 共2001兲.
+     across the electrodes.                                                             16. R. J. Bellows, M. Y. Lin, M. Arif, A. K. Thompson, and D. Jacobson, J. Electro-
+         The water transport model presented here, validated by direct                      chem. Soc., 146, 1099 共1999兲.
+     measurements of the water transport, enables the calculation of the                17. F. N. Buechi, J. Huslage, and G. G. Scherer, in Paul Scherrer Institute Scientific
+                                                                                            Report 1997. Vol. V: General Energy, C. Daum and J. Leuenberger, Editor, p. 48,
+     partial water pressure distribution. Such calculations will be helpful                 Paul Scherrer Institute 共PSI兲, Villigen, Switzerland 共1998兲.
+     for predicting at which conditions drying-out or flooding will be-                 18. D. R. Sena, E. A. Ticianelli, V. A. Paganin, and E. R. Gonzalez, J. Electroanal.
+     come detrimental for the cell.                                                         Chem., 477, 164 共1999兲.
+
+Downloaded on 2016-03-06 to IP 130.203.136.75 address. Redistribution subject to ECS terms of use (see ecsdl.org/site/terms_use) unless CC License in place (see abstract).
+                                                Journal of The Electrochemical Society, 148 共12兲 A1313-A1323 共2001兲                                                         A1323
+
+     19. S. Kjelstrup, P. J. S. Vie, and D. Bedeaux, in Surface Chemistry and Electrochem-   23. R. B. Bird, W. E. Stewart, and E. N. Lightfoot, Transport Phenomena, John Wiley
+         istry of Membranes, T. S. Sorensen, Editor, p. 483, Marcel Dekker, New York             & Sons, New York 共1960兲.
+         共1999兲.                                                                             24. M. S. Wilson, T. E. Springer, J. R. Davey, and S. Gottesfeld, in First International
+     20. T. F. Fuller and J. Newman, J. Electrochem. Soc., 139, 1332 共1992兲.                     Symposium on Proton Conducting Membrane Fuel Cells, A. R. Landgrebe, S.
+     21. T. A. Zawodzinski, J. Davey, J. A. Valerio, and S. Gottesfeld, Electrochim. Acta,
+                                                                                                 Gottesfeld, and G. Halpert, Editors, PV 95-23, The Electrochemical Society Pro-
+         40, 297 共1995兲.
+     22. M. Ise, K. D. Kreuer, and J. Maier, Solid State Ionics, 125, 213 共1999兲.                ceedings Series, Pennington, NJ 共1995兲.
+
+
+
+
+Downloaded on 2016-03-06 to IP 130.203.136.75 address. Redistribution subject to ECS terms of use (see ecsdl.org/site/terms_use) unless CC License in place (see abstract).
+

@@ -1,0 +1,19 @@
+{
+  "comparison.json": "186d95f4fda03929b7f8e4f2bd7ec3050059bbfe3016db2a4d7334af07fad01e",
+  "relax025-CFC-coarse/result.json": "cf16e9c3b8217fb19c065e8b7dc749d5efbe81b75f6c5f1ea8b606de1f93ca16",
+  "relax025-CFC-coarse/history.csv": "4a9edc9a91ba0301e98b95ea8314e9de023993684e29c703e82040e4d6332551",
+  "relax025-CFC-coarse/log.checkMesh": "1a212979c2428f49025cd50ca8b2192e44328cac3de5f099b4e93e55277d49e3",
+  "relax025-CFC-coarse/log.wmake": "ab1d3d484cf0d9dfdaf1a48cfd36bf49e06cf27553ac2557c28e8f3b8616ef93",
+  "relax025-CFC-coarse/independent-audit.json": "518cf3291e442c0947deea9811d8e3dfbdc84ec8e32a6e2e89aa452bf7486116",
+  "relax025-CFC-coarse/design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+  "relax025-CFC-coarse/case.json": "8d48d7e3d430fee565dec4343a2672bcced638d014f8a6b57aa0a58a96f9f6bf",
+  "relax025-CFC-coarse/log.flowfieldP011Foam": "9bd74cb3a88893e5888071b2c5138e38f8fa2aacd598a21ebdca1e7b30b12f51",
+  "default-CFC-coarse/result.json": "f027727c659b77f713cbd7a4daa32839ec42539a0d373ec8e5c3528f1dc8f4e6",
+  "default-CFC-coarse/history.csv": "515bdb8448510a15c4c055b2a95b2b6a0440150bbc7754c977ca617112645f47",
+  "default-CFC-coarse/log.checkMesh": "dbe8b8b556c494a150dd651e71aafd3dd53d4905d7d2412cac4c315a4711c8d9",
+  "default-CFC-coarse/log.wmake": "6bfe84e07b071cc20a9b22e70f862f935cd5cf7f00d8f4326eef422691c5c99e",
+  "default-CFC-coarse/independent-audit.json": "ea5f3910ba9455e2d10de2e226e061de93328c00403a64b69ee867410b5d56db",
+  "default-CFC-coarse/design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+  "default-CFC-coarse/case.json": "61838ada3034b4ae127425453c79792f4109c5ebe88fec5d97749fa58135deb5",
+  "default-CFC-coarse/log.flowfieldP011Foam": "1651c6d66cf891071e46aa14ad944399f9231f87fbf3ef6c65f9fafc7f0ebca4"
+}

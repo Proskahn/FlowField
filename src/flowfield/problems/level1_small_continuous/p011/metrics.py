@@ -10,11 +10,78 @@ import re
 from ...level4_high_dimensional_topology.p007.metrics import values,block
 from .geometry import build_geometry,PATCHES
 from .case import saturation_pressure,equilibrium_water
+from .kinetics import transfer_coefficients, kinetic_provenance
+from .config import water_provenance
 
 F=96485.33212
 R=8.314462618
 MW=.018
 BALANCES=('gas_balance','species_balance','liquid_balance','membrane_balance','momentum_residual','energy_balance')
+
+def proton_conductivity(material, temperature, hydration, config):
+    """Independently reconstruct the configured conductivity, in S/m.
+
+    Saturated vapor fixes only the PEM's constitutive hydration at waterEq(1).
+    The all-ionomer alternative also fixes the CL material value. Neither
+    alternative modifies the supplied transported water field.
+    Inactive cells carry a harmless unit coefficient and remain sealed by the
+    ionic mask used by the finite-volume audit.
+    """
+    import numpy as np
+    model=getattr(config,'membrane_conductivity_model','local_hydration')
+    if model not in ('local_hydration','saturated_vapor','saturated_vapor_all_ionomer'):
+        raise ValueError('Unknown membrane conductivity model')
+    material=np.asarray(material);temperature=np.asarray(temperature)
+    hydration=np.asarray(hydration)
+    conductive_hydration=np.where(material==4,14.003,hydration) if model=='saturated_vapor' else hydration
+    if model=='saturated_vapor_all_ionomer':conductive_hydration=np.full_like(hydration,14.003,dtype=float)
+    ionic=np.isin(material,(3,4,5))
+    return np.where(ionic,(.5139*conductive_hydration-.326)*np.exp(1268*(1/303-1/temperature))
+                    *np.where(material==4,1,config.ionomer_fraction**1.5),1)
+
+
+def prescribed_water_sources(material, volumetric_current, coefficient):
+    """Independent ideal-wet molar sources; positive current means oxidation.
+
+    The returned membrane source is the divergence of coefficient*i/F. The
+    gas source supplies both ORR product water and equal/opposite crossover.
+    Their local sum is exactly product water; integrated membrane source
+    vanishes when cathode/anode currents balance.
+    """
+    import numpy as np
+    mat=np.asarray(material);iv=np.asarray(volumetric_current)
+    if not math.isfinite(coefficient) or coefficient<0:
+        raise ValueError('Net water transport coefficient must be nonnegative and finite')
+    membrane=np.where(np.isin(mat,(3,5)),coefficient*iv/F,0.)
+    production=np.where(mat==3,-iv/(2*F),0.)
+    return production-membrane,membrane
+
+def porous_base_mobility(permeability, porosity, viscosity, config):
+    """Independent Darcy coefficient; missing historical modes remain legacy.
+
+    This coefficient omits relative permeability, which the constitutive
+    face flux supplies separately. The production velocity is superficial.
+    """
+    import numpy as np
+    model=getattr(config,'porous_mobility_model','legacy_porosity_squared')
+    if model not in ('darcy_superficial','legacy_porosity_squared'):
+        raise ValueError('Unknown porous mobility model')
+    factor=np.asarray(porosity)**2 if model=='legacy_porosity_squared' else 1.
+    return np.asarray(permeability)/(factor*np.asarray(viscosity))
+
+def channel_liquid_base_mobility(volume, momentum_diagonal, gas_viscosity, liquid_viscosity, config):
+    """Independent channel mobility from the physical momentum diagonal.
+
+    A missing model means the recorded pre-v8 relaxed interpolation. The
+    corrected model removes numerical relaxation from this constitutive value.
+    """
+    import numpy as np
+    model=getattr(config,'momentum_interpolation_model','legacy_relaxed')
+    if model not in ('physical_diagonal','legacy_relaxed'):
+        raise ValueError('Unknown momentum interpolation model')
+    relaxation=config.velocity_relaxation if model=='legacy_relaxed' else 1.
+    return (np.asarray(volume)/np.asarray(momentum_diagonal)*relaxation
+            *np.asarray(gas_viscosity)/np.asarray(liquid_viscosity))
 
 def polyhedral_geometry(points, faces, owner, neighbour, cell_count):
     """Independently reconstruct OpenFOAM polygon and cell geometry.
@@ -202,6 +269,10 @@ def saved_audit(case,config,last,latest):
     mat=a['material'];nc=len(mat);nf=len(a['o']);o,n=a['o'],a['n'];inter=n>=0
     gas=np.isin(mat,(1,2,3,5,6,7));ion=np.isin(mat,(3,4,5));cl=np.isin(mat,(3,5));an=mat>=5
     channel=np.isin(mat,(1,7));electronic=~np.isin(mat,(1,4,7));v=a['volumes'];checks={}
+    water_model=getattr(config,'water_transport_model','conservative_multiphase')
+    if water_model not in ('conservative_multiphase','prescribed_wet_vapor'):
+        raise ValueError('Unknown water transport model')
+    prescribed=water_model=='prescribed_wet_vapor'
     names=('p','T','s','lambda','yr','yw','phiS','phiE','iVol','material','heatSource',
            'srcGas','srcReact','srcVapor','srcLiquid','srcMembrane','srcHeat','liquidBaseMobility')
     texts={k:(latest/k).read_text() for k in names}
@@ -269,7 +340,8 @@ def saved_audit(case,config,last,latest):
     mobility=f['liquidBaseMobility'];permeability=np.where(cl,config.permeability_cl,config.permeability_gdl)
     if not np.isfinite(mobility).all() or np.any(mobility[gas]<=0) or np.any(mobility[~gas]!=0):
         raise ValueError('Invalid saved liquid base mobility')
-    porous=gas&~channel;porous_expected=permeability[porous]/(eps[porous]**2*config.liquid_viscosity)
+    porous=gas&~channel
+    porous_expected=porous_base_mobility(permeability[porous],eps[porous],config.liquid_viscosity,config)
     checks['liquid_porous_mobility']=float(np.max(np.abs(mobility[porous]/porous_expected-1)))
     mu=np.where(an,config.hydrogen_viscosity,config.air_viscosity)
     molar=np.where(an,yr*.002+yw*MW,yr*.032+yw*MW+(1-yr-yw)*.028)
@@ -289,7 +361,7 @@ def saved_audit(case,config,last,latest):
         cc=cells[idx];distance=a['do'][idx] if side==0 else a['dn'][idx]
         viscous=np.where(outlet[idx],0.,mu[cc]*a['area'][idx]/distance)
         np.add.at(diagonal,cc,viscous+np.maximum((1 if side==0 else -1)*mass[idx],0))
-    channel_expected=v[channel]*config.velocity_relaxation/diagonal[channel]*mu[channel]/config.liquid_viscosity
+    channel_expected=channel_liquid_base_mobility(v[channel],diagonal[channel],mu[channel],config.liquid_viscosity,config)
     checks['liquid_channel_mobility_momentum']=float(np.max(np.abs(mobility[channel]/channel_expected-1)))
     # Reconstruct the physical liquid flux at final saved fields, including
     # bounded channel dispersion and upwind Darcy relative permeability s^3.
@@ -333,7 +405,7 @@ def saved_audit(case,config,last,latest):
         checks[key.lower()+'_constitutive_divergence']=float(np.abs(div(expected-flux[key])).sum()/scale)
         checks[key.lower()+'_constitutive_face']=float(np.max(np.abs(expected-flux[key]))/scale)
     sigmaS=np.where(np.isin(mat,(0,8)),config.electronic_conductivity_bp,np.where(cl,config.electronic_conductivity_cl,config.electronic_conductivity_gdl))
-    sigmaE=np.where(ion,(.5139*lam-.326)*np.exp(1268*(1/303-1/T))*np.where(mat==4,1,config.ionomer_fraction**1.5),1)
+    sigmaE=proton_conductivity(mat,T,lam,config)
     terminal_fixed=np.zeros(nf,dtype=bool);terminal_bc=np.zeros(nf)
     for patch,potential in (('cathodeTerminal',config.cell_voltage),('anodeTerminal',0)):
         idx=a['patches'][patch];terminal_fixed[idx]=True;terminal_bc[idx]=potential
@@ -354,23 +426,49 @@ def saved_audit(case,config,last,latest):
     checks['reaction_joule_heat']=float(v@np.abs(expected_heat-f['heatSource'])/heat_scale)
     reaction_voltage=config.thermoneutral_voltage-config.cell_voltage-MW*config.latent_heat/(2*F)
     checks['global_reaction_heat']=abs(float(v@f['heatSource'])-Ic*reaction_voltage)/heat_scale
-    cref=config.reference_concentration
+    # Resolve independently, including old objects in processes that imported
+    # the previous kinetics module before this audit code was loaded.
+    def concentration_parameter(electrode,parameter):
+        value=getattr(config,f'{electrode}_{parameter}',None)
+        return getattr(config,parameter) if value is None else value
+    an_cref=concentration_parameter('anode','reference_concentration')
+    ca_cref=concentration_parameter('cathode','reference_concentration')
+    an_gamma=concentration_parameter('anode','concentration_exponent')
+    ca_gamma=concentration_parameter('cathode','concentration_exponent')
+    cref=np.where(an,an_cref,ca_cref);gamma=np.where(an,an_gamma,ca_gamma)
     pref=np.where(an,config.exchange_current_anode,config.exchange_current_cathode)*np.exp(np.where(an,config.activation_energy_anode,config.activation_energy_cathode)/R*(1/config.kinetic_reference_temperature-1/T))
-    arg=config.transfer_coefficient*F/(R*T)*eta
-    if np.max(np.abs(arg[cl]))>=50:raise ValueError('Kinetic exponential limiter is active')
-    predicted_iv=np.zeros(nc);predicted_iv[cl]=2*pref[cl]*(1-s[cl])**1.5*(ct[cl]*yr[cl]/cref)**config.concentration_exponent*np.sinh(arg[cl])
+    an_ox,an_red=transfer_coefficients(config,'anode')
+    ca_ox,ca_red=transfer_coefficients(config,'cathode')
+    arg_ox=np.where(an,an_ox,ca_ox)*F/(R*T)*eta
+    arg_red=-np.where(an,an_red,ca_red)*F/(R*T)*eta
+    if max(np.max(np.abs(arg_ox[cl])),np.max(np.abs(arg_red[cl])))>=50:
+        raise ValueError('Kinetic exponential limiter is active')
+    # Independent NumPy evaluation, without the solver's exponential caps.
+    predicted_iv=np.zeros(nc)
+    predicted_iv[cl]=pref[cl]*(1-s[cl])**1.5*(ct[cl]*yr[cl]/cref[cl])**gamma[cl]*(np.expm1(arg_ox[cl])-np.expm1(arg_red[cl]))
     checks['butler_volmer']=float(v@np.abs(predicted_iv-iv)/current_scale)
-    cap=config.membrane_dry_density/config.membrane_equivalent_weight*np.where(mat==4,1,config.ionomer_fraction)
-    k=cap*config.membrane_diffusivity*np.exp(2416*(1/303-1/T))
-    expected=diff_flux(k,lam,ion);idx=np.flatnonzero(inter&ion[o]&ion[np.maximum(n,0)])
-    expected[idx]+=2.5*(lam[o[idx]]+lam[n[idx]])/(2*22)*qe[idx]/F
+    if prescribed:
+        coefficient=config.net_water_transport_coefficient
+        expected=coefficient*qe/F
+        vapor_source,membrane_source=prescribed_water_sources(mat,iv,coefficient)
+        checks['prescribed_hydration']=float(np.max(np.abs(lam-np.where(ion,14.003,0)))/14.003)
+        checks['prescribed_no_liquid']=float(np.max(np.abs(s)))
+        checks['prescribed_no_phase_change']=float(v@np.abs(f['srcLiquid'])/water_scale)
+        checks['prescribed_vapor_source']=float(v@np.abs(vapor_source-f['srcVapor'])/water_scale)
+        checks['prescribed_membrane_source']=float(v@np.abs(membrane_source-f['srcMembrane'])/water_scale)
+        checks['prescribed_water_face_flux']=float(np.max(np.abs(expected-flux['Water']))/water_scale)
+    else:
+        cap=config.membrane_dry_density/config.membrane_equivalent_weight*np.where(mat==4,1,config.ionomer_fraction)
+        k=cap*config.membrane_diffusivity*np.exp(2416*(1/303-1/T))
+        expected=diff_flux(k,lam,ion);idx=np.flatnonzero(inter&ion[o]&ion[np.maximum(n,0)])
+        expected[idx]+=2.5*(lam[o[idx]]+lam[n[idx]])/(2*22)*qe[idx]/F
+        activity=ct*yw/(np.array([saturation_pressure(t) for t in T])/(R*T))+2*s
+        equilibrium=np.array([equilibrium_water(z) for z in activity]);sorption=np.where(cl,cap*config.sorption_rate*(equilibrium-lam),0)
+        checks['sorption_closure']=float(v@np.abs(production+sorption-f['srcMembrane'])/water_scale)
+        excess=ct*yw-np.array([saturation_pressure(t) for t in T])/(R*T)
+        phase=np.where(gas,config.phase_change_rate*eps*np.where(excess>=0,excess,excess*s/(s+1e-4)),0)
+        checks['phase_change_closure']=float(v@np.abs(phase-f['srcLiquid'])/water_scale)
     checks['membrane_transport']=float(np.abs(div(expected-flux['Water'])).sum()/water_scale)
-    activity=ct*yw/(np.array([saturation_pressure(t) for t in T])/(R*T))+2*s
-    equilibrium=np.array([equilibrium_water(z) for z in activity]);sorption=np.where(cl,cap*config.sorption_rate*(equilibrium-lam),0)
-    checks['sorption_closure']=float(v@np.abs(production+sorption-f['srcMembrane'])/water_scale)
-    excess=ct*yw-np.array([saturation_pressure(t) for t in T])/(R*T)
-    phase=np.where(gas,config.phase_change_rate*eps*np.where(excess>=0,excess,excess*s/(s+1e-4)),0)
-    checks['phase_change_closure']=float(v@np.abs(phase-f['srcLiquid'])/water_scale)
     solid_k=np.array([100,0,1.5,1,.2,1,1.5,0,100])[mat]
     conductivity=np.where(gas,(1-eps)*solid_k+eps*((1-s)*np.where(an,.19,.028)+s*config.liquid_conductivity),solid_k)
     carrier=flux['Gas'];donor=np.where((carrier<0)&inter,n,o)
@@ -429,7 +527,8 @@ def extract_metrics(case,config):
     objective = config.objective_scale*metrics['pumping_power_W']/output
     metrics.update(output_power_W=output, current_density_A_cm2=metrics['current_cathode_A']/40e-6/1e4,
                    power_density_mW_cm2=output/40e-6*.1, pumping_output_ratio=objective/config.objective_scale,
-                   paper_objective=objective, paper_validated=False)
+                   paper_objective=objective, paper_validated=False,
+                   kinetic_model=kinetic_provenance(config),water_model=water_provenance(config))
     return dict(objective=objective,unpenalized_objective=objective,metrics=metrics,
                 objectives=dict(pumping_power_W=metrics['pumping_power_W'],negative_output_power_W=-output),
                 constraints={},feasible=True,paper_validated=False)

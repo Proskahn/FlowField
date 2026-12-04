@@ -1,0 +1,6 @@
+{
+  "case_directory": "runs/p011-kinetics-investigation-20261204/v6-cathode-reduction-1/P011-6ba9e85e910e433bac9e984fae883a65",
+  "negative_control": "Audit higher-current saved fields under intentionally wrong cathode reduction coefficient .5",
+  "expected_rejection": true,
+  "error": "P011 saved-field verification failed: {'butler_volmer': 0.9999259798939284}"
+}

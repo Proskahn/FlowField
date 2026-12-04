@@ -1,0 +1,109 @@
+Anode reaction-layer resolution: independent fixed-coefficient slab
+
+Finding
+
+The published kinetic prefactor combined with the implemented local anode
+ionomer conductivity creates a reaction layer much thinner than the current
+uniform CL cells. The resulting finite-volume resistance is a real numerical
+error in this isolated problem. It is not evidence that the paper's kinetic
+constant should be changed or fitted.
+
+At T=343.14 K, lambda=6, ionomer fraction=0.3 and H2 concentration=27.2447 mol/m3,
+the effective conductivity is 0.739237 S/m, BV prefactor is 8.57186e9 A/m3,
+and beta=F/(RT)=33.8186 V^-1. Linearizing the symmetric BV source gives
+
+    reaction = 2*prefactor*sinh(beta*eta),
+    delta = sqrt(sigma/(2*prefactor*beta)) = 1.12918 micrometres.
+
+The CL thickness is 12.9 micrometres. Uniform 2/3/4-cell widths are therefore
+5.71/3.81/2.86 penetration lengths. These cannot resolve the reaction near PEM.
+The representative hydration is rounded from v8 fine CFC ACL mean 5.99889;
+hydrogen concentration uses that case's mean gas RH 0.758610 at the nominal
+temperature. Local coefficients are deliberately frozen, not calibrated.
+
+Reference problem and checks
+
+x=0 is the PEM interface, x=L is the gas-side CL boundary. Electronic potential
+is constant. The overpotential satisfies sigma*eta''=2*prefactor*sinh(beta*eta),
+eta'(0)=-J/sigma and eta'(L)=0. A dimensionless adaptive scipy solve_bvp solution
+uses relative residual tolerance 1e-10. Integrated reaction reproduces J to
+better than 2e-13 relative for the three reported currents; ionic dissipation
+plus activation loss reproduces interface loss within 3e-15 V.
+
+The finite-thickness reference agrees within 4e-12 V with the independent
+semi-infinite first-integral expression:
+
+    eta(0) = (2/beta)*asinh[J*sqrt(beta/(8*sigma*prefactor))].
+
+The small-current limit also matches delta*coth(L/delta)/sigma. Electronic
+conduction is omitted: J*L/1250 is at most 0.124 mV over the tested currents,
+far below the 10–37 mV uniform-cell error. This neglect does not make the slab
+equivalent to a complete two-potential 3D solve.
+
+At J=0.914794 A/cm2 (the v8 fine CFC current):
+
+Scheme        First cell [um]  Interface loss [mV]  Ionic loss [mV]  Excess [mV]
+BVP reference       --               13.8465             6.8918         --
+Uniform 2          6.4500             42.2820            39.9753       28.4355
+Uniform 3          4.3000             30.0448            26.8027       16.1983
+Uniform 4          3.2250             24.3459            20.3503       10.4994
+Uniform 8          1.6125             17.1183            11.4625        3.2718
+Uniform 16         0.8063             14.7419             8.1984        0.8954
+Uniform 64         0.2016             13.9045             6.9781        0.0580
+Graded 2           1.4333             18.4157             9.9722        4.5692
+Graded 3           1.0906             16.4543             9.3739        2.6078
+Graded 4           0.8600             15.4682             8.6053        1.6216
+Graded 8           0.4568             14.3274             7.4465        0.4809
+Graded 16          0.2342             13.9781             7.0488        0.1316
+Graded 64          0.0596             13.8553             6.9026        0.0088
+
+Grading has a fixed end-to-end cell-width ratio 8, with the smallest cell at
+the PEM. It does not mean an adjacent-cell ratio of 8 for every mesh.
+At J=1.2021 A/cm2, uniform 2/3/4-cell excesses are 37.480/21.395/13.899 mV;
+graded 2/3/4 reduce those to 5.989/3.435/2.143 mV. Complete data include J=1.0.
+
+Why this agrees with the observed full-model loss
+
+The uniform four-cell slab predicts ionic loss 20.350 mV, close to the v8 fine
+CFC audit's approximately 20.66 mV. A large part is the first half-cell drop
+J*Delta_x/(2*sigma), because reaction is lumped at the cell centre. In the
+resolved solution current decays within that distance; forcing the full J
+across a half-cell overestimates dissipation. Both activation and ionic losses
+must be considered: resolution increases the activation allocation while
+reducing the larger spurious ionic contribution. Comparing ionic loss alone
+would overstate the improvement in interface/cell voltage.
+
+How much current discrepancy this can explain
+
+This verifies an excess voltage loss, not a fully coupled current correction.
+At the observed current, removing about 10.5 mV from a fine uniform ACL is
+material but does not by itself establish the cause of the entire paper gap.
+For scale only, a fixed-state membrane resistance plus cathode Tafel slope and
+the resolved anode differential resistance gives approximately 0.14 ohm cm2
+for the v9 wet-PEM law, or about 0.20 ohm cm2 with the v8 observed membrane loss.
+A linear response would recover roughly 0.05–0.08 A/cm2. This is illustrative,
+not a rigorous bound: hydration, reactant transport, heat and reaction
+redistribution must be allowed to change in an independent CFD re-solve.
+The coarse-grid 28–37 mV penalty could have a substantially larger effect.
+
+Recommended isolated CFD check, not yet performed here
+
+Apply the fixed ratio-8 ACL grading toward PEM with identical kinetic/material
+parameters. Preserve mesh quality at the interface by grading/refining PEM too.
+For a straight slab, symmetric PEM edge-to-centre ratio 8 gives edge widths
+10.8/6.0/6.90 um for 3/4/5 membrane cells. Combined with 2/3/4 graded ACL cells,
+the interface weights are 0.117/0.154/0.111, above the existing 0.1 criterion.
+The actual body-fitted mesh still requires checkMesh; do not lower that gate.
+Compare current, complete charge loss, all conservation checks, pressure and
+CFC/IGA ranking across the mesh family. Four graded cells still have a 1.6–2.1
+mV slab error; they are an improvement, not a proof of full mesh independence.
+
+Artifacts and scope
+
+slab_resolution.py reproduces the BVP and conservative cell-centred FV solves.
+results.json contains parameters, adaptive residuals, reaction fractions,
+voltage decompositions and script hash. test_slab_resolution.py checks the
+independent linear limit, monotone uniform convergence, grading improvement,
+mass/current and electrical-energy balances. test-slab.log records two passes.
+No production solver, geometry, parameter, generated case or existing CFD run
+was changed. This study does not validate the full CFD model against the paper.

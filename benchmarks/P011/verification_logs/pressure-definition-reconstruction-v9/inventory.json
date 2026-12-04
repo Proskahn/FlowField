@@ -1,0 +1,102 @@
+{
+  "README.md": {
+    "bytes": 10528,
+    "sha256": "f4ee88a36d8cc8d8c24f9dfab6302ed5931e07590397a8cd750db3358c0aa4f3"
+  },
+  "default-CFC-coarse-axial-flux.csv": {
+    "bytes": 4298,
+    "sha256": "e4028f42a204a76985a51fb5db7cdfa3fd1845a3867bcc8fd3143b041ebd0a19"
+  },
+  "default-CFC-fine-axial-flux.csv": {
+    "bytes": 11555,
+    "sha256": "96a4137432fcab2971640e828108eb29f994e6252323d78549ce256537cd43aa"
+  },
+  "default-CFC-medium-axial-flux.csv": {
+    "bytes": 7387,
+    "sha256": "dc6bf51e2f30a16c5056d3362ddda6feed42373c0c821bcb3d23b11c391ae181"
+  },
+  "default-GA-medium-axial-flux.csv": {
+    "bytes": 7372,
+    "sha256": "9f0fb8a5bb6251237e47ee38ba0fa99daaed3d88d554b3ca2def006bc0388233"
+  },
+  "default-IGA-coarse-axial-flux.csv": {
+    "bytes": 4611,
+    "sha256": "5235680e7ab7375dea9e95f7fb30bf50936b00a325fa32c028ad6e646f1488e8"
+  },
+  "default-IGA-fine-axial-flux.csv": {
+    "bytes": 11526,
+    "sha256": "1e01edcaf4fde5d8492ca6477895881a3f55892d7ea5fd111846dee821e7c83a"
+  },
+  "default-IGA-medium-axial-flux.csv": {
+    "bytes": 7358,
+    "sha256": "5396e358bbc0abda12e2d715779a5293d07b64e2637c392072cd51843edffcb2"
+  },
+  "extraction.log": {
+    "bytes": 1003,
+    "sha256": "6839e0205c313e52b7dbc346fcf3b5dc02f8046703b31048701028027cbe81a8"
+  },
+  "pressure-reconstruction.json": {
+    "bytes": 72304,
+    "sha256": "38261b762a0762891c3449b4badfb0fc618b2c61a1207de48d6bfa29c18a5456"
+  },
+  "primary-source-audit.json": {
+    "bytes": 7462,
+    "sha256": "79ddd5a021e7e269a9d49b021b337493c1e252ec69f29d40b906a001ade1c3cc"
+  },
+  "reconstruct.py": {
+    "bytes": 23817,
+    "sha256": "b5b2199fa904a26f93cf02ea436624fb3e4411478a32938085c92aa385457d74"
+  },
+  "source/field-tools-provenance.json": {
+    "bytes": 506,
+    "sha256": "81e2f4ff6c31cb1267c41b2dc6ed919bcb76f5cd9189807fee28faccbacb513e"
+  },
+  "source/field_tools.py": {
+    "bytes": 4480,
+    "sha256": "d0b0f9cb612e0a64e42cbfa87f7ba06b37008cab74ff508c71f18f6fd97889de"
+  },
+  "source/li2026-page10.png": {
+    "bytes": 817041,
+    "sha256": "b4532f1c78de86cab2c5db8a6fd36f3e708804a7125bd8722f7e03fd8761a06b"
+  },
+  "source/li2026-page6.png": {
+    "bytes": 304411,
+    "sha256": "762fdbafe8b188e36edb07d1a7f6440f0fd78319d0e89b03fa4f3e76d1e2a67f"
+  },
+  "source/mortensen2005-page2.png": {
+    "bytes": 368138,
+    "sha256": "a06bb73e599344255f78350a5f85549873f7d857b549499ae3c5a97f92b96902"
+  },
+  "source/mortensen2005.pdf": {
+    "bytes": 105515,
+    "sha256": "a5eb9ff726c437d2c593e4d0effdbb002a28f1ca98574ce69ab28d49c63ed5f2"
+  },
+  "source/v8-static-pressure-diagnostic.json": {
+    "bytes": 86315,
+    "sha256": "2855736e569f8cd95f3ba7d5a154aa7ad5b7261c9ef4123c8dc5d1e6de349b0e"
+  },
+  "source/xia2021-page8.png": {
+    "bytes": 532274,
+    "sha256": "3b2b42806ef7b9af41529d0aca3d63c93b92537b5f839f1f929acfceb555a077"
+  },
+  "source/zeng2017-openalex.json": {
+    "bytes": 19500,
+    "sha256": "9ad524ae892a087870cd50571d4089d55771ff49318f19928cbc98ab8fb55afa"
+  },
+  "water-flow-bounds.json": {
+    "bytes": 9608,
+    "sha256": "8ccc814103c5c1e42a2a879d2786070d8eb8d89872d09815729ae5ab9483d3c1"
+  },
+  "water-flow-bounds.log": {
+    "bytes": 228,
+    "sha256": "74b34663d6d60d124b3d33664b018ddeecfe42a300d52213f618787841529868"
+  },
+  "water-flow-bounds.md": {
+    "bytes": 5565,
+    "sha256": "9f30e7df8279359fdadb57526c73899339b6725867cbddd81eea877ec4115cf1"
+  },
+  "water_flow_bounds.py": {
+    "bytes": 8976,
+    "sha256": "4b6d50fe77b0a86c2c4e6fbf8a241c90f7d15bbe376f83cf103e496d64bda379"
+  }
+}

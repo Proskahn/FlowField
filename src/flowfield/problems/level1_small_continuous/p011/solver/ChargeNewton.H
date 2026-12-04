@@ -24,6 +24,27 @@ inline double slope(double pref, double beta, double arg)
     return 2*pref*beta*std::cosh(arg);
 }
 
+struct Kinetics
+{
+    double rate;
+    double slope;
+};
+
+inline Kinetics kinetics(double pref, double betaOx, double betaRed, double eta)
+{
+    // The branch coefficients are effective F/(RT) multipliers. They need
+    // not be equal or sum to one. expm1 retains the small net current near
+    // equilibrium even when oxidation and reduction have different slopes.
+    const double rawOx = betaOx*eta, rawRed = -betaRed*eta;
+    const double ox = std::min(std::max(rawOx, -50.), 50.);
+    const double red = std::min(std::max(rawRed, -50.), 50.);
+    // Clipping protects Newton trial states only. Its derivative is zero on
+    // clipped branches; accepted physical states must remain inside the cap.
+    const double dOx = rawOx > -50. && rawOx < 50. ? betaOx*std::exp(ox) : 0.;
+    const double dRed = rawRed > -50. && rawRed < 50. ? betaRed*std::exp(red) : 0.;
+    return {pref*(std::expm1(ox)-std::expm1(red)), pref*(dOx+dRed)};
+}
+
 struct NewtonResult
 {
     double residual;

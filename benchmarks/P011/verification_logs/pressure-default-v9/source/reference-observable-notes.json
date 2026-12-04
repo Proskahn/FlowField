@@ -1,0 +1,23 @@
+{
+  "source_path": "/Users/zhuang/FlowField/benchmarks/P011/reference.json",
+  "source_sha256": "ec71a83c0a75ab29d0dad1d292c0dfb00eca59ad33b71deb542667e2f92d5ac3",
+  "mesh_test": {
+    "source": "Section2.4 and Fig4a,p5",
+    "cells": [
+      33124,
+      54912,
+      72192,
+      92976
+    ],
+    "selected_cells": 72192,
+    "reported_last_pair_current_difference_percent_less_than": 0.05,
+    "approximate_selected_current_density_A_cm2": 1.099,
+    "current_status": "Approximate visual reading; not an exact digitized target."
+  },
+  "comparison_warning": [
+    "Table3 rounded widths/heights do not multiply to exactly1 mm2. Reference feasible designs retain printed widths and derive reciprocal heights.",
+    "Figure7f IGA power572.28 minus CFC480.84 equals91.44 mW/cm2, whereas text reports90.42.",
+    "Figure4a mesh test at0.4V is approximately1.099 A/cm2, whereas Figure7f CFC power at0.4V implies1.2021 A/cm2; unreported setup differences are possible.",
+    "The reported GA and IGA fitness values plus Figure7f powers/pressures imply inlet flow rates differing by about1.88%, despite stated consistent inlet conditions. These are reference inconsistencies, not solver calibration targets."
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "created_utc": "2026-12-04T19:30:12.847233+00:00",
+  "python": "3.13.12 (v3.13.12:1cbe4818347, Feb  3 2026, 13:36:53) [Clang 16.0.0 (clang-1600.0.26.6)]",
+  "python_executable": "/Users/zhuang/FlowField/.venv/bin/python",
+  "test_command": ".venv/bin/python -m unittest discover -s tests -p test_p011_initializer.py -v",
+  "tests_passed": 7,
+  "production_source_changed_since_v9_freeze": [],
+  "default_protocol_unchanged": true,
+  "protocol_only_difference": {
+    "voltage_ramp_iterations": {
+      "default": 80,
+      "warm": 1
+    }
+  },
+  "protocol_sha256": "b01a4a7d1214ccbfecb9ca11ed99b2389e168944206be6748ba432add57ded97",
+  "prepared_cases": [
+    {
+      "name": "warm-CFC-coarse",
+      "destination": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-CFC-coarse/P011-warm-CFC-coarse",
+      "source": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/default-CFC-coarse/P011-9deaebc6b043467ea4825251212e9ace",
+      "source_iteration": 397,
+      "source_shape": [
+        20,
+        12,
+        39
+      ],
+      "target_shape": [
+        20,
+        12,
+        39
+      ],
+      "all_input_and_source_hashes_verified": true
+    },
+    {
+      "name": "warm-CFC-fine",
+      "destination": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-CFC-fine/P011-warm-CFC-fine",
+      "source": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/default-CFC-fine/P011-2a8e8105aa4541899dfa939040a7c3cf",
+      "source_iteration": 408,
+      "source_shape": [
+        48,
+        24,
+        77
+      ],
+      "target_shape": [
+        48,
+        24,
+        79
+      ],
+      "all_input_and_source_hashes_verified": true
+    },
+    {
+      "name": "warm-CFC-medium",
+      "destination": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-CFC-medium/P011-warm-CFC-medium",
+      "source": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/default-CFC-medium/P011-43fb70b5c64346eb8b17abd616c2feda",
+      "source_iteration": 402,
+      "source_shape": [
+        32,
+        18,
+        58
+      ],
+      "target_shape": [
+        32,
+        18,
+        59
+      ],
+      "all_input_and_source_hashes_verified": true
+    },
+    {
+      "name": "warm-GA-medium",
+      "destination": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-GA-medium/P011-warm-GA-medium",
+      "source": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/default-GA-medium/P011-f83c7647796443cfb97e508a396ff195",
+      "source_iteration": 371,
+      "source_shape": [
+        32,
+        18,
+        58
+      ],
+      "target_shape": [
+        32,
+        18,
+        59
+      ],
+      "all_input_and_source_hashes_verified": true
+    },
+    {
+      "name": "warm-IGA-coarse",
+      "destination": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-IGA-coarse/P011-warm-IGA-coarse",
+      "source": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/default-IGA-coarse/P011-1c726e7c3aa04d489680203d4d9ed4af",
+      "source_iteration": 390,
+      "source_shape": [
+        20,
+        12,
+        39
+      ],
+      "target_shape": [
+        20,
+        12,
+        39
+      ],
+      "all_input_and_source_hashes_verified": true
+    },
+    {
+      "name": "warm-IGA-fine",
+      "destination": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-IGA-fine/P011-warm-IGA-fine",
+      "source": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/default-IGA-fine/P011-c2b0c2a0f6f14d2fbd2a5ef48f47c81b",
+      "source_iteration": 370,
+      "source_shape": [
+        48,
+        24,
+        77
+      ],
+      "target_shape": [
+        48,
+        24,
+        79
+      ],
+      "all_input_and_source_hashes_verified": true
+    },
+    {
+      "name": "warm-IGA-medium",
+      "destination": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-IGA-medium/P011-warm-IGA-medium",
+      "source": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/default-IGA-medium/P011-bd04b362ecba4f56b46da19664f15699",
+      "source_iteration": 365,
+      "source_shape": [
+        32,
+        18,
+        58
+      ],
+      "target_shape": [
+        32,
+        18,
+        59
+      ],
+      "all_input_and_source_hashes_verified": true
+    }
+  ],
+  "pending_cases": [],
+  "comparisons": [
+    {
+      "name": "comparison-CFC-coarse",
+      "independent_extraction_passed": true,
+      "agreement_within_1e_4": true
+    },
+    {
+      "name": "comparison-IGA-coarse",
+      "independent_extraction_passed": true,
+      "agreement_within_1e_4": true
+    }
+  ],
+  "files": {
+    "compare_cold_warm.py": "2f66e6aee6c7c742ff6b63f14032b2c9a721b5332e50f1bd92d20c01171d7e54",
+    "prepare_graded_warm_case.py": "b049a3acfbccda8b779acef0b6aef648cc0f10523595f635ae82dfa1ba7b2efd",
+    "real-fine-case-smoke.json": "70d1bab99737009fe9a85167840536513f0b53ae1008c1c92fff3a7a342dc15e",
+    "test-initializer.log": "f322d8dfa6a6a619bc266da718cca2ba60287a14e6775936107eba8b6b60bb7c",
+    "refresh_inventory.py": "2ad7e02bb6ae5e0e6af64ed82a2380486fc400f8ef7b54c807367c97a7c4711a",
+    "README.txt": "9ca40b40bd8611b1108dd0178df0b602347aa3663757dc3e844b39bfe156a68a",
+    "real-case-smoke.json": "fcdcf3a50196f75940dfe0601cc370b9ba17f12baf96ca297342c7e586829bc7",
+    "warm-CFC-fine/initialization.json": "e55bcb9f168df4295bba2a58845efe795578f994a83991136c255bb586fe929e",
+    "warm-CFC-fine/design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+    "warm-CFC-fine/case.json": "81af2c3310902cdd43383f52160de7892a271c90921add2f52d7622cff67f5cc",
+    "comparison-IGA-coarse/warm-independent-extraction.json": "10071965bc37c9a745dc0a389a3dc999ddee3d08fc1db5dc6242768e81e0e011",
+    "comparison-IGA-coarse/comparison.json": "30af46421c499c3642efc120556c17f363fc9099847dab1103765c778ec0a161",
+    "comparison-IGA-coarse/cold-independent-extraction.json": "ef96e10f96b817dbfddb56bca4ef775cd1c9ff27075e93ff4751e15cb19de07c",
+    "comparison-IGA-coarse/warm-case.json": "0639ca037d8f5d675c640e9229fdf6d5a7f76f98a806368c168073a9b4a42199",
+    "comparison-IGA-coarse/cold-case.json": "932890b6bd42ba28dd23e9b491e72be2d2b3fc04109d926f21d0d8eed51d5d05",
+    "source/p007_field_parser_dependency.py": "e9e2cd3504cdddb27960d15dff1a8d3adabeafaa7a44c8fa48a78863d2c8e657",
+    "source/initialize_p011_from_case.py": "7c27bac36da008a11c7d52604107e575b17ba9c38c98ae7252df903bca7b92bc",
+    "source/test_p011_initializer.py": "ddfe306c164a9a191677aa4a222b043f989c913247cbb97ec452733aa7729828",
+    "source/p011_metrics_dependency.py": "d3279cbbd2ed6d91131ed34a286d5bfa9548063043c9601959e53148816e4677",
+    "comparison-CFC-coarse/warm-independent-extraction.json": "eb89711c152b7fc7161ced6fd48463b827deaefb168c82cbd1e6190713c66906",
+    "comparison-CFC-coarse/comparison.json": "fdb01d5e0272d59aa5a5833e0e333d339ae5931f47785ab1e3823986bb247c99",
+    "comparison-CFC-coarse/cold-independent-extraction.json": "301d7b8038acf78d997cebf3eb396b77887537c192bdf5c3e530869070f6e99e",
+    "comparison-CFC-coarse/warm-case.json": "add5df5c19875d3b807a8c93144f17b6e4b508cc9ba810f18152fa640ca1056e",
+    "comparison-CFC-coarse/cold-case.json": "96b28c4f60ef8d6432e7efab4804b33bb13d740cade4aabc2df4fd5c36260cfd",
+    "warm-IGA-coarse/initialization.json": "83b25621f6ae063d81164be3a09a2c20d894b5255775743bdcc9301e1975cb8d",
+    "warm-IGA-coarse/design.json": "2115f44a9598df581cc964a8fb780680449ab65666bc07f7dc37c3569c550cfb",
+    "warm-IGA-coarse/case.json": "0639ca037d8f5d675c640e9229fdf6d5a7f76f98a806368c168073a9b4a42199",
+    "warm-CFC-coarse/initialization.json": "7491651279a2264bcd1e51f78b596a783ccd2233598dccca7f97e448a5c8c85a",
+    "warm-CFC-coarse/design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+    "warm-CFC-coarse/case.json": "add5df5c19875d3b807a8c93144f17b6e4b508cc9ba810f18152fa640ca1056e",
+    "warm-GA-medium/initialization.json": "e06f90cdea6bff6689bda5c3f636b4754445e01ed255edc389306fa52a4fd50f",
+    "warm-GA-medium/design.json": "3722295df8d998abec342aff3050c1e9524b16e8e4002e05e229d6d9d68cf140",
+    "warm-GA-medium/case.json": "638d540133fdbc3a4a618ac61c9a5d37ab56bf98b248b1eccf61d15453a36f7c",
+    "warm-IGA-fine/initialization.json": "b78b6960d08795a11d32374b3fed34c9a327bedc2576cb0a692af66712099a1d",
+    "warm-IGA-fine/design.json": "2115f44a9598df581cc964a8fb780680449ab65666bc07f7dc37c3569c550cfb",
+    "warm-IGA-fine/case.json": "0b09a314c3837510f9a2297a9c658134f74d5c8a0b0a0919f037a1ef34a37e9a",
+    "warm-IGA-medium/initialization.json": "9693f2ba9ed411d5f7813740328164a062fd5e34691570517b7754452909a66e",
+    "warm-IGA-medium/design.json": "2115f44a9598df581cc964a8fb780680449ab65666bc07f7dc37c3569c550cfb",
+    "warm-IGA-medium/case.json": "67750bcff3b27fc5c2aafb97333ec49397a183932dd73931dbebe47efd4b72e7",
+    "warm-CFC-medium/initialization.json": "2b3c0ac94b155b9379a2b093f49463323711c651fff88f56e4034c16236a6057",
+    "warm-CFC-medium/design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+    "warm-CFC-medium/case.json": "1fc8ff1a87b19f1047c80f966bd2a6c3a2c4e11fee7ce52adbe30b3135fcab17"
+  }
+}

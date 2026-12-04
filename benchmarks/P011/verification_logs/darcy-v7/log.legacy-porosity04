@@ -1,0 +1,28 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2312                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _c39a0f64-20231220 OPENFOAM=2312 version=2312
+Arch   : "LSB;label=32;scalar=64"
+Exec   : /work/bin/p011DarcyFlow -case /work/legacy-porosity04
+Date   : Dec 04 2026
+Time   : 16:14:21
+Host   : f9a005169daf
+PID    : 222
+I/O    : uncollated
+Case   : /work/legacy-porosity04
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+DARCY iteration=20 change=1.384338931181027e-05 momentum=2.938243533344811e-06 gas=1.009433708808703e-11
+DARCY gradient=729.1553361243579 physical exact=4557.220850781667 ratio=0.1599999999998445 converged=1

@@ -1,0 +1,44 @@
+{
+  "design": "IGA",
+  "mesh": "coarse",
+  "config_differences": {
+    "voltage_ramp_iterations": {
+      "cold": 80,
+      "warm": 1
+    }
+  },
+  "cold_iteration": 370,
+  "warm_iteration": 190,
+  "quantities": {
+    "current_density_A_cm2": {
+      "cold": 1.2052010764429568,
+      "warm": 1.2052017485723083,
+      "relative_difference": 5.576906332294129e-07
+    },
+    "pressure_drop_Pa": {
+      "cold": 6.00338483909878,
+      "warm": 6.003367092594411,
+      "relative_difference": -2.956083083871519e-06
+    },
+    "output_power_W": {
+      "cold": 0.19283217223087312,
+      "warm": 0.19283227977156936,
+      "relative_difference": 5.576906332294129e-07
+    },
+    "pumping_power_W": {
+      "cold": 2.407570049632683e-06,
+      "warm": 2.4075629326555855e-06,
+      "relative_difference": -2.9560830840935637e-06
+    },
+    "paper_objective": {
+      "cold": 1.248531311855036,
+      "warm": 1.248526924800974,
+      "relative_difference": -3.5137717575572935e-06
+    }
+  },
+  "full_independent_extraction_passed": true,
+  "current_and_pressure_relative_agreement_within_1e_4": true,
+  "interpretation": "Agreement tests initialization/protocol sensitivity at solver tolerances; it does not establish mesh independence or agreement with the paper.",
+  "initializer_sha256": "7c27bac36da008a11c7d52604107e575b17ba9c38c98ae7252df903bca7b92bc",
+  "snapshot_config_source_sha256": "afd0e06803637f6aeebc7dbfabb48af830baa556cdd9bd0df0baf407b8437501"
+}

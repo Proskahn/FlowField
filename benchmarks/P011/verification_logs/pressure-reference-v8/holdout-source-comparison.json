@@ -1,0 +1,63 @@
+{
+  "source": "Target Li2026 p9 text and Fig9 at 0.4 V: CFC and IGA/OFC maximum cathode velocities 0.824 and 0.909 m/s with the same inlet velocity. Pressure target from p8 Fig7f.",
+  "computed_velocity_observable": "Maximum norm of saved cell-centered U over cathode channel cells; mesh dependence is shown explicitly and this is not an extrapolated continuum peak.",
+  "computed_pressure_observable": "Cathode inlet area-mean gas mechanical pressure minus cathode outlet area-mean pressure in Pa; unchanged optimization observable.",
+  "paper": {
+    "CFC_max_velocity_m_s": 0.824,
+    "IGA_max_velocity_m_s": 0.909,
+    "IGA_to_CFC_peak_velocity_ratio": 1.1031553398058254,
+    "CFC_pressure_drop_Pa": 14.23,
+    "IGA_pressure_drop_Pa": 16.05,
+    "IGA_to_CFC_port_pressure_ratio": 1.1278988053408292
+  },
+  "same_mesh_pairs": [
+    {
+      "mesh": "coarse",
+      "CFC_max_velocity_m_s": 0.8027411065762886,
+      "IGA_max_velocity_m_s": 0.7625716621979987,
+      "IGA_to_CFC_peak_velocity_ratio": 0.9499596519360848,
+      "CFC_velocity_relative_error_vs_paper": -0.02579962794139723,
+      "IGA_velocity_relative_error_vs_paper": -0.16108728031023256,
+      "CFC_port_pressure_drop_Pa": 4.687368637271687,
+      "IGA_port_pressure_drop_Pa": 5.945240815605384,
+      "IGA_to_CFC_port_pressure_ratio": 1.2683535850651273,
+      "CFC_pressure_relative_error_vs_paper": -0.6705995335719124,
+      "IGA_pressure_relative_error_vs_paper": -0.6295800114887611
+    },
+    {
+      "mesh": "medium",
+      "CFC_max_velocity_m_s": 0.8341095999380229,
+      "IGA_max_velocity_m_s": 0.7937503456579298,
+      "IGA_to_CFC_peak_velocity_ratio": 0.951613967417361,
+      "CFC_velocity_relative_error_vs_paper": 0.01226893196362,
+      "IGA_velocity_relative_error_vs_paper": -0.1267872985061279,
+      "CFC_port_pressure_drop_Pa": 4.896716033074693,
+      "IGA_port_pressure_drop_Pa": 6.216189926708832,
+      "IGA_to_CFC_port_pressure_ratio": 1.2694609784847233,
+      "CFC_pressure_relative_error_vs_paper": -0.6558878402617925,
+      "IGA_pressure_relative_error_vs_paper": -0.6126984469340291
+    },
+    {
+      "mesh": "fine",
+      "CFC_max_velocity_m_s": 0.846019154102302,
+      "IGA_max_velocity_m_s": 0.8063223943517149,
+      "IGA_to_CFC_peak_velocity_ratio": 0.9530781784808304,
+      "CFC_velocity_relative_error_vs_paper": 0.026722274395997614,
+      "IGA_velocity_relative_error_vs_paper": -0.11295666187930153,
+      "CFC_port_pressure_drop_Pa": 4.96643699201517,
+      "IGA_port_pressure_drop_Pa": 6.3107944514706125,
+      "IGA_to_CFC_port_pressure_ratio": 1.270688516056248,
+      "CFC_pressure_relative_error_vs_paper": -0.6509882647916254,
+      "IGA_pressure_relative_error_vs_paper": -0.6068040840205227
+    }
+  ],
+  "caveat": "A close CFC peak velocity alone does not validate the feed/geometry model. The IGA peak-velocity magnitude and direction of change are independent holdout checks. No unreported feed, area, geometry or mixture-closure cause is inferred as fact, and no flow adjustment was made to fit these values.",
+  "paper_validated": false,
+  "GA_medium_comparison": {
+    "paper_pressure_drop_Pa": 15.88,
+    "computed_port_pressure_drop_Pa": 6.257038362126636,
+    "pressure_relative_error_vs_paper": -0.6059799520071388,
+    "computed_max_cathode_channel_speed_m_s": 0.796524003703997,
+    "paper_max_velocity_m_s": null
+  }
+}

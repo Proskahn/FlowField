@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from flowfield.problems.level1_small_continuous.p011.geometry import (
-    RESOLUTION, analytic_channel_volume, boundary_patch,
+    MESH_POLICY, RESOLUTION, _fractions, analytic_channel_volume, boundary_patch,
     build_geometry, mesh, point, section,
 )
 
@@ -42,6 +42,61 @@ def dot(a, b):
 
 
 class TaperedGeometryTests(unittest.TestCase):
+    def test_graded_acl_resolves_an_interface_localized_source(self):
+        # A manufactured 1.5 um reaction layer at the PEM/ACL interface is
+        # unresolved by uniform 2/3/4-cell midpoint sampling. Compare the
+        # integrated exponential against its exact integral, independently
+        # of the grading formula and without fitting a CFD current target.
+        depth, reaction_length = .0129, .0015
+        exact = reaction_length*(-math.expm1(-depth/reaction_length))
+        previous_error = math.inf
+        self.assertEqual(MESH_POLICY, 'body-fitted-fixed-topology-v3')
+        for level, membrane_count in zip(('coarse', 'medium', 'fine'), (3, 5, 7)):
+            m = build_geometry(geometry(), config(level))
+            layers = m['layer_materials']
+            dz = [b-a for a,b in zip(m['z'],m['z'][1:])]
+            acl = [h for h,material in zip(dz,layers) if material == 5]
+            ccl = [h for h,material in zip(dz,layers) if material == 3]
+            pem = [h for h,material in zip(dz,layers) if material == 4]
+            with self.subTest(level=level):
+                self.assertAlmostEqual(sum(acl), depth, places=13)
+                self.assertAlmostEqual(acl[-1]/acl[0], 8., places=10)
+                self.assertLess(acl[0], depth/len(acl))
+                self.assertLess(max(ccl)-min(ccl), 1e-14)
+                self.assertEqual(len(pem), membrane_count)
+                self.assertAlmostEqual(sum(pem), .108, places=13)
+                self.assertAlmostEqual(pem[membrane_count//2]/pem[0], 8., places=11)
+                for a,b in zip(pem,reversed(pem)):
+                    self.assertAlmostEqual(a,b,places=13)
+                start = 0.
+                integral = 0.
+                for width in acl:
+                    integral += width*math.exp(-(start+width/2)/reaction_length)
+                    start += width
+                uniform = depth/len(acl)*sum(math.exp(-(i+.5)*depth/len(acl)/reaction_length)
+                                           for i in range(len(acl)))
+                error = abs(integral-exact)/exact
+                self.assertLess(error,abs(uniform-exact)/exact)
+                self.assertLess(error,previous_error)
+                previous_error = error
+
+    def test_symmetric_grading_has_an_explicit_positive_api(self):
+        for count in (1,2,3,4,5,7):
+            fractions = _fractions(count,expansion=8.,symmetric=True)
+            widths = [b-a for a,b in zip(fractions,fractions[1:])]
+            with self.subTest(count=count):
+                self.assertEqual(fractions[0],0.)
+                self.assertEqual(fractions[-1],1.)
+                self.assertGreater(min(widths),0.)
+                for a,b in zip(widths,reversed(widths)):
+                    self.assertAlmostEqual(a,b,places=14)
+        for expansion in (-8.,0.,math.nan,math.inf):
+            with self.subTest(expansion=expansion),self.assertRaisesRegex(ValueError,'finite and positive'):
+                _fractions(3,expansion=expansion)
+        for count in (0,-1,2.5,True):
+            with self.subTest(count=count),self.assertRaisesRegex(ValueError,'positive integer'):
+                _fractions(count)
+
     def test_every_porous_layer_is_actually_refined_at_each_mesh_level(self):
         # Refining only the channel grid left the catalyst layers unchanged
         # between coarse and medium, hiding their contribution to power error.

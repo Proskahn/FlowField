@@ -1,0 +1,34 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2312                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _c39a0f64-20231220 OPENFOAM=2312 version=2312
+Arch   : "LSB;label=32;scalar=64"
+Exec   : /work/bin/p011Hydraulics -case /work/fine-alpha-0.5-physical_diagonal
+Date   : Dec 04 2026
+Time   : 16:35:00
+Host   : b478c5c7542b
+PID    : 222
+I/O    : uncollated
+Case   : /work/fine-alpha-0.5-physical_diagonal
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+HYDRAULICS iteration=20 change=0.003187795192580957 momentum=0.001472071152146014 gas=5.691717384556837e-12
+HYDRAULICS iteration=40 change=0.0001154690428552263 momentum=0.0001352425156075347 gas=4.016973827072447e-11
+HYDRAULICS iteration=60 change=9.186847949755802e-06 momentum=1.947620661453946e-05 gas=6.414933405370056e-12
+HYDRAULICS iteration=80 change=1.259623296796546e-06 momentum=3.125751865669664e-06 gas=6.800040862749619e-12
+HYDRAULICS iteration=100 change=1.828527222713956e-07 momentum=5.029972531478984e-07 gas=7.045974913675525e-12
+HYDRAULICS iteration=120 change=2.707086575747039e-08 momentum=8.090148426103406e-08 gas=6.94640461651e-12
+HYDRAULICS iteration=140 change=4.069581778060943e-09 momentum=1.303045647309021e-08 gas=6.918331634772238e-12
+HYDRAULICS result dp=4.916320835104702 interior gradient=224.9013884462224 exact gradient=228.2224786159917 converged=1

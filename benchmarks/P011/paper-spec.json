@@ -13,7 +13,7 @@
       4,
       5
     ],
-    "description": "Steady 3D laminar nonisothermal two-phase single-channel PEMFC; ideal gas; isotropic GDL/CL; no gravity; fully wetted impermeable membrane stated.",
+    "description": "Steady3D laminar nonisothermal single-channel PEMFC; ideal gas; isotropic GDL/CL; no gravity; fully wetted gas-impermeable PEM. Discusses multiphase phenomena, but publishes no explicit liquid/phase-change closure.",
     "domains": [
       "cathode channel",
       "cathode GDL",
@@ -36,9 +36,9 @@
     "membrane_thickness_mm": 0.108,
     "pitch_mm": 2,
     "active_area_m2": 4e-05,
-    "pitch_and_area_provenance": "Inferred full channel-plus-rib repeat width 2 mm, fixed across designs; source gives width and rib but not an explicit activation area.",
+    "pitch_and_area_provenance": "Inferred full channel-plus-rib repeat width2mm, fixed across designs. Section5.2 explicitly associates wider exits with narrower ribs, supporting fixed pitch; numerical active area is not explicitly given.",
     "profile": "Linear width and linear height between inlet and outlet; endpoint products fixed. Interior cross-sectional area is not constrained to 1 mm2.",
-    "mesh_representation": "Orthogonal voxel approximation of tapered side/top walls. Exact endpoint dimensions are retained unless knots are closer than 0.001 mm; regularization is recorded and mesh port errors above 0.5 percent are rejected. Geometric sensitivity remains necessary."
+    "mesh_representation": "Conformal body-fitted tapered hexahedra, fixed topology and cell count at each resolution (9360/33984/91008), reciprocal endpoint heights, conservative non-orthogonal flux corrections, ratio8 anode-CL grading toward PEM and symmetric ratio8 PEM grading with3/5/7 cells."
   },
   "optimization": {
     "source": "Section 3, Eqs.17-19, Fig.5; pages 5-6",
@@ -142,11 +142,14 @@
   "explicit_reconstruction_assumptions": {
     "reference_current_density_A_m2": 10000,
     "reference_current_provenance": "Unreported; declared estimate, not fitted to paper output. Fixed for all geometries.",
-    "transfer_coefficients": 0.5,
-    "concentration_exponent": 1,
+    "transfer_coefficients": 1.0,
+    "concentration_exponent": {
+      "anode": 0.5,
+      "cathode": 1.0
+    },
     "diffusivity_reference_temperature_K": 343.14,
     "reactant_kinetics": "Use local gas concentration ct*yr relative to reported 40.88 mol/m3. Separate (1-s)^1.5 available-reaction factor is a supplementary closure.",
-    "membrane": "Initialize fully hydrated lambda=14.003, then solve conservative water diffusion, electro-osmotic drag and sorption. This extends the paper fully-wetted statement; hydration is not held fixed.",
+    "membrane": "Initialize water hydration at 14.003 and solve conservative diffusion, intrinsic electro-osmotic drag, sorption and phase exchange. V9 separately fixes PEM conductive hydration at 14.003; CL conductive hydration stays local.",
     "liquid": "Supplementary capillary/Darcy transport in GDL/CL, carrier advection/dispersion in channel, and condensation/evaporation. Coefficients are assumptions, not author data.",
     "species": "Conservative molar-mixture formulation with mixture-averaged diffusivities, rather than literal paper mass-fraction notation.",
     "other_unreported_inputs": [
@@ -164,7 +167,21 @@
     "plate_backing_thickness_mm": 0.5,
     "thermoneutral_voltage_V": 1.48,
     "thermal_reference_status": "Thermoneutral1.48V uses liquid-product HHV; reaction reversible heat is split equally between CLs after subtracting MW*latent_heat/(2F), assigning vapor enthalpy to generated/dissolved water. Explicit condensation/evaporation then adds/subtracts latent heat without double-counting. Sorption enthalpy is neglected.",
-    "reversible_heat_per_current_per_CL_V": "0.5 * (thermoneutral_voltage - open_circuit_voltage - 0.018 * latent_heat / (2 * 96485.33212))"
+    "reversible_heat_per_current_per_CL_V": "0.5 * (thermoneutral_voltage - open_circuit_voltage - 0.018 * latent_heat / (2 * 96485.33212))",
+    "transfer_coefficient_convention": "Four independent effective oxidation/reduction F*eta/(R*T) coefficients, each defaulting to1 from the exact cited Xia2021 p5. No extra electron-number multiplier; inheritance by Li2026 is a reconstruction inference.",
+    "kinetic_reference_temperature_K": 343.14,
+    "kinetic_reference_temperature_provenance": "343.14 K retained for serialization; with both activation energies zero the reference temperature has no effect. No unreported Arrhenius temperature dependence is assumed by default.",
+    "cl_porosity": 0.3,
+    "activation_energies_J_mol": {
+      "anode": 0.0,
+      "cathode": 0.0
+    },
+    "porous_mobility": "Superficial velocity U: gas K*(1-s)^3/mu, liquid base K/mu. No additional porosity-squared mobility factor. Explicit legacy mode is comparison-only.",
+    "membrane_conductivity_model": "saturated_vapor: default PEM conductivity at Springer saturated-vapor hydration 14.003 and local temperature; all-ionomer saturation is diagnostic only.",
+    "momentum_interpolation_model": "physical_diagonal: relax the momentum predictor, then use physical V/diag and H for pressure, conservative face fluxes and channel liquid mobility.",
+    "membrane_assumption_limit": "A prescribed wet-PEM conductivity is supported by the fully wetted assumption and reference model lineage. It is not a fixed transported hydration state, and 14.003 is a declared Springer-derived reconstruction rather than a reported Li parameter.",
+    "water_transport_model": "conservative_multiphase by default; explicit prescribed_wet_vapor diagnostics use charge-linked conservative net water crossover of 0 or 0.2 with supersaturated vapor allowed. Those coefficients are not recovered target inputs.",
+    "velocity_frame": "Molar bulk momentum is a reduced mixture approximation, not an exact transform of ordinary mass-average momentum. Total mass is conserved by mass-weighted species fluxes; channel frame effects are small, CL effects material. See velocity-frame-v9 audit."
   },
   "equation_corrections": [
     {
@@ -186,6 +203,16 @@
       "source": "p5 Eq16",
       "issue": "Cathode oxygen feed uses 2F rather than stoichiometric4F; w notation is ambiguous.",
       "implementation": "Use4F per O2 and2F per H2 with declared mole fractions and fixed reference current."
+    },
+    {
+      "source": "P011 implementation velocity convention, not a paper erratum",
+      "issue": "Historical porous mobility included 1/porosity^2 despite U and molar face fluxes using superficial velocity.",
+      "implementation": "Use K/mu for superficial Darcy mobility in both gas and liquid transport; production operator checked against independent porous-slab analytic solutions."
+    },
+    {
+      "source": "P011 collocated momentum/pressure implementation, not a paper erratum",
+      "issue": "Relaxed momentum diagonal and old cell velocity entered Rhie-Chow flux and inlet pressure reconstruction, causing a converged pressure dependence on velocity_relaxation.",
+      "implementation": "Use unrelaxed physical rAU and H consistently for pressure, fluxes, boundaries and final velocity. Keep predictor relaxation for convergence. Explicit legacy_relaxed preserves historical discretization."
     }
   ],
   "reference_discrepancies": [
@@ -194,5 +221,91 @@
     "Figure4a mesh test at0.4V is approximately1.099 A/cm2, whereas Figure7f CFC power at0.4V implies1.2021 A/cm2; unreported setup differences are possible.",
     "The reported GA and IGA fitness values plus Figure7f powers/pressures imply inlet flow rates differing by about1.88%, despite stated consistent inlet conditions. These are reference inconsistencies, not solver calibration targets."
   ],
-  "validation_policy": "Numerical qualification, mesh independence, and agreement with paper/experiment must be recorded separately. No reference numbers substitute for CFD; no hidden parameter fitting."
+  "validation_policy": "Numerical qualification, mesh independence, and agreement with paper/experiment must be recorded separately. No reference numbers substitute for CFD; no hidden parameter fitting.",
+  "kinetic_diagnosis": "The legacy 0.5 coefficients give an ideal inlet-state isothermal cathode power density of 3.487761936 mW/cm2, consistent with v5 CFD 3.374025805 but far below paper 480.84. See kinetics-investigation.md; no parameter fitting or paper validation.",
+  "reference_audit": "reference-audit.json",
+  "reference_audit_conclusion": "User-supplied Xia2021 full text (reference28) verifies effective coefficients1, hydrogen/oxygen orders0.5/1 and OCV1.1V. Its cathode exchange current21500A/m3 and printed H2/O2 references3.39/56.4 differ from target100A/m3 and40.88/40.88. These support explicit source-informed sensitivity inputs, not an author-confirmed complete target set. Kinetic reference temperature/activation law and inlet reference current remain unreported.",
+  "cited_reference_parameters": {
+    "doi": "10.1016/j.enconman.2021.114707",
+    "source_sha256": "0b92169a55a1b371a0d4dac92be5820339e40e1d7a2b1f1864182156ec87c864",
+    "page": 5,
+    "parameters": {
+      "source": "Page5 Table2 and Eqs14-17",
+      "temperature_K": 343.15,
+      "pressure_Pa": 101325,
+      "open_circuit_voltage_V": 1.1,
+      "anode_stoichiometry": 2,
+      "cathode_stoichiometry": 2,
+      "relative_humidity_percent": 100,
+      "gdl_porosity": 0.4,
+      "cl_porosity": 0.3,
+      "j0_anode_A_m3": 10500000000.0,
+      "j0_cathode_A_m3": 21500.0,
+      "hydrogen_concentration_order": 0.5,
+      "oxygen_concentration_order": 1.0,
+      "alpha_an_as_named": 1.0,
+      "alpha_cat_as_named": 1.0,
+      "hydrogen_reference_concentration_mol_m3_as_printed": 3.39,
+      "oxygen_reference_concentration_mol_m3_as_printed": 56.4
+    },
+    "inheritance_status": "Reconstruction inference only; target-reported parameters take precedence."
+  },
+  "current_source_informed_verification": "reconstruction-validation.json",
+  "source_informed_profiles": "configs/README.md",
+  "default_config": "configs/v10/default.json",
+  "legacy_config": "configs/legacy-v6-default.json",
+  "model_revision": "tapered-pemfc-two-phase-v10",
+  "benchmark_restart_recommended": false,
+  "current_validation": {
+    "status": "numerical_verification_complete_paper_comparison_failed",
+    "numerical_qualification_passed": true,
+    "unit_tests_passed": 103,
+    "successful_new_CFD_cases": 25,
+    "refinement_screen_passed": true,
+    "ranking_resolution_screen_passed": true,
+    "expected_published_ranking_screen_passed": false,
+    "paper_comparison_passed": false,
+    "benchmark_restart_recommended": false,
+    "report": "reconstruction-validation.json",
+    "report_sha256": "946613c48098de689652a08caeee316f662771a9b0e828c030bf724c58d5943f",
+    "study": "graded-reconstruction-study.json"
+  },
+  "historical_v8_validation": {
+    "numerical_qualification_passed": true,
+    "paper_comparison_passed": false,
+    "refinement_screen_passed": false,
+    "ranking_resolution_screen_passed": true,
+    "expected_published_ranking_screen_passed": false,
+    "benchmark_restart_recommended": false,
+    "report": "corrected-model-validation.json"
+  },
+  "wet_membrane_reconstruction": {
+    "default": "Prescribed saturated-vapor PEM conductivity at Springer hydration14.003; conservative water transport and local CLhydration retained.",
+    "interpretation": "Wet conductivity approximation, not fixed transported water state. Numeric14.003 is inferred from Springer, not supplied by Li.",
+    "diagnostics": "All-ionomer wet conductivity; ideal-wet/vapor transport with net crossover0 and0.2; neither diagnostic coefficient identifies the authors settings.",
+    "source_audit": "verification_logs/wetted-reference-reconstruction-v9/source-audit.json",
+    "pressure_definition_audit": "verification_logs/pressure-definition-reconstruction-v9/primary-source-audit.json",
+    "velocity_frame_audit": "verification_logs/velocity-frame-v9/assessment.txt"
+  },
+  "historical_v9_validation": {
+    "report": "wet-reconstruction-validation.json",
+    "numerical_qualification_passed": true,
+    "refinement_screen_passed": false,
+    "ranking_resolution_screen_passed": true,
+    "paper_comparison_passed": false
+  },
+  "corrected_discretization": {
+    "model_revision": "tapered-pemfc-two-phase-v10",
+    "mesh_policy": "body-fitted-fixed-topology-v3",
+    "anode_CL_grading_ratio": 8,
+    "PEM_symmetric_grading_ratio": 8,
+    "PEM_cells": [
+      3,
+      5,
+      7
+    ],
+    "physical_parameters_fitted": false,
+    "quality_thresholds_changed": false,
+    "promotion": "verification_logs/promotion-v10/report.json"
+  }
 }

@@ -1,0 +1,62 @@
+{
+  "audit_date": "2026-12-04",
+  "sources": [
+    {
+      "title": "Li et al. (2026), Optimization of tapered flow channels with variable cross-sections for proton exchange membrane fuel cells based on improved genetic algorithm",
+      "doi": "10.1016/j.renene.2026.125531",
+      "local_user_pdf": "/Users/zhuang/Desktop/Flow_Field/1-s2.0-S0960148126003563-main.pdf",
+      "sha256": "516e4de6b959d90d7621e4f17f6e31c5d17693a3e3cb5d4bc5fa310e1f72af8d",
+      "sections": ["2.1, p3", "2.2, Eqs2-3, p4", "Table1-2", "Fig10(a,d), p10; adjacent text p9"],
+      "supported_statements": [
+        "The membrane is assumed thoroughly wetted and impermeable; electroosmotic water nevertheless appears in the anode/cathode mass sources.",
+        "No membrane conductivity closure, CL ionomer fraction, numerical sorption rate or complete liquid-water closure is specified.",
+        "The named channel concentration observables provide additional independent comparison targets. Exact plotting selections are unavailable."
+      ]
+    },
+    {
+      "title": "COMSOL 6.4, Electroosmotic Water Drag Theory",
+      "url": "https://doc.comsol.com/6.4/doc/com.comsol.help.fce/fce_ug_electrochem_fce.06.51.html",
+      "sections": ["Water Activity Correlations and Polymer Electrolyte Properties, final paragraph", "Absorption-Desorption Boundary Conditions"],
+      "supported_statements": [
+        "Large electrolyte/gas exchange area and short transverse diffusion distances motivate assuming local polymer/gas water-activity equilibrium in gas diffusion electrodes.",
+        "Membrane-interface finite absorption resistance is a separate model feature; absorbed water is paired with the neighboring gas mass flux.",
+        "This is evidence for an equilibrium sensitivity, not proof of the target authors' specific COMSOL settings or numerical rate constant."
+      ]
+    },
+    {
+      "title": "Berning, Lu and Djilali (2002), Three-dimensional computational analysis of transport phenomena in a PEM fuel cell",
+      "doi": "10.1016/S0378-7753(01)01057-6",
+      "publisher_url": "https://www.sciencedirect.com/science/article/pii/S0378775301010576",
+      "public_fulltext_url": "https://www.scribd.com/document/373177579/Berning-Lu-Djilali-2002-Three-dimensional-Computational-Analysis-of-Transport-Phenomena-in-a-PEM-Fuel-Cell",
+      "sections": ["2.1, p286", "2.3.5, pp288-289", "Table1, p290"],
+      "supported_statements": [
+        "The paper is target reference27. It uses a fully humidified membrane with constant conductivity and treats water and gas without phase interaction.",
+        "The Schlogl membrane-water model retains electroosmotic and pressure-driven transport; the fully hydrated approximation removes concentration diffusion.",
+        "Its material parameters and operating conditions differ from the target and are not directly substituted."
+      ]
+    },
+    {
+      "title": "Sivertsen and Djilali (2005), CFD-based modelling of proton exchange membrane fuel cells",
+      "doi": "10.1016/j.jpowsour.2004.08.054",
+      "author_hosted_url": "https://www.engr.uvic.ca/~ndjilali/Papers/JPS_Sivertsen_2005.pdf",
+      "sections": ["2.1", "2.5, pp69-70"],
+      "supported_statements": [
+        "The wet-membrane model fixes conductive hydration while separately solving a chemical-potential-based water flux.",
+        "It selects lambda15 from a reported wet range14-16.8; these choices are not automatically the target's inputs.",
+        "This establishes precedent for explicitly distinguishing a wet conductivity approximation from a transported water field."
+      ]
+    },
+    {
+      "title": "COMSOL 6.1 Fuel Cell and Electrolyzer Module User's Guide",
+      "url": "https://doc.comsol.com/6.1/doc/com.comsol.help.fce/FuelCellAndElectrolyzerModuleUsersGuide.pdf",
+      "sections": ["Gas Diffusion Electrode, p75", "Porous Electrode, p115"],
+      "supported_statements": [
+        "The gas-diffusion-electrode ionic conductivity can be corrected for electrolyte volume fraction and tortuosity.",
+        "The target's missing CL material information does not justify removing the existing volume-fraction correction just to raise current."
+      ]
+    }
+  ],
+  "default_scope_recommendation": "A wet-PEM conductivity closure is supported by the target assumption. All-ionomer saturation, prescribed net crossover and changed sorption rates remain declared diagnostic alternatives unless additional source evidence fixes them.",
+  "paper_validated": false,
+  "calibration_performed": false
+}

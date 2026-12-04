@@ -3,6 +3,24 @@
 #include "LiquidFlux.H"
 inline void Model::water()
 {
+ if(prescribedWetVapor()){
+  // Paper-style ideal wet material. The net crossover is a declared model
+  // input; intrinsic drag and back diffusion are not separately resolved.
+  // div(ionicQ)=iv*V, so the SAME charge-linked flux gives conservative
+  // donor/receiver water sources, without a hidden hydration reservoir.
+  const scalar net=par("net_water_transport_coefficient");
+  if(net<0||!std::isfinite(net))FatalErrorInFunction<<"Invalid net water coefficient"<<exit(FatalError);
+  forAll(mat,c){lambda[c]=ionic(c)?waterEq(1.):0;s[c]=0;phaseRate[c]=0;
+   scalar production=mat[c]==3?-iv[c]/(2*FARADAY):0;
+   // Existing source accounting uses vapor=-sorbRate and
+   // membrane=production+sorbRate. Here sorbRate is a conservative exchange,
+   // NOT the finite-rate sorption closure used by the multiphase model.
+   sorbRate[c]=cl(c)?net*iv[c]/FARADAY-production:0;
+  }
+  forAll(waterQ,i){waterQ[i]=net*ionicQ[i]/FARADAY;liquidQ[i]=0;}
+  lambda.correctBoundaryConditions();s.correctBoundaryConditions();
+  membraneResidual=chargeResidual;liquidResidual=0;return;
+ }
  label n=mesh.nCells();scalarField diff(n,0),source(n,0),sink(n,0),bc(faces.size(),0),zero(faces.size(),0),drag(faces.size(),0),target(n,0);
  forAll(mat,c)if(ionic(c)){
   diff[c]=cap(c)*par("membrane_diffusivity")*std::exp(2416*(1/303.-1/T[c]));
@@ -20,7 +38,7 @@ inline void Model::water()
  labelList channelNode(n,-1);boolList sealed(faces.size(),false);
  forAll(mat,c)if(gas(c)){
   if(channel(c))channelNode[c]=gasNode[c];
-  baseMobility[c]=channel(c)?rAU[c]*mu[c]/par("liquid_viscosity"):K[c]/(sqr(eps[c])*par("liquid_viscosity"));
+  baseMobility[c]=channel(c)?rAU[c]*mu[c]/par("liquid_viscosity"):porousMobility(c,par("liquid_viscosity"));
   potential[c]=p[c]+pc[c];
  }
  label limitedCells=0;

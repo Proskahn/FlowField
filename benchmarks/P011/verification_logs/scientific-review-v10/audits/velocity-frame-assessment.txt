@@ -1,0 +1,108 @@
+P011 velocity-frame audit (read-only; v8 fine and v9 coarse fields)
+
+Recommendation
+
+Retain the immutable v9 campaign as a stated reduced-mixture model. Its species
+fluxes conserve mass, and this audit does not establish a mathematical failure
+that invalidates every numerically qualified run. It is not equivalent to the
+paper's ordinary mass-average momentum system. That distinction must remain
+explicit. The current model applies Newtonian/Darcy bulk closures to the molar
+velocity, neglecting the frame corrections that a rigorous barycentric model
+would retain. This is a constitutive approximation, not an exact variable change.
+Low Reynolds number alone does not justify neglecting all corrections: it
+suppresses inertia but does not eliminate viscous or porous-drag corrections.
+
+Definitions and conservation
+
+Let N_i be each total molar flux, x_i the mole fraction, M_i the molar mass,
+N=sum(N_i), and J_i=N_i-x_i*N. The model enforces sum(J_i)=0 with its binary
+anode complement and dependent nitrogen species. Thus its U is molar-average.
+The mass-average velocity is U_mass=U+sum(M_i*J_i)/rho.
+
+Summing the saved species equations with weights M_i gives conservation of
+total gas mass. Across the four audited runs, the relative L1 residual of this
+weighted flux balance is 2.9e-6 to 1.4e-5. The much larger residual obtained
+using rho*U alone (0.64 to 0.73 on the same absolute-source normalization) is
+not lost mass: it is the omitted diffusive mass transport. It demonstrates why
+U cannot simultaneously be described as the exact mass-average velocity.
+
+Quantitative frozen-field findings
+
+Volume-mean norm ratios |U_mass-U| / |U|, using the ratio of regional means:
+                           v8 CFC fine   v8 IGA fine   v9 CFC coarse  v9 IGA coarse
+Cathode channel                0.125%         0.113%          0.135%          0.126%
+Anode channel                  0.901%         0.996%          1.003%          1.233%
+Cathode CL                    82.204%        87.065%         84.313%        125.363%
+Anode CL                      35.357%        43.738%         35.440%         49.779%
+
+The integrated streamwise diffusive mass flux at interior channel sections is
+0.0026–0.0382% of advective mass on the cathode and 0.170–1.202% on the anode.
+Diffusive mass flux at the physical inlet/outlet ports is numerically zero by
+the existing flux boundary conditions. Consequently the direct port advective
+mass/momentum transport is not missing a large diffusive-mass contribution.
+These scales do not support a factor-three port pressure correction from the
+velocity-frame difference alone. They are not a rigorous bound on the pressure
+change in a coupled re-solve: transverse transport, velocity gradients and
+pressure/chemistry feedback could alter the result.
+
+Local porous pressure interpretation is more sensitive. Evaluating
+mean[mu*(U_mass-U)_z/(K*(1-s)^3)] times layer thickness on the frozen fields gives
+signed coordinate scales of +0.89 to +1.28 Pa in cathode CL, -0.12 to -0.39 Pa in
+anode CL, +0.24 to +0.30 Pa in cathode GDL and -0.11 to -0.13 Pa in anode GDL.
+These are not computed pressure changes; the required Darcy gradient correction
+would have the opposite sign, and all fields would redistribute in a re-solve.
+Point extrema near CL interfaces remain weaker comparison observables than
+properly averaged port pressure. Least-squares cell reconstruction also smooths
+thin-layer variations; the exact face-flux conversion is the stronger evidence.
+
+Rigorous future mass-average formulation
+
+Use a distinct total mass face flux F_mass and solve div(F_mass)=sum(M_i*R_i).
+Drive Newtonian channel momentum and Darcy flow with U_mass, with
+F_mass=rho_face*(U_mass dot area). Retaining the existing molar diffusion law
+for an isolated frame diagnostic, define D_mass=sum(M_i*J_i), Mbar=sum(x_i*M_i),
+and transformed molar diffusion J_i_mass=J_i-x_i*D_mass/Mbar. Then
+
+    N_i = x_i*F_mass/Mbar + J_i_mass,
+    sum(M_i*J_i_mass) = 0,
+    N_total = (F_mass-D_mass)/Mbar.
+
+Store and distinguish mass flux, convective velocity flux and total molar flux.
+Carry the same transformation into porous interfaces, inlet/outlet species
+conditions and the independent field audit; recheck heat/species enthalpy flux
+consistently. Alternatively derive the full momentum equation in the molar
+frame, including the transformed stresses and relative species momentum flux.
+Changing only continuity sources or renaming U does neither of these things.
+Do not simultaneously alter binary diffusivity laws if the purpose is to
+measure the effect of this frame correction alone.
+
+Required future checks: exact binary unequal-molecular-mass frame conversion;
+zero sum of mass-relative diffusive flux; conserved molar and mass species
+balances; uniform-composition equivalence; channel/porous interface matching;
+reacting porous slabs; CFC/IGA port pressure and current on multiple meshes.
+No such new momentum solve was performed in this audit.
+
+Primary/official sources and scope
+
+IUPAC Gold Book, mass-average velocity, DOI 10.1351/goldbook.M03711, defines
+mass- and molar-average velocities separately. Its search-index text was
+available; direct archival retrieval returned 403, recorded in source/inventory.
+https://goldbook.iupac.org/terms/view/M03711/plain
+
+COMSOL 6.4, Multicomponent Diffusion: Mixture-Averaged Approximation, distinguishes
+mass-relative diffusion and requires a common correction velocity to make its
+sum zero. This supports the frame distinction, not a particular target closure.
+https://doc.comsol.com/6.4/doc/com.comsol.help.cfd/cfd_ug_chemsptrans.11.154.html
+
+Cantera 3.2 Transport Properties separately exposes coefficients for molar
+diffusion and mass-relative diffusion. Its DustyGasTransport reference also
+shows that pressure-driven Darcy transport can be incorporated directly into
+species flux equations. Thus a porous bulk velocity cannot be assigned a frame
+solely from the appearance of Darcy's law; the full closure must be stated.
+https://cantera.org/stable/python/transport.html
+https://www.cantera.org/stable/cxx/dc/de6/classCantera_1_1DustyGasTransport.html
+
+Official COMSOL/Cantera HTML snapshots and SHA256 hashes are in source/.
+field-audit.json contains complete numerical diagnostics and input hashes.
+audit_velocity_frame.py reproduces the calculation from the saved cases.
+No production code, generated case, model parameter or CFD process was changed.

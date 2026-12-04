@@ -18,13 +18,13 @@ PATCHES = ('anodeInlet', 'anodeOutlet', 'cathodeInlet', 'cathodeOutlet',
            'anodeTerminal', 'cathodeTerminal', 'externalWalls')
 LENGTH_MM = 20.0
 PITCH_MM = 2.0
-MESH_POLICY = 'body-fitted-fixed-topology-v2'
+MESH_POLICY = 'body-fitted-fixed-topology-v3'
 # nx, cells across channel, cells across each rib, channel depth, plate,
 # GDL, catalyst layer and membrane. Counts never depend on the design.
 RESOLUTION = {
     'coarse': (20, 8, 2, 8, 4, 4, 2, 3),
-    'medium': (32, 12, 3, 12, 6, 6, 3, 4),
-    'fine': (48, 16, 4, 16, 8, 8, 4, 5),
+    'medium': (32, 12, 3, 12, 6, 6, 3, 5),
+    'fine': (48, 16, 4, 16, 8, 8, 4, 7),
 }
 
 
@@ -45,9 +45,21 @@ def analytic_channel_volume(g, electrode):
     return LENGTH_MM * (2*w0*h0 + w0*h1 + w1*h0 + 2*w1*h1) / 6 * 1e-9
 
 
-def _fractions(count, *, reverse=False, expansion=1.):
-    """Fixed smooth grading with a level-independent end-to-end ratio."""
-    weights = [expansion**(i/max(count-1, 1)) for i in range(count)]
+def _fractions(count, *, reverse=False, expansion=1., symmetric=False):
+    """Fixed positive grading, optionally symmetric about a layer's center.
+
+    For one-sided grading, expansion is the last/first cell-width ratio.
+    For symmetric grading, it is the center/interface cell-width ratio.
+    """
+    if not isinstance(count, int) or isinstance(count, bool) or count < 1:
+        raise ValueError('Grading cell count must be a positive integer')
+    if not math.isfinite(expansion) or expansion <= 0:
+        raise ValueError('Grading expansion must be finite and positive')
+    if symmetric:
+        middle = max((count-1)//2, 1)
+        weights = [expansion**(min(i, count-1-i)/middle) for i in range(count)]
+    else:
+        weights = [expansion**(i/max(count-1, 1)) for i in range(count)]
     if reverse:
         weights.reverse()
     total, values = sum(weights), [0.]
@@ -87,18 +99,21 @@ def build_geometry(g, config):
     for i in range(nx+1):
         ch = electrode_sections['cathode'][i][1]
         ah = electrode_sections['anode'][i][1]
-        intervals = [(0., cathode_interface-ch, np, True, 3.375),
-                     (cathode_interface-ch, cathode_interface, nh, False, 1.),
-                     (cathode_interface, cathode_interface+.3, ngdl, True, 2.25),
-                     (cathode_interface+.3, cathode_interface+.3129, ncl, False, 1.),
-                     (cathode_interface+.3129, cathode_interface+.4209, nmem, False, 1.),
-                     (cathode_interface+.4209, cathode_interface+.4338, ncl, False, 1.),
-                     (cathode_interface+.4338, anode_interface, ngdl, False, 2.25),
-                     (anode_interface, anode_interface+ah, nh, False, 1.),
-                     (anode_interface+ah, terminal, np, False, 3.375)]
+        # a, b, count, reverse, expansion, symmetric. The anode CL is
+        # concentrated toward PEM; PEM grading is symmetric at both CL faces.
+        intervals = [(0., cathode_interface-ch, np, True, 3.375, False),
+                     (cathode_interface-ch, cathode_interface, nh, False, 1., False),
+                     (cathode_interface, cathode_interface+.3, ngdl, True, 2.25, False),
+                     (cathode_interface+.3, cathode_interface+.3129, ncl, False, 1., False),
+                     (cathode_interface+.3129, cathode_interface+.4209, nmem, False, 8., True),
+                     (cathode_interface+.4209, cathode_interface+.4338, ncl, False, 8., False),
+                     (cathode_interface+.4338, anode_interface, ngdl, False, 2.25, False),
+                     (anode_interface, anode_interface+ah, nh, False, 1., False),
+                     (anode_interface+ah, terminal, np, False, 3.375, False)]
         z = [0.]
-        for a, b, count, reverse, expansion in intervals:
-            z.extend(a+(b-a)*f for f in _fractions(count, reverse=reverse, expansion=expansion)[1:])
+        for a, b, count, reverse, expansion, symmetric in intervals:
+            z.extend(a+(b-a)*f for f in _fractions(count, reverse=reverse,
+                expansion=expansion, symmetric=symmetric)[1:])
         z_planes.append(z)
     points = []
     for k in range(nz+1):

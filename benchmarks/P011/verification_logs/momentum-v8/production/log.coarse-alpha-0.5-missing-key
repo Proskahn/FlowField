@@ -1,0 +1,30 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2312                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _c39a0f64-20231220 OPENFOAM=2312 version=2312
+Arch   : "LSB;label=32;scalar=64"
+Exec   : /work/bin/p011Hydraulics -case /work/coarse-alpha-0.5-missing-key
+Date   : Dec 04 2026
+Time   : 16:35:19
+Host   : 03d50afdd9b3
+PID    : 222
+I/O    : uncollated
+Case   : /work/coarse-alpha-0.5-missing-key
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+HYDRAULICS iteration=20 change=0.0004192116684764335 momentum=0.0001158486321061426 gas=1.849429057284684e-12
+HYDRAULICS iteration=40 change=3.376460315133111e-06 momentum=6.929870538250701e-07 gas=1.770583219435058e-12
+HYDRAULICS iteration=60 change=3.338900375373546e-08 momentum=6.202518866102675e-09 gas=1.768104381808269e-12
+HYDRAULICS result dp=4.725292701160519 interior gradient=216.2415691191599 exact gradient=228.2224786159917 converged=1

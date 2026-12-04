@@ -1,0 +1,31 @@
+--- production/Gas.H
++++ test-only/Gas.H
+@@ -5,7 +5,7 @@
+  label nc=mesh.nCells(),nch=0,nf=faces.size();labelList node(nc,-1);forAll(mat,c)if(channel(c))node[c]=nch++;
+  std::vector<Triplet> trip;Vec diagonal=Vec::Zero(nch);std::array<Vec,3> rhs;
+  for(auto& b:rhs)b=Vec::Zero(nch);
+- auto inletU=[&](const Face& f){return -f.normal*feed(f.o)/(par("outlet_pressure")/(RGAS*par("temperature_K"))*inletArea(f.patch));};
++ auto inletU=[&](const Face& f){return -f.normal*(feed(f.o)*hydraulicInletWeight(f,mesh))/(par("outlet_pressure")/(RGAS*par("temperature_K"))*inletArea(f.patch));};
+  boolList velocityFixed(nf,false);std::array<scalarField,3> velocityBC,velocityCorrection;std::array<vectorField,3> gradU;
+  for(int d=0;d<3;d++){velocityBC[d].setSize(nf,0);velocityCorrection[d].setSize(nf,0);}
+  for(label i=0;i<nf;i++){const auto& f=faces[i];bool co=channel(f.o),cn=f.n>=0&&channel(f.n);
+@@ -39,8 +39,8 @@
+  for(label i=0;i<nf;i++){const auto& f=faces[i];bool go=gas(f.o),gn=f.n>=0&&gas(f.n);
+   if(go!=gn){label c=go?f.o:f.n;if(c>=0&&gas(c))normal[i]=(H[c]&f.normal)/rAU[c];}
+   if(!go||(f.n>=0&&!gn)||f.kind==3)continue;
+-  label a=gasNode[f.o];if(f.kind==1){baseRhs[a]+=feed(f.o)*f.area/inletArea(f.patch);
+-   normal[i]+=feed(f.o)/(inletArea(f.patch)*faceC(f)*rAU[f.o]);continue;}
++  label a=gasNode[f.o];if(f.kind==1){baseRhs[a]+=(feed(f.o)*hydraulicInletWeight(f,mesh))*f.area/inletArea(f.patch);
++   normal[i]+=(feed(f.o)*hydraulicInletWeight(f,mesh))/(inletArea(f.patch)*faceC(f)*rAU[f.o]);continue;}
+   if(f.kind==2)pressureFixed[i]=true;
+   scalar ro=f.dO/rAU[f.o],rn=f.n>=0?f.dN/rAU[f.n]:0;
+   coeff[i]=faceC(f)*f.area/(ro+rn);hf[i]=coeff[i]*(ro*(H[f.o]&f.normal)+(f.n>=0?rn*(H[f.n]&f.normal):0));
+@@ -60,7 +60,7 @@
+   answer=.7*answer+.3*previous;forAll(mat,c)if(gas(c))p[c]=answer[gasNode[c]];
+  }
+  for(label i=0;i<nf;i++){const auto& f=faces[i];gasQ[i]=0;bool active=gas(f.o)&&(f.n<0||gas(f.n));
+-  if(active){if(f.kind==1)gasQ[i]=-feed(f.o)*f.area/inletArea(f.patch);
++  if(active){if(f.kind==1)gasQ[i]=-(feed(f.o)*hydraulicInletWeight(f,mesh))*f.area/inletArea(f.patch);
+    else if(f.kind!=3)gasQ[i]=coeff[i]*(p[f.o]-(f.n>=0?p[f.n]:0))+hf[i]+pressureCorrection[i];}
+   if(f.patch>=0&&gas(f.o))p.boundaryFieldRef()[f.patch][f.index]=f.kind==2?0:p[f.o]+(gradP[f.o]&f.tO)+f.dO*normal[i];
+  }

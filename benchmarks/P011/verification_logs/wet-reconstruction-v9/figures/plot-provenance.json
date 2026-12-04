@@ -1,0 +1,124 @@
+{
+  "report": "/Users/zhuang/FlowField/benchmarks/P011/verification_logs/wet-reconstruction-v9/report.json",
+  "report_sha256": "2f282a3aac88dcdaeac84c345ee82423c2be4f925302887326c6552a6fc5cdc2",
+  "generator": "/Users/zhuang/FlowField/scripts/plot_p011_reconstruction.py",
+  "generator_sha256": "7bae9c4190151128b51ac28d901b48d4eac9635bd9f6140a84044ad107143355",
+  "python_version": "3.13.12",
+  "matplotlib_version": "3.11.2",
+  "source_doi": "10.1016/j.renene.2026.125531",
+  "published_values": {
+    "CFC": {
+      "current_density_A_cm2": 1.2021,
+      "pressure_drop_Pa": 14.23,
+      "cathode_channel_max_water_concentration_mol_m3": 18.497,
+      "cathode_channel_min_oxygen_concentration_mol_m3": 1.441
+    },
+    "IGA": {
+      "current_density_A_cm2": 1.4307,
+      "pressure_drop_Pa": 16.05,
+      "cathode_channel_max_water_concentration_mol_m3": 18.512,
+      "cathode_channel_min_oxygen_concentration_mol_m3": 1.093
+    }
+  },
+  "report_paper_validated": false,
+  "report_calibration_performed": false,
+  "water_comparison": "Computed vapor; source calls water liquid without a phase conversion. Phase equivalence is unresolved.",
+  "uncertainty_bands_drawn": false,
+  "refinement_figure": {
+    "expected_cases": [
+      [
+        "default",
+        "CFC",
+        "coarse"
+      ],
+      [
+        "default",
+        "CFC",
+        "medium"
+      ],
+      [
+        "default",
+        "CFC",
+        "fine"
+      ],
+      [
+        "default",
+        "IGA",
+        "coarse"
+      ],
+      [
+        "default",
+        "IGA",
+        "medium"
+      ],
+      [
+        "default",
+        "IGA",
+        "fine"
+      ]
+    ],
+    "missing_cases": [],
+    "complete": true
+  },
+  "closure_figure": {
+    "variants": [
+      "default",
+      "all-wet-conductivity",
+      "ideal-wet-net0",
+      "ideal-wet-net02"
+    ],
+    "expected_cases": [
+      [
+        "default",
+        "CFC",
+        "coarse"
+      ],
+      [
+        "default",
+        "IGA",
+        "coarse"
+      ],
+      [
+        "all-wet-conductivity",
+        "CFC",
+        "coarse"
+      ],
+      [
+        "all-wet-conductivity",
+        "IGA",
+        "coarse"
+      ],
+      [
+        "ideal-wet-net0",
+        "CFC",
+        "coarse"
+      ],
+      [
+        "ideal-wet-net0",
+        "IGA",
+        "coarse"
+      ],
+      [
+        "ideal-wet-net02",
+        "CFC",
+        "coarse"
+      ],
+      [
+        "ideal-wet-net02",
+        "IGA",
+        "coarse"
+      ]
+    ],
+    "missing_cases": [],
+    "complete": true
+  },
+  "figures_sha256": {
+    "coarse-closure-comparison.pdf": "bb2a91dc821d4f3c7104d7a5e6477a634e94e3d7b09448d3b9362f11189370ad",
+    "coarse-closure-comparison.png": "3f28d9417a4cd521c8cf5b5371f18fc038f1bfbbda6489e67cc49097533857de",
+    "default-mesh-comparison.pdf": "3332273c51c676f9e467b05375e5a99d9b0baeccaddd02ca4607c14f2f7eb3bd",
+    "default-mesh-comparison.png": "39b8d76a726d808000a7621d8d422dad35e07de16144a723b2f910c1a65c6d36"
+  },
+  "excluded_observation_labels": [
+    "default-GA-medium"
+  ]
+}

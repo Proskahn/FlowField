@@ -1,0 +1,120 @@
+{
+  "purpose": "Independent fully wetted membrane and pressure-definition reconstruction. No fit to paper targets.",
+  "default": "PEM hydrated conductivity with conservative multiphase water transport",
+  "diagnostic_variants": {
+    "all-wet-conductivity": "Extends prescribed hydrated conductivity to CL ionomer; not an established target input.",
+    "ideal-wet-net0": "Prescribed hydrated ionomer state; all product water as vapor; zero NET crossover boundary case.",
+    "ideal-wet-net02": "Same with NET crossover 0.2 molecules/proton; literature sensitivity, not recovered author coefficient."
+  },
+  "cases": [
+    {
+      "label": "default-CFC-coarse",
+      "variant": "default",
+      "design": "CFC",
+      "mesh": "coarse",
+      "directory": "runs/p011-wet-reconstruction-v9-20261204/default-CFC-coarse"
+    },
+    {
+      "label": "default-IGA-coarse",
+      "variant": "default",
+      "design": "IGA",
+      "mesh": "coarse",
+      "directory": "runs/p011-wet-reconstruction-v9-20261204/default-IGA-coarse"
+    },
+    {
+      "label": "all-wet-conductivity-CFC-coarse",
+      "variant": "all-wet-conductivity",
+      "design": "CFC",
+      "mesh": "coarse",
+      "directory": "runs/p011-wet-reconstruction-v9-20261204/all-wet-conductivity-CFC-coarse"
+    },
+    {
+      "label": "all-wet-conductivity-IGA-coarse",
+      "variant": "all-wet-conductivity",
+      "design": "IGA",
+      "mesh": "coarse",
+      "directory": "runs/p011-wet-reconstruction-v9-20261204/all-wet-conductivity-IGA-coarse"
+    },
+    {
+      "label": "ideal-wet-net0-CFC-coarse",
+      "variant": "ideal-wet-net0",
+      "design": "CFC",
+      "mesh": "coarse",
+      "directory": "runs/p011-wet-reconstruction-v9-20261204/ideal-wet-net0-CFC-coarse"
+    },
+    {
+      "label": "ideal-wet-net0-IGA-coarse",
+      "variant": "ideal-wet-net0",
+      "design": "IGA",
+      "mesh": "coarse",
+      "directory": "runs/p011-wet-reconstruction-v9-20261204/ideal-wet-net0-IGA-coarse"
+    },
+    {
+      "label": "ideal-wet-net02-CFC-coarse",
+      "variant": "ideal-wet-net02",
+      "design": "CFC",
+      "mesh": "coarse",
+      "directory": "runs/p011-wet-reconstruction-v9-20261204/ideal-wet-net02-CFC-coarse"
+    },
+    {
+      "label": "ideal-wet-net02-IGA-coarse",
+      "variant": "ideal-wet-net02",
+      "design": "IGA",
+      "mesh": "coarse",
+      "directory": "runs/p011-wet-reconstruction-v9-20261204/ideal-wet-net02-IGA-coarse"
+    },
+    {
+      "label": "default-CFC-medium",
+      "variant": "default",
+      "design": "CFC",
+      "mesh": "medium",
+      "directory": "runs/p011-wet-reconstruction-v9-20261204/default-CFC-medium"
+    },
+    {
+      "label": "default-IGA-medium",
+      "variant": "default",
+      "design": "IGA",
+      "mesh": "medium",
+      "directory": "runs/p011-wet-reconstruction-v9-20261204/default-IGA-medium"
+    },
+    {
+      "label": "default-GA-medium",
+      "variant": "default",
+      "design": "GA",
+      "mesh": "medium",
+      "directory": "runs/p011-wet-reconstruction-v9-20261204/default-GA-medium"
+    },
+    {
+      "label": "default-CFC-fine",
+      "variant": "default",
+      "design": "CFC",
+      "mesh": "fine",
+      "directory": "runs/p011-wet-reconstruction-v9-20261204/default-CFC-fine"
+    },
+    {
+      "label": "default-IGA-fine",
+      "variant": "default",
+      "design": "IGA",
+      "mesh": "fine",
+      "directory": "runs/p011-wet-reconstruction-v9-20261204/default-IGA-fine"
+    }
+  ],
+  "configurations": {
+    "all-wet-conductivity": {
+      "path": "benchmarks/P011/configs/v9/all-wet-conductivity.json",
+      "sha256": "dc9d455b79174783154c602cf5b431fdf76c2e283d15e6679983c24a210738ab"
+    },
+    "default": {
+      "path": "benchmarks/P011/configs/v9/default.json",
+      "sha256": "37ed100c9a1ff6ef9e33e79ab1160b7a5a868c27554f886c378f0700080cf5d0"
+    },
+    "ideal-wet-net0": {
+      "path": "benchmarks/P011/configs/v9/ideal-wet-net0.json",
+      "sha256": "7b3fe3ad125f2532c8a0a8ff9e8834de6dec32f2bf007ddb47f68ef8863c34b7"
+    },
+    "ideal-wet-net02": {
+      "path": "benchmarks/P011/configs/v9/ideal-wet-net02.json",
+      "sha256": "0556f4d3dc0f4a8f9e1cf2deda0fe3daa132efa6a375d3b36765ae8e9e318c26"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2312                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _c39a0f64-20231220 OPENFOAM=2312 version=2312
+Arch   : "LSB;label=32;scalar=64"
+Exec   : /work/bin/p011Hydraulics -case /work/production-medium
+Date   : Dec 04 2026
+Time   : 14:50:08
+Host   : 1f707d2a7f0e
+PID    : 222
+I/O    : uncollated
+Case   : /work/production-medium
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+HYDRAULICS iteration=20 change=0.002408412050773192 momentum=0.0009969394151699009 gas=6.380225377719209e-12
+HYDRAULICS iteration=40 change=0.0001395359805986501 momentum=3.647160182430964e-05 gas=3.143879416826338e-12
+HYDRAULICS iteration=60 change=1.024520940624042e-05 momentum=2.284728671929791e-06 gas=3.27378429759259e-12
+HYDRAULICS iteration=80 change=8.273077773775135e-07 momentum=1.663733605692857e-07 gas=3.190764642641894e-12
+HYDRAULICS iteration=100 change=7.02537965011235e-08 momentum=1.325666238803113e-08 gas=3.156270909405111e-12
+HYDRAULICS iteration=120 change=6.142518623757742e-09 momentum=1.109155130533631e-09 gas=3.10705874385603e-12
+HYDRAULICS result dp=4.965480967049594 interior gradient=222.7055645455093 exact gradient=228.2224786159917 converged=1

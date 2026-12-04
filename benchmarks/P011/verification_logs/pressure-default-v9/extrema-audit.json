@@ -1,0 +1,1394 @@
+{
+  "scope": "Read-only default v9 pressure-observable audit; not a new CFD run.",
+  "production_changes": false,
+  "paper_validated": false,
+  "source_definitions": "Li2026 Eq19 explicitly uses cathode pressure drop in pressure times inlet volume flow. Fig6 writes Delta-p-c. Xia2021 Eq28 likewise uses cathode pressure difference times cathode inlet flow.",
+  "interpretation": "A pressure range mixing the cathode maximum and anode minimum spans separate gas domains. It is an observable hypothesis for undocumented postprocessing, not cathode inlet-to-outlet pumping loss, and is not adopted as the objective.",
+  "gauge_caveat": "A common pressure offset cancels in a range; however, cathode and anode gas pressure solves are disconnected and each has its own outlet reference. Cross-electrode ranges depend on their relative reference. Separate port pressure differences are invariant under independent constant offsets to either gas domain.",
+  "parser_note": "The original generic range omitted anode ports but retained all anode gas cells. This supplement checks all four ports explicitly; numerical changes are reported per case.",
+  "input_sha256": {
+    "pressure-reconstruction.json": "10be5fc1c21559ce23fb453db7a0874c78133879bcdff2c76de3a649618a4a4e"
+  },
+  "script_sha256": "d3252302db07945abaee6898627a296c0e1599dafa7af02688485e6ac4f36423",
+  "cases": [
+    {
+      "label": "default-CFC-coarse",
+      "iteration": 397,
+      "geometry": "CFC",
+      "model_revision": "tapered-pemfc-two-phase-v9",
+      "configuration": {
+        "membrane_conductivity_model": "saturated_vapor",
+        "water_transport_model": "conservative_multiphase",
+        "net_water_transport_coefficient": 0.2
+      },
+      "current_density_A_cm2": 0.9730360852198748,
+      "paper_reference": {
+        "j_A_cm2": 1.2021,
+        "dp_Pa": 14.23
+      },
+      "current_error_percent": -19.05531276766701,
+      "valid_cathode_port_drop_Pa": 4.702685167069369,
+      "both_electrode_range_error_against_paper_cathode_drop_percent": -14.213163725699939,
+      "field_regions": {
+        "cathode_channel": {
+          "min_Pa": 0.10394649622787,
+          "max_Pa": 4.4960755108367,
+          "min_cell": 2699,
+          "max_cell": 2680,
+          "min_location_m": [
+            0.019499999999999993,
+            0.0005625,
+            0.0014375
+          ],
+          "max_location_m": [
+            0.0005000000000000001,
+            0.0005625000000000001,
+            0.0014375000000000002
+          ]
+        },
+        "cathode_GDL": {
+          "min_Pa": -0.37408862913262,
+          "max_Pa": 5.5042790092597,
+          "min_cell": 2899,
+          "max_cell": 3800,
+          "min_location_m": [
+            0.019499999999999997,
+            0.000125,
+            0.0015537639370819998
+          ],
+          "max_location_m": [
+            0.0005,
+            0.0016250000000000001,
+            0.0017761049168524496
+          ]
+        },
+        "cathode_CL": {
+          "min_Pa": -0.77447561214679,
+          "max_Pa": 8.5317197437761,
+          "min_cell": 4319,
+          "max_cell": 4120,
+          "min_location_m": [
+            0.019499999999999997,
+            0.001875,
+            0.0018096750000000002
+          ],
+          "max_location_m": [
+            0.0005,
+            0.0005625000000000001,
+            0.001809675
+          ]
+        },
+        "anode_CL": {
+          "min_Pa": -3.6757470580568,
+          "max_Pa": -0.88038821029263,
+          "min_cell": 5040,
+          "max_cell": 5519,
+          "min_location_m": [
+            0.0005,
+            0.000125,
+            0.0019241249999999996
+          ],
+          "max_location_m": [
+            0.019499999999999993,
+            0.0018749999999999997,
+            0.0019305749999999997
+          ]
+        },
+        "anode_GDL": {
+          "min_Pa": -1.0982662544992,
+          "max_Pa": 0.46116439746877,
+          "min_cell": 5520,
+          "max_cell": 6340,
+          "min_location_m": [
+            0.0004999999999999999,
+            0.000125,
+            0.0019576950831475502
+          ],
+          "max_location_m": [
+            0.0004999999999999999,
+            0.0009375,
+            0.0021800360629179996
+          ]
+        },
+        "anode_channel": {
+          "min_Pa": 0.0071573004015568,
+          "max_Pa": 0.60260363137524,
+          "min_cell": 6679,
+          "max_cell": 8200,
+          "min_location_m": [
+            0.019499999999999997,
+            0.0014375000000000002,
+            0.0022963
+          ],
+          "max_location_m": [
+            0.0005,
+            0.0005625,
+            0.0031713
+          ]
+        }
+      },
+      "range_observables": {
+        "cathode": {
+          "minimum": {
+            "p_Pa": -0.77447561214679,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.019499999999999997,
+              0.001875,
+              0.0018096750000000002
+            ]
+          },
+          "maximum": {
+            "p_Pa": 8.5317197437761,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.0005,
+              0.0005625000000000001,
+              0.001809675
+            ]
+          },
+          "range_Pa": 9.306195355922888
+        },
+        "anode": {
+          "minimum": {
+            "p_Pa": -3.6757470580568,
+            "region": "anode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.0005,
+              0.000125,
+              0.0019241249999999996
+            ]
+          },
+          "maximum": {
+            "p_Pa": 0.83366390344922,
+            "region": "anodeInlet",
+            "support": "boundary_face",
+            "location_m": [
+              0.0,
+              0.0005625,
+              0.0031713
+            ]
+          },
+          "range_Pa": 4.5094109615060205
+        },
+        "both_electrodes": {
+          "minimum": {
+            "p_Pa": -3.6757470580568,
+            "region": "anode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.0005,
+              0.000125,
+              0.0019241249999999996
+            ]
+          },
+          "maximum": {
+            "p_Pa": 8.5317197437761,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.0005,
+              0.0005625000000000001,
+              0.001809675
+            ]
+          },
+          "range_Pa": 12.207466801832899
+        }
+      },
+      "extraction_note": "The generic diagnostic included both electrode cell values and cathode ports. This audit explicitly also includes both anode ports.",
+      "added_anode_ports_change_range_Pa": 0.0,
+      "input_sha256": {
+        "case.json": "f7d515715eb90d28dbb65c55b4af2cb8177bf6a075bf7936bbe03dad09232605",
+        "design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+        "history.csv": "80ef7c0b2d65b1816e44d2b5cc7949615805d4e3d10576ac1eee82013954ff3f",
+        "p": "8e909d967a4f897dcc54e03c0d8c329cbdedec3151bf8a87f26eb30adf67f1cc",
+        "material": "e5da0c29752ba337337d55f446d11eae45552c55df6ec74b649582e5c0b151bc"
+      }
+    },
+    {
+      "label": "default-CFC-medium",
+      "iteration": 402,
+      "geometry": "CFC",
+      "model_revision": "tapered-pemfc-two-phase-v9",
+      "configuration": {
+        "membrane_conductivity_model": "saturated_vapor",
+        "water_transport_model": "conservative_multiphase",
+        "net_water_transport_coefficient": 0.2
+      },
+      "current_density_A_cm2": 1.02515241424605,
+      "paper_reference": {
+        "j_A_cm2": 1.2021,
+        "dp_Pa": 14.23
+      },
+      "current_error_percent": -14.71987236951584,
+      "valid_cathode_port_drop_Pa": 4.914358563636682,
+      "both_electrode_range_error_against_paper_cathode_drop_percent": -8.605195270763877,
+      "field_regions": {
+        "cathode_channel": {
+          "min_Pa": 0.065350093270255,
+          "max_Pa": 4.7534184091094,
+          "min_cell": 10271,
+          "max_cell": 10240,
+          "min_location_m": [
+            0.0196875,
+            0.00145833333333335,
+            0.00145833333333335
+          ],
+          "max_location_m": [
+            0.00031249999999999995,
+            0.0014583333333333503,
+            0.0014583333333333503
+          ]
+        },
+        "cathode_GDL": {
+          "min_Pa": -0.4524952924715,
+          "max_Pa": 5.813298024717,
+          "min_cell": 13823,
+          "max_cell": 13280,
+          "min_location_m": [
+            0.019687499999999997,
+            0.00191666666666665,
+            0.0017839556496462496
+          ],
+          "max_location_m": [
+            0.00031250000000000006,
+            0.00025,
+            0.00178395564964625
+          ]
+        },
+        "cathode_CL": {
+          "min_Pa": -1.3669687706049,
+          "max_Pa": 8.9973792384531,
+          "min_cell": 15007,
+          "max_cell": 15104,
+          "min_location_m": [
+            0.019687499999999997,
+            8.333333333333497e-05,
+            0.0018107499999999999
+          ],
+          "max_location_m": [
+            0.00031249999999999995,
+            0.0006249999999999999,
+            0.0018107499999999996
+          ]
+        },
+        "anode_CL": {
+          "min_Pa": -4.0081014745172,
+          "max_Pa": -0.6746107075229,
+          "min_cell": 17888,
+          "max_cell": 19583,
+          "min_location_m": [
+            0.00031249999999999995,
+            0.00025,
+            0.00192305
+          ],
+          "max_location_m": [
+            0.0196875,
+            0.0019166666666666496,
+            0.00193165
+          ]
+        },
+        "anode_GDL": {
+          "min_Pa": -1.1393183647422,
+          "max_Pa": 0.52278484447224,
+          "min_cell": 19584,
+          "max_cell": 22752,
+          "min_location_m": [
+            0.0003125,
+            8.3333333333335e-05,
+            0.0019498443503537502
+          ],
+          "max_location_m": [
+            0.00031249999999999995,
+            0.00104166666666665,
+            0.0021977002117040496
+          ]
+        },
+        "anode_channel": {
+          "min_Pa": 0.0028458518595512,
+          "max_Pa": 0.63041843299438,
+          "min_cell": 23167,
+          "max_cell": 29824,
+          "min_location_m": [
+            0.0196875,
+            0.000541666666666665,
+            0.0022754666666666506
+          ],
+          "max_location_m": [
+            0.00031249999999999995,
+            0.0014583333333333503,
+            0.0031921333333333507
+          ]
+        }
+      },
+      "range_observables": {
+        "cathode": {
+          "minimum": {
+            "p_Pa": -1.3669687706049,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.019687499999999997,
+              8.333333333333497e-05,
+              0.0018107499999999999
+            ]
+          },
+          "maximum": {
+            "p_Pa": 8.9973792384531,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.00031249999999999995,
+              0.0006249999999999999,
+              0.0018107499999999996
+            ]
+          },
+          "range_Pa": 10.364348009058
+        },
+        "anode": {
+          "minimum": {
+            "p_Pa": -4.0081014745172,
+            "region": "anode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.00031249999999999995,
+              0.00025,
+              0.00192305
+            ]
+          },
+          "maximum": {
+            "p_Pa": 0.96305923075371,
+            "region": "anodeInlet",
+            "support": "boundary_face",
+            "location_m": [
+              0.0,
+              0.0014583333333333499,
+              0.0031921333333333503
+            ]
+          },
+          "range_Pa": 4.9711607052709095
+        },
+        "both_electrodes": {
+          "minimum": {
+            "p_Pa": -4.0081014745172,
+            "region": "anode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.00031249999999999995,
+              0.00025,
+              0.00192305
+            ]
+          },
+          "maximum": {
+            "p_Pa": 8.9973792384531,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.00031249999999999995,
+              0.0006249999999999999,
+              0.0018107499999999996
+            ]
+          },
+          "range_Pa": 13.0054807129703
+        }
+      },
+      "extraction_note": "The generic diagnostic included both electrode cell values and cathode ports. This audit explicitly also includes both anode ports.",
+      "added_anode_ports_change_range_Pa": 0.0,
+      "input_sha256": {
+        "case.json": "c6a068514d869be331d9bb3388da5317f56b01ed4f4dabd240fb8a1ff313445a",
+        "design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+        "history.csv": "dd40a9aa1d6f81ecb34a67c0e3c4e144ffb866978bc386968a6484df307bd14c",
+        "p": "b0f1134ad7c17c993ccbca657975a3bdde3599828f7c6e3aeb74c4df8e623fa9",
+        "material": "474ddf550ab9a16d3709235536c7dacc0e29ef359452924b627f6cbb387ea219"
+      }
+    },
+    {
+      "label": "default-CFC-fine",
+      "iteration": 408,
+      "geometry": "CFC",
+      "model_revision": "tapered-pemfc-two-phase-v9",
+      "configuration": {
+        "membrane_conductivity_model": "saturated_vapor",
+        "water_transport_model": "conservative_multiphase",
+        "net_water_transport_coefficient": 0.2
+      },
+      "current_density_A_cm2": 1.0509084562603,
+      "paper_reference": {
+        "j_A_cm2": 1.2021,
+        "dp_Pa": 14.23
+      },
+      "current_error_percent": -12.577285062781796,
+      "valid_cathode_port_drop_Pa": 4.985308194730136,
+      "both_electrode_range_error_against_paper_cathode_drop_percent": -4.325649960811662,
+      "field_regions": {
+        "cathode_channel": {
+          "min_Pa": 0.042951510442758,
+          "max_Pa": 4.8868459661147,
+          "min_cell": 26735,
+          "max_cell": 27408,
+          "min_location_m": [
+            0.019791666666666496,
+            0.0005312499999999999,
+            0.0014687500000000002
+          ],
+          "max_location_m": [
+            0.00020833333333333497,
+            0.0014687500000000002,
+            0.0014687500000000002
+          ]
+        },
+        "cathode_GDL": {
+          "min_Pa": -0.50027943313483,
+          "max_Pa": 5.9476951153615,
+          "min_cell": 36863,
+          "max_cell": 36720,
+          "min_location_m": [
+            0.019791666666666503,
+            0.0019375,
+            0.0017879296466064
+          ],
+          "max_location_m": [
+            0.000208333333333335,
+            0.0016875,
+            0.0017879296466064
+          ]
+        },
+        "cathode_CL": {
+          "min_Pa": -1.5679830027461,
+          "max_Pa": 9.358566129129,
+          "min_cell": 41471,
+          "max_cell": 41088,
+          "min_location_m": [
+            0.019791666666666503,
+            0.0019375000000000009,
+            0.0018112875000000006
+          ],
+          "max_location_m": [
+            0.000208333333333335,
+            0.0012812499999999998,
+            0.0018112874999999997
+          ]
+        },
+        "anode_CL": {
+          "min_Pa": -4.2558938814475,
+          "max_Pa": -0.59579257229007,
+          "min_cell": 48192,
+          "max_cell": 50735,
+          "min_location_m": [
+            0.00020833333333333503,
+            0.0015625,
+            0.0019225125000000003
+          ],
+          "max_location_m": [
+            0.0197916666666665,
+            6.25e-05,
+            0.0019321874999999997
+          ]
+        },
+        "anode_GDL": {
+          "min_Pa": -1.1635633301238,
+          "max_Pa": 0.55331838304345,
+          "min_cell": 52944,
+          "max_cell": 60432,
+          "min_location_m": [
+            0.00020833333333333497,
+            0.0019374999999999998,
+            0.0019458703533935997
+          ],
+          "max_location_m": [
+            0.000208333333333335,
+            0.0009687499999999999,
+            0.0022066417048644
+          ]
+        },
+        "anode_channel": {
+          "min_Pa": 0.00048187277645205,
+          "max_Pa": 0.64682915414672,
+          "min_cell": 61295,
+          "max_cell": 79248,
+          "min_location_m": [
+            0.0197916666666665,
+            0.0005312499999999999,
+            0.0022650500000000002
+          ],
+          "max_location_m": [
+            0.00020833333333333497,
+            0.0014687500000000002,
+            0.00320255
+          ]
+        }
+      },
+      "range_observables": {
+        "cathode": {
+          "minimum": {
+            "p_Pa": -1.5679830027461,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.019791666666666503,
+              0.0019375000000000009,
+              0.0018112875000000006
+            ]
+          },
+          "maximum": {
+            "p_Pa": 9.358566129129,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.000208333333333335,
+              0.0012812499999999998,
+              0.0018112874999999997
+            ]
+          },
+          "range_Pa": 10.9265491318751
+        },
+        "anode": {
+          "minimum": {
+            "p_Pa": -4.2558938814475,
+            "region": "anode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.00020833333333333503,
+              0.0015625,
+              0.0019225125000000003
+            ]
+          },
+          "maximum": {
+            "p_Pa": 1.0450182117789,
+            "region": "anodeInlet",
+            "support": "boundary_face",
+            "location_m": [
+              0.0,
+              0.00146875,
+              0.00320255
+            ]
+          },
+          "range_Pa": 5.3009120932264
+        },
+        "both_electrodes": {
+          "minimum": {
+            "p_Pa": -4.2558938814475,
+            "region": "anode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.00020833333333333503,
+              0.0015625,
+              0.0019225125000000003
+            ]
+          },
+          "maximum": {
+            "p_Pa": 9.358566129129,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.000208333333333335,
+              0.0012812499999999998,
+              0.0018112874999999997
+            ]
+          },
+          "range_Pa": 13.6144600105765
+        }
+      },
+      "extraction_note": "The generic diagnostic included both electrode cell values and cathode ports. This audit explicitly also includes both anode ports.",
+      "added_anode_ports_change_range_Pa": 0.0,
+      "input_sha256": {
+        "case.json": "5325d30880edb0bc4a9bb05688a586e2093d18717492f1aef8848447a613f938",
+        "design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+        "history.csv": "7a65800b677e01a5938c55744adf482185819640a9c3b78398273991300b4140",
+        "p": "e1e9fdbed0e2af57c60b8f00d9a8e7b3333ba7ece926bc73c2988465a4809984",
+        "material": "d947e7ea90869758b4ca66acebdf20b6a3fc761a623a768b4d3792a893656c0b"
+      }
+    },
+    {
+      "label": "default-IGA-coarse",
+      "iteration": 390,
+      "geometry": "IGA",
+      "model_revision": "tapered-pemfc-two-phase-v9",
+      "configuration": {
+        "membrane_conductivity_model": "saturated_vapor",
+        "water_transport_model": "conservative_multiphase",
+        "net_water_transport_coefficient": 0.2
+      },
+      "current_density_A_cm2": 1.07063571593365,
+      "paper_reference": {
+        "j_A_cm2": 1.4307,
+        "dp_Pa": 16.05
+      },
+      "current_error_percent": -25.16700105307543,
+      "valid_cathode_port_drop_Pa": 5.979762320155326,
+      "both_electrode_range_error_against_paper_cathode_drop_percent": -11.722580796041749,
+      "field_regions": {
+        "cathode_channel": {
+          "min_Pa": 0.15300733604381,
+          "max_Pa": 5.7361296839494,
+          "min_cell": 2839,
+          "max_cell": 2820,
+          "min_location_m": [
+            0.01949985215622807,
+            0.0017021537722546496,
+            0.0012134672713072674
+          ],
+          "max_location_m": [
+            0.0005001478437718829,
+            0.0015845337277453503,
+            0.0012056240714623826
+          ]
+        },
+        "cathode_GDL": {
+          "min_Pa": 0.17762471218463,
+          "max_Pa": 6.8158764052498,
+          "min_cell": 3079,
+          "max_cell": 3600,
+          "min_location_m": [
+            0.019500755460429516,
+            0.0016831770159228578,
+            0.001305706597672942
+          ],
+          "max_location_m": [
+            0.0004987364475062686,
+            0.00010893410914766261,
+            0.001528714447315556
+          ]
+        },
+        "cathode_CL": {
+          "min_Pa": 1.1768666730524,
+          "max_Pa": 9.630504308696,
+          "min_cell": 3979,
+          "max_cell": 4080,
+          "min_location_m": [
+            0.019500806677510862,
+            0.0010848700825147322,
+            0.0015556683678766606
+          ],
+          "max_location_m": [
+            0.0004987824543629801,
+            0.00011207108054660758,
+            0.0015621233524943394
+          ]
+        },
+        "anode_CL": {
+          "min_Pa": -4.5380214735393,
+          "max_Pa": -0.86309736168825,
+          "min_cell": 5040,
+          "max_cell": 5397,
+          "min_location_m": [
+            0.0004989215414785633,
+            0.00012281752380883067,
+            0.001676573098315962
+          ],
+          "max_location_m": [
+            0.017500862590855516,
+            0.0009232028759520232,
+            0.0016830181680814863
+          ]
+        },
+        "anode_GDL": {
+          "min_Pa": -1.6648952352587,
+          "max_Pa": 0.41545937766425,
+          "min_cell": 5520,
+          "max_cell": 6340,
+          "min_location_m": [
+            0.0004989578335028577,
+            0.0001259827232966082,
+            0.0017102824031576054
+          ],
+          "max_location_m": [
+            0.0005011999855290298,
+            0.0009483806143731645,
+            0.0019316044427741138
+          ]
+        },
+        "anode_channel": {
+          "min_Pa": 0.0056334866799564,
+          "max_Pa": 0.59554814485337,
+          "min_cell": 6539,
+          "max_cell": 8200,
+          "min_location_m": [
+            0.01949972579868946,
+            0.0005593732785679584,
+            0.002048406957208194
+          ],
+          "max_location_m": [
+            0.0005002742013105969,
+            0.0006566267214320414,
+            0.0031827576914305214
+          ]
+        }
+      },
+      "range_observables": {
+        "cathode": {
+          "minimum": {
+            "p_Pa": 0.0,
+            "region": "cathodeOutlet",
+            "support": "boundary_face",
+            "location_m": [
+              0.02,
+              0.00029475000000000004,
+              0.00067086976532291
+            ]
+          },
+          "maximum": {
+            "p_Pa": 9.630504308696,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.0004987824543629801,
+              0.00011207108054660758,
+              0.0015621233524943394
+            ]
+          },
+          "range_Pa": 9.630504308696
+        },
+        "anode": {
+          "minimum": {
+            "p_Pa": -4.5380214735393,
+            "region": "anode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.0004989215414785633,
+              0.00012281752380883067,
+              0.001676573098315962
+            ]
+          },
+          "maximum": {
+            "p_Pa": 0.85135265452507,
+            "region": "anodeInlet",
+            "support": "boundary_face",
+            "location_m": [
+              0.0,
+              0.0013408125,
+              0.0031897114297332503
+            ]
+          },
+          "range_Pa": 5.38937412806437
+        },
+        "both_electrodes": {
+          "minimum": {
+            "p_Pa": -4.5380214735393,
+            "region": "anode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.0004989215414785633,
+              0.00012281752380883067,
+              0.001676573098315962
+            ]
+          },
+          "maximum": {
+            "p_Pa": 9.630504308696,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.0004987824543629801,
+              0.00011207108054660758,
+              0.0015621233524943394
+            ]
+          },
+          "range_Pa": 14.1685257822353
+        }
+      },
+      "extraction_note": "The generic diagnostic included both electrode cell values and cathode ports. This audit explicitly also includes both anode ports.",
+      "added_anode_ports_change_range_Pa": 0.0,
+      "input_sha256": {
+        "case.json": "355a3eb970fa2060192caef88a6a5c5cefcf146bf9ec0e51effe427fdc80ca7d",
+        "design.json": "2115f44a9598df581cc964a8fb780680449ab65666bc07f7dc37c3569c550cfb",
+        "history.csv": "0937105c75839cad0796228c4f9df44d3620693fa543d6eea5c196c7574f2551",
+        "p": "ec1d82566bc7cca176780ab1147b6a3a75306dc679210c96e9affef6f0dae606",
+        "material": "7ac1a55d3819022014edb13818a93708f136232744114972d673669e24d97b66"
+      }
+    },
+    {
+      "label": "default-IGA-medium",
+      "iteration": 365,
+      "geometry": "IGA",
+      "model_revision": "tapered-pemfc-two-phase-v9",
+      "configuration": {
+        "membrane_conductivity_model": "saturated_vapor",
+        "water_transport_model": "conservative_multiphase",
+        "net_water_transport_coefficient": 0.2
+      },
+      "current_density_A_cm2": 1.1491751412423,
+      "paper_reference": {
+        "j_A_cm2": 1.4307,
+        "dp_Pa": 16.05
+      },
+      "current_error_percent": -19.677420756112408,
+      "valid_cathode_port_drop_Pa": 6.2563881691222605,
+      "both_electrode_range_error_against_paper_cathode_drop_percent": -5.876071409211225,
+      "field_regions": {
+        "cathode_channel": {
+          "min_Pa": 0.096561490473102,
+          "max_Pa": 6.0613869853222,
+          "min_cell": 9919,
+          "max_cell": 9888,
+          "min_location_m": [
+            0.019687441089184222,
+            0.0002631937414361865,
+            0.0012265116220499413
+          ],
+          "max_location_m": [
+            0.00031255891081574195,
+            0.00038884792523048126,
+            0.0012211795715998581
+          ]
+        },
+        "cathode_GDL": {
+          "min_Pa": 0.1117060545952,
+          "max_Pa": 7.1903576764656,
+          "min_cell": 10847,
+          "max_cell": 13248,
+          "min_location_m": [
+            0.01968779347968188,
+            0.001723403379692775,
+            0.0012883208292723263
+          ],
+          "max_location_m": [
+            0.0003120117619903039,
+            7.331392387990665e-05,
+            0.0015364743080811547
+          ]
+        },
+        "cathode_CL": {
+          "min_Pa": 0.94306158888931,
+          "max_Pa": 10.045610466286,
+          "min_cell": 13855,
+          "max_cell": 15168,
+          "min_location_m": [
+            0.019686830600080855,
+            5.323013955740201e-05,
+            0.0015545974143120315
+          ],
+          "max_location_m": [
+            0.0003128888646447457,
+            0.0007707939052586758,
+            0.0015631943965180699
+          ]
+        },
+        "anode_CL": {
+          "min_Pa": -5.0612800725356,
+          "max_Pa": -0.71920671414725,
+          "min_cell": 18400,
+          "max_cell": 19292,
+          "min_location_m": [
+            0.00031207894888309507,
+            0.0019179907097867477,
+            0.0016754966228818419
+          ],
+          "max_location_m": [
+            0.017812835912586814,
+            0.0009486729493079266,
+            0.0016840944357859131
+          ]
+        },
+        "anode_GDL": {
+          "min_Pa": -1.7811903156958,
+          "max_Pa": 0.48679271176984,
+          "min_cell": 20128,
+          "max_cell": 22752,
+          "min_location_m": [
+            0.0003120902859875056,
+            0.0019163108754097307,
+            0.0017023539315535305
+          ],
+          "max_location_m": [
+            0.00031297525236677245,
+            0.0010337524737855056,
+            0.0019497430116073016
+          ]
+        },
+        "anode_channel": {
+          "min_Pa": 0.0011860647412953,
+          "max_Pa": 0.61978537865142,
+          "min_cell": 23519,
+          "max_cell": 29472,
+          "min_location_m": [
+            0.019687390708970465,
+            0.0014626152993435038,
+            0.0020275705200478848
+          ],
+          "max_location_m": [
+            0.0003126092910295957,
+            0.0006412819660101888,
+            0.0032120133342315523
+          ]
+        }
+      },
+      "range_observables": {
+        "cathode": {
+          "minimum": {
+            "p_Pa": 0.0,
+            "region": "cathodeOutlet",
+            "support": "boundary_face",
+            "location_m": [
+              0.019999999999999997,
+              0.00026116666666666503,
+              0.00065794586126997
+            ]
+          },
+          "maximum": {
+            "p_Pa": 10.045610466286,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.0003128888646447457,
+              0.0007707939052586758,
+              0.0015631943965180699
+            ]
+          },
+          "range_Pa": 10.045610466286
+        },
+        "anode": {
+          "minimum": {
+            "p_Pa": -5.0612800725356,
+            "region": "anode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.00031207894888309507,
+              0.0019179907097867477,
+              0.0016754966228818419
+            ]
+          },
+          "maximum": {
+            "p_Pa": 0.9893737556698,
+            "region": "anodeInlet",
+            "support": "boundary_face",
+            "location_m": [
+              0.0,
+              0.0006429583333333351,
+              0.0032164551182228005
+            ]
+          },
+          "range_Pa": 6.0506538282054
+        },
+        "both_electrodes": {
+          "minimum": {
+            "p_Pa": -5.0612800725356,
+            "region": "anode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.00031207894888309507,
+              0.0019179907097867477,
+              0.0016754966228818419
+            ]
+          },
+          "maximum": {
+            "p_Pa": 10.045610466286,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.0003128888646447457,
+              0.0007707939052586758,
+              0.0015631943965180699
+            ]
+          },
+          "range_Pa": 15.106890538821599
+        }
+      },
+      "extraction_note": "The generic diagnostic included both electrode cell values and cathode ports. This audit explicitly also includes both anode ports.",
+      "added_anode_ports_change_range_Pa": 0.0,
+      "input_sha256": {
+        "case.json": "a2b2ec1ac867586782aae546ccbe03153a5691a4a1b6f9dea44fd69afc8ad315",
+        "design.json": "2115f44a9598df581cc964a8fb780680449ab65666bc07f7dc37c3569c550cfb",
+        "history.csv": "bfb53f3bc11a06e0956e1c7978092807baa3fb3d68e379946254d844c6bb9840",
+        "p": "e4f07dee5f7ba747f131c34e138de51e7f912406950eab2a0fe8e8291bf7cc16",
+        "material": "45e1877a826a7aaeece9d0e20af50b4b74bdc37092dda8ec5bedb27fe95d4d12"
+      }
+    },
+    {
+      "label": "default-IGA-fine",
+      "iteration": 370,
+      "geometry": "IGA",
+      "model_revision": "tapered-pemfc-two-phase-v9",
+      "configuration": {
+        "membrane_conductivity_model": "saturated_vapor",
+        "water_transport_model": "conservative_multiphase",
+        "net_water_transport_coefficient": 0.2
+      },
+      "current_density_A_cm2": 1.1899033544558,
+      "paper_reference": {
+        "j_A_cm2": 1.4307,
+        "dp_Pa": 16.05
+      },
+      "current_error_percent": -16.830687463772986,
+      "valid_cathode_port_drop_Pa": 6.354072599678154,
+      "both_electrode_range_error_against_paper_cathode_drop_percent": -1.4814820984716537,
+      "field_regions": {
+        "cathode_channel": {
+          "min_Pa": 0.063679888265758,
+          "max_Pa": 6.2248290397445,
+          "min_cell": 26735,
+          "max_cell": 26688,
+          "min_location_m": [
+            0.019791640197576617,
+            0.0002457570115020102,
+            0.001233016585493945
+          ],
+          "max_location_m": [
+            0.00020835980242320647,
+            0.0003756492384979899,
+            0.0012289745335959054
+          ]
+        },
+        "cathode_GDL": {
+          "min_Pa": 0.074752453572657,
+          "max_Pa": 7.3414174225112,
+          "min_cell": 27887,
+          "max_cell": 36816,
+          "min_location_m": [
+            0.01979179673524039,
+            0.0002560906645662178,
+            0.0012794773814193167
+          ],
+          "max_location_m": [
+            0.00020811757209362094,
+            0.0019447439984034704,
+            0.0015404163063111292
+          ]
+        },
+        "cathode_CL": {
+          "min_Pa": 0.7432085434979,
+          "max_Pa": 10.471968750551,
+          "min_cell": 36911,
+          "max_cell": 40896,
+          "min_location_m": [
+            0.01979136821219492,
+            3.980930282263254e-05,
+            0.0015540590575333956
+          ],
+          "max_location_m": [
+            0.00020850603624822183,
+            0.0010343255296694322,
+            0.001563732355734784
+          ]
+        },
+        "anode_CL": {
+          "min_Pa": -5.3402533726443,
+          "max_Pa": -0.63920811095507,
+          "min_cell": 47232,
+          "max_cell": 51259,
+          "min_location_m": [
+            0.00020814629493868744,
+            6.156448132755229e-05,
+            0.0016749586078161516
+          ],
+          "max_location_m": [
+            0.01812514883151776,
+            0.0009613942941142231,
+            0.0016846323793977532
+          ]
+        },
+        "anode_GDL": {
+          "min_Pa": -1.8487296704004,
+          "max_Pa": 0.52140068035281,
+          "min_cell": 52944,
+          "max_cell": 60432,
+          "min_location_m": [
+            0.0002081506906542891,
+            0.001937338631501668,
+            0.0016983521423171285
+          ],
+          "max_location_m": [
+            0.00020854609628813035,
+            0.0009749378985670361,
+            0.0019588571149189325
+          ]
+        },
+        "anode_channel": {
+          "min_Pa": -0.0012606083304586,
+          "max_Pa": 0.63429985599359,
+          "min_cell": 61295,
+          "max_cell": 78528,
+          "min_location_m": [
+            0.019791617553461885,
+            0.0005262990974802316,
+            0.0020171909606985206
+          ],
+          "max_location_m": [
+            0.00020838244653797558,
+            0.0006337009025197683,
+            0.003226833927388936
+          ]
+        }
+      },
+      "range_observables": {
+        "cathode": {
+          "minimum": {
+            "p_Pa": 0.0,
+            "region": "cathodeOutlet",
+            "support": "boundary_face",
+            "location_m": [
+              0.019999999999999997,
+              0.00024437499999999996,
+              0.0006514839092435049
+            ]
+          },
+          "maximum": {
+            "p_Pa": 10.471968750551,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.00020850603624822183,
+              0.0010343255296694322,
+              0.001563732355734784
+            ]
+          },
+          "range_Pa": 10.471968750551
+        },
+        "anode": {
+          "minimum": {
+            "p_Pa": -5.3402533726443,
+            "region": "anode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.00020814629493868744,
+              6.156448132755229e-05,
+              0.0016749586078161516
+            ]
+          },
+          "maximum": {
+            "p_Pa": 1.0775485584321,
+            "region": "anodeInlet",
+            "support": "boundary_face",
+            "location_m": [
+              0.0,
+              0.0006348437499999999,
+              0.00322982696246755
+            ]
+          },
+          "range_Pa": 6.4178019310764
+        },
+        "both_electrodes": {
+          "minimum": {
+            "p_Pa": -5.3402533726443,
+            "region": "anode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.00020814629493868744,
+              6.156448132755229e-05,
+              0.0016749586078161516
+            ]
+          },
+          "maximum": {
+            "p_Pa": 10.471968750551,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.00020850603624822183,
+              0.0010343255296694322,
+              0.001563732355734784
+            ]
+          },
+          "range_Pa": 15.8122221231953
+        }
+      },
+      "extraction_note": "The generic diagnostic included both electrode cell values and cathode ports. This audit explicitly also includes both anode ports.",
+      "added_anode_ports_change_range_Pa": 0.0,
+      "input_sha256": {
+        "case.json": "844c203399e9d1567fd87ec55a10e90b07242d604d8d7a12a3b1f8b4a907ae95",
+        "design.json": "2115f44a9598df581cc964a8fb780680449ab65666bc07f7dc37c3569c550cfb",
+        "history.csv": "761817adb351c3c58b5956beb5a59f3deba0af64e64a428c11968a520d1a8158",
+        "p": "36f98c6f6a33d19cfcde03e0b3894cb9640ad944a8706a770a103e2554263d1d",
+        "material": "4466e218b2408b6d0378e1830505b25c9f1627227519f03ea02918bc8f0a560e"
+      }
+    },
+    {
+      "label": "default-GA-medium",
+      "iteration": 371,
+      "geometry": "GA",
+      "model_revision": "tapered-pemfc-two-phase-v9",
+      "configuration": {
+        "membrane_conductivity_model": "saturated_vapor",
+        "water_transport_model": "conservative_multiphase",
+        "net_water_transport_coefficient": 0.2
+      },
+      "current_density_A_cm2": 1.1493023481645248,
+      "paper_reference": {
+        "j_A_cm2": 1.3729,
+        "dp_Pa": 15.88
+      },
+      "current_error_percent": -16.286521366120997,
+      "valid_cathode_port_drop_Pa": 6.297185248238746,
+      "both_electrode_range_error_against_paper_cathode_drop_percent": -4.51944773842381,
+      "field_regions": {
+        "cathode_channel": {
+          "min_Pa": 0.089787603594146,
+          "max_Pa": 6.0923413302712,
+          "min_cell": 10271,
+          "max_cell": 9888,
+          "min_location_m": [
+            0.01968748596077441,
+            0.001701636674350949,
+            0.001189624042727272
+          ],
+          "max_location_m": [
+            0.00031251403922559945,
+            0.000359636674350949,
+            0.001187019313589128
+          ]
+        },
+        "cathode_GDL": {
+          "min_Pa": 0.074514779115169,
+          "max_Pa": 7.1940010987557,
+          "min_cell": 10943,
+          "max_cell": 13248,
+          "min_location_m": [
+            0.0196870703548796,
+            0.0019578243290591726,
+            0.0012538052007973603
+          ],
+          "max_location_m": [
+            0.0003123037277124101,
+            7.108833845619456e-05,
+            0.0015008901436533715
+          ]
+        },
+        "cathode_CL": {
+          "min_Pa": 0.79245369724585,
+          "max_Pa": 10.043095233037,
+          "min_cell": 13855,
+          "max_cell": 15200,
+          "min_location_m": [
+            0.019687287644719154,
+            6.426869912674745e-05,
+            0.0015189978754879879
+          ],
+          "max_location_m": [
+            0.00031264546538809006,
+            0.0008595728010505977,
+            0.0015275946699245691
+          ]
+        },
+        "anode_CL": {
+          "min_Pa": -5.1192164661013,
+          "max_Pa": -0.79596069553434,
+          "min_cell": 17856,
+          "max_cell": 19292,
+          "min_location_m": [
+            0.00031235692068919824,
+            8.129261576658223e-05,
+            0.001639897269536112
+          ],
+          "max_location_m": [
+            0.017812627024579624,
+            0.0009545273848655814,
+            0.0016484944828955358
+          ]
+        },
+        "anode_GDL": {
+          "min_Pa": -1.8111228793232,
+          "max_Pa": 0.54201175684737,
+          "min_cell": 19584,
+          "max_cell": 22752,
+          "min_location_m": [
+            0.00031236566727169216,
+            8.326499654695022e-05,
+            0.0016667658832649397
+          ],
+          "max_location_m": [
+            0.0003126091841495601,
+            0.001032624226549216,
+            0.0019140570958086037
+          ]
+        },
+        "anode_channel": {
+          "min_Pa": 0.00111815375556,
+          "max_Pa": 0.68038815727697,
+          "min_cell": 23167,
+          "max_cell": 29824,
+          "min_location_m": [
+            0.019687493930495327,
+            0.000634593756676455,
+            0.0020029119610216694
+          ],
+          "max_location_m": [
+            0.00031250606950468444,
+            0.0013440937566764552,
+            0.003227222713625154
+          ]
+        }
+      },
+      "range_observables": {
+        "cathode": {
+          "minimum": {
+            "p_Pa": 0.0,
+            "region": "cathodeOutlet",
+            "support": "boundary_face",
+            "location_m": [
+              0.02,
+              0.000297375,
+              0.0005917099790277001
+            ]
+          },
+          "maximum": {
+            "p_Pa": 10.043095233037,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.00031264546538809006,
+              0.0008595728010505977,
+              0.0015275946699245691
+            ]
+          },
+          "range_Pa": 10.043095233037
+        },
+        "anode": {
+          "minimum": {
+            "p_Pa": -5.1192164661013,
+            "region": "anode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.00031235692068919824,
+              8.129261576658223e-05,
+              0.001639897269536112
+            ]
+          },
+          "maximum": {
+            "p_Pa": 1.0638614707392,
+            "region": "anodeInlet",
+            "support": "boundary_face",
+            "location_m": [
+              0.0,
+              0.0013437500000000001,
+              0.003228423655913951
+            ]
+          },
+          "range_Pa": 6.1830779368405
+        },
+        "both_electrodes": {
+          "minimum": {
+            "p_Pa": -5.1192164661013,
+            "region": "anode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.00031235692068919824,
+              8.129261576658223e-05,
+              0.001639897269536112
+            ]
+          },
+          "maximum": {
+            "p_Pa": 10.043095233037,
+            "region": "cathode_CL",
+            "support": "cell_center",
+            "location_m": [
+              0.00031264546538809006,
+              0.0008595728010505977,
+              0.0015275946699245691
+            ]
+          },
+          "range_Pa": 15.1623116991383
+        }
+      },
+      "extraction_note": "The generic diagnostic included both electrode cell values and cathode ports. This audit explicitly also includes both anode ports.",
+      "added_anode_ports_change_range_Pa": 0.0,
+      "input_sha256": {
+        "case.json": "f9075555e0a646d5c674c9a24fc25348f7f470276bb3a2688c109bb40dcea13c",
+        "design.json": "3722295df8d998abec342aff3050c1e9524b16e8e4002e05e229d6d9d68cf140",
+        "history.csv": "d3089e395e07d6d38a3b37f02375b6b41b05d8423d31e81c719ac9071211cd82",
+        "p": "349adc42b7859db3f291a6bb44b153bc4310191fb2edccccb43b03745a7aa52c",
+        "material": "0cba7df21459dbe3951e163156393a10f4ed7b2471a7300a369c97500c35adfd"
+      }
+    }
+  ]
+}

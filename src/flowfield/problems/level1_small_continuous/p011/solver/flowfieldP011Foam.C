@@ -42,7 +42,7 @@ int main(int argc,char* argv[])
   // consistency with the final momentum diagonal at the steady state.
   forAll(model.mat,c)liquidBaseMobility[c]=model.gas(c)?(model.channel(c)?
    model.rAU[c]*model.mu[c]/par("liquid_viscosity"):
-   model.K[c]/(sqr(model.eps[c])*par("liquid_viscosity"))):0;
+   model.porousMobility(c,par("liquid_viscosity"))):0;
   liquidBaseMobility.correctBoundaryConditions();
   model.water();
   if(iter<=3||iter%10==0)Info<<"P011: iteration="<<iter<<" flow block"<<endl;

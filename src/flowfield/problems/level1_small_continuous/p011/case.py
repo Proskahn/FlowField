@@ -5,10 +5,11 @@ import math
 from pathlib import Path
 import shutil
 from ....evaluation import write_json
-from .config import DOI,MODEL_REVISION,decode
+from .config import DOI,MODEL_REVISION,decode,water_provenance
 from .geometry import build_geometry,mesh,field,write,FLUID,PATCHES
+from .kinetics import kinetic_provenance
 
-SOLVER_INPUTS=('flowfieldP011Foam.C','Common.H','NonOrth.H','LiquidFlux.H','Charge.H','ChargeNewton.H','Gas.H','WaterHeat.H','Make/files','Make/options')
+SOLVER_INPUTS=('flowfieldP011Foam.C','Common.H','NonOrth.H','LiquidFlux.H','Darcy.H','Charge.H','ChargeNewton.H','Gas.H','WaterHeat.H','Make/files','Make/options')
 INITIAL=('material','p','T','s','lambda','yr','yw','phiS','phiE','U')
 INPUTS=({'0/'+v for v in INITIAL}|{'solver/'+v for v in SOLVER_INPUTS}
  |{'constant/polyMesh/'+v for v in ('points','faces','owner','neighbour','boundary','cellZones','faceZones')}
@@ -40,7 +41,8 @@ def generate_case(case,g,config):
     field(case,'s','0 0 0 0 0 0 0',[0 for a in mat],generic)
     field(case,'yr','0 0 0 0 0 0 0',r,generic)
     field(case,'yw','0 0 0 0 0 0 0',[w if a in FLUID else 0 for a in mat],generic)
-    field(case,'lambda','0 0 0 0 0 0 0',[equilibrium_water(g['humidity_percent']*.01) if a in (3,4,5) else 0 for a in mat],generic)
+    initial_activity=1. if config.water_transport_model=='prescribed_wet_vapor' else g['humidity_percent']*.01
+    field(case,'lambda','0 0 0 0 0 0 0',[equilibrium_water(initial_activity) if a in (3,4,5) else 0 for a in mat],generic)
     field(case,'phiS','1 2 -3 0 0 -1 0',[config.open_circuit_voltage if a in (0,2,3) else 0 for a in mat],
         dict(generic,cathodeTerminal=f'type fixedValue; value uniform {config.cell_voltage};',anodeTerminal='type fixedValue; value uniform 0;'))
     field(case,'phiE','1 2 -3 0 0 -1 0',[-.001 if a in (3,4,5) else 0 for a in mat],generic)
@@ -65,6 +67,15 @@ timeFormat general; timePrecision 10; runTimeModifiable false;
     write_json(case/'design.json',g)
     manifest=dict(problem='P011',model_revision=MODEL_REVISION,paper_doi=DOI,paper_validated=False,
         design_geometry=g,config=config.to_dict(),config_sha256=config.fingerprint,cells=len(mat),
+        kinetic_model=kinetic_provenance(config),
+        water_model=water_provenance(config),
+        porous_transport=dict(mobility_model=config.porous_mobility_model,
+            velocity_convention='superficial: volumetric face flux equals U dot area',
+            legacy_warning='legacy_porosity_squared retains the historical extra 1/porosity^2 mobility for comparison'),
+        momentum_interpolation=dict(model=config.momentum_interpolation_model,
+            physical_diagonal='Pressure and face interpolation use V/physical momentum diagonal; '
+                'velocity_relaxation remains in the predictor only.',
+            legacy_warning='legacy_relaxed retains numerical relaxation in pressure and channel-liquid mobility'),
         mesh_description='Conformal 3D body-fitted tapered channels with fixed mesh topology at each resolution, reciprocal endpoint heights, and conservative non-orthogonal flux corrections. Mesh convergence remains a separate verification requirement.',
         geometry_source_sha256=hashlib.sha256((Path(__file__).parent/'geometry.py').read_bytes()).hexdigest(),
         inlet_areas_m2=m['inlet_areas'],geometry_diagnostics=m['approximation'],input_sha256={name:hashlib.sha256((case/name).read_bytes()).hexdigest() for name in sorted(INPUTS)})

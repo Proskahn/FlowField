@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-04",
+  "model_revision": "tapered-pemfc-two-phase-v8",
+  "study": "Full coupled CFC relaxation-invariance check",
+  "paper_validated": false,
+  "only_input_difference": [
+    "velocity_relaxation"
+  ],
+  "observations": [
+    {
+      "label": "default-CFC-coarse",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-corrected-v8-20261204/default-CFC-coarse/P011-7e1688e2f7bb47f1a6b0756d6c33444f",
+      "evidence_directory": "benchmarks/P011/verification_logs/coupled-relaxation-v8/default-CFC-coarse",
+      "relaxation": 0.5,
+      "config_sha256": "f36b32e6a65df5aea1ae88ccc3bbbfb7642ae878b02de49fbc38bcfb16d633bf",
+      "current_density_A_cm2": 0.8585851267046026,
+      "pressure_drop_Pa": 4.687368637271687,
+      "objective": 1.3683856595658723,
+      "max_audit_error": 7.479168715417451e-05
+    },
+    {
+      "label": "relax025-CFC-coarse",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-corrected-v8-20261204/relax025-CFC-coarse/P011-52aefdd5c53944d4a6ead57eed97dc9e",
+      "evidence_directory": "benchmarks/P011/verification_logs/coupled-relaxation-v8/relax025-CFC-coarse",
+      "relaxation": 0.25,
+      "config_sha256": "ec1fa49e665d366c035e90a11081b8eb30f0210b9017390b1affaa27f0a26633",
+      "current_density_A_cm2": 0.8585851265221308,
+      "pressure_drop_Pa": 4.687368243115094,
+      "objective": 1.3683855447903766,
+      "max_audit_error": 7.479587920061028e-05
+    }
+  ],
+  "relative_differences": {
+    "current_density_A_cm2": 2.1252621884571e-10,
+    "pressure_drop_Pa": 8.40890964637353e-08,
+    "objective": 8.387657013386729e-08
+  },
+  "tolerance": 0.0001,
+  "all_checks_passed": true,
+  "solver_source_sha256": {
+    "solver/Charge.H": "e85ee2cfce8b46278bf0932841f9949f5a63b282dd367fa954607ab50e8ee2fc",
+    "solver/ChargeNewton.H": "13e5fb8ed56bc61c6a2883f75ff6a181b3ebaaca85bc2ec80684ebce4a3662b8",
+    "solver/Common.H": "732dac3eef7bf38d46ffead43de699d07ec8f82839e8d3815a9514e973203afb",
+    "solver/Darcy.H": "61493fc0d82523d9d1df182171b46e8cffc5071ab17048c827a6d982f0aef2ca",
+    "solver/Gas.H": "47f1dc1c742ae804c55fc53c05f5644d846e41e2cb448e5935ca978314efa0b3",
+    "solver/LiquidFlux.H": "dc117b5e2d9b9b91acd16979157f5331dd8e3a477844abef32c911520112d42e",
+    "solver/Make/files": "ea48732dba2086fe9ecaeab40badf7bf4174c72e76496c5782e7613efb9eaf22",
+    "solver/Make/options": "0e0cf352d95f489a039f0a6eaacb834892a8e363feb909d9f11ebd053cda5091",
+    "solver/NonOrth.H": "c6c85ac2afbe62ee8e456d4775d6e644d36ffdf65b78924bbd5a587234c350bf",
+    "solver/WaterHeat.H": "321edca1c88d53df2bb3a38e09500d818368fbb6da5cf41095a8d0e91524afd1",
+    "solver/flowfieldP011Foam.C": "f735f197a807b1d1e49f866c6c9a1166857fd1956093c02026b30d4f1b22b838"
+  },
+  "source_archive": "../corrected-model-v8/solver",
+  "scope": "Same coarse physical problem at momentum relaxation0.5 and0.25, including conservative liquid and membrane water; this checks iteration-setting invariance, not paper agreement."
+}

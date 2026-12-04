@@ -1,0 +1,21 @@
+{
+  "converged": true,
+  "iterations": 50,
+  "cells": 1280,
+  "inertia_scale": 1,
+  "velocity_change": 1.862885706777223e-09,
+  "momentum_residual": 1.674318956823148e-09,
+  "gas_residual": 2.616756157248395e-12,
+  "gas_cell_balance": 5.381341115830225e-13,
+  "inlet_flow_m3_s": 4.010354348687864e-07,
+  "outlet_flow_m3_s": 4.01035434868725e-07,
+  "analytic_shape_factor": 28.45415376956191,
+  "analytic_fully_developed_dp_Pa": 4.564449572319833,
+  "end_to_end_dp_Pa": 4.63125215543924,
+  "interior_gradient_Pa_m": 215.7297913973061,
+  "analytic_gradient_Pa_m": 228.2224786159917,
+  "interior_gradient_relative_error": -0.05473907432100866,
+  "interior_velocity_profile_relative_L2_error": 0.03610574028169938,
+  "interior_cross_velocity_relative_max": 0.0004604461899237432,
+  "end_effect_pressure_Pa": 0.3166563274931182
+}

@@ -1,0 +1,93 @@
+/Users/zhuang/.matplotlib is not a writable directory
+Matplotlib created a temporary cache directory at /var/folders/lj/dw682b5n5hb2rcz08b8vnkz80000gn/T/matplotlib-4mwewtqi because there was an issue with the default path (/Users/zhuang/.matplotlib); it is highly recommended to set the MPLCONFIGDIR environment variable to a writable directory, in particular to speed up the import of Matplotlib and to better support multiprocessing.
+Matplotlib is building the font cache; this may take a moment.
+..flowfield-optimize: No module named 'flowfield.problems.level1_small_continuous.p006'
+E.flowfield-optimize: No module named 'flowfield.problems.level1_small_continuous.p006'
+E.......................
+======================================================================
+ERROR: test_dry_run_has_220_cfd_attempts_and_skips_missing_inputs (test_optimization.OptimizationTests.test_dry_run_has_220_cfd_attempts_and_skips_missing_inputs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zhuang/FlowField/src/flowfield/optimization/cli.py", line 136, in main
+    return _run_suite(args)
+  File "/Users/zhuang/FlowField/src/flowfield/optimization/cli.py", line 166, in _run_suite
+    return _run_suite_impl(args)
+  File "/Users/zhuang/FlowField/src/flowfield/optimization/cli.py", line 221, in _run_suite_impl
+    problem = _make_problem(identifier,args)
+  File "/Users/zhuang/FlowField/src/flowfield/optimization/cli.py", line 44, in _make_problem
+    config_type = problem_config_type(identifier)
+  File "/Users/zhuang/FlowField/src/flowfield/registry.py", line 71, in problem_config_type
+    return entry.config_type or getattr(entry.resolve(), "config_type", None)
+                                        ~~~~~~~~~~~~~^^
+  File "/Users/zhuang/FlowField/src/flowfield/registry.py", line 21, in resolve
+    return getattr(import_module(module), name)
+                   ~~~~~~~~~~~~~^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1324, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'flowfield.problems.level1_small_continuous.p006'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/zhuang/FlowField/tests/test_optimization.py", line 181, in test_dry_run_has_220_cfd_attempts_and_skips_missing_inputs
+    result=main(['--problems','all','--budget','20','--output',str(self.root/'plan'),'--dry-run'])
+  File "/Users/zhuang/FlowField/src/flowfield/optimization/runner.py", line 494, in main
+    return cli_main(argv)
+  File "/Users/zhuang/FlowField/src/flowfield/optimization/cli.py", line 138, in main
+    parser.exit(1,f'flowfield-optimize: {exc}\n')
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/argparse.py", line 2673, in exit
+    _sys.exit(status)
+    ~~~~~~~~~^^^^^^^^
+SystemExit: 1
+
+======================================================================
+ERROR: test_explicit_timeout_overrides_defaults_in_a_mixed_suite (test_optimization.OptimizationTests.test_explicit_timeout_overrides_defaults_in_a_mixed_suite)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/zhuang/FlowField/src/flowfield/optimization/cli.py", line 136, in main
+    return _run_suite(args)
+  File "/Users/zhuang/FlowField/src/flowfield/optimization/cli.py", line 166, in _run_suite
+    return _run_suite_impl(args)
+  File "/Users/zhuang/FlowField/src/flowfield/optimization/cli.py", line 221, in _run_suite_impl
+    problem = _make_problem(identifier,args)
+  File "/Users/zhuang/FlowField/src/flowfield/optimization/cli.py", line 44, in _make_problem
+    config_type = problem_config_type(identifier)
+  File "/Users/zhuang/FlowField/src/flowfield/registry.py", line 71, in problem_config_type
+    return entry.config_type or getattr(entry.resolve(), "config_type", None)
+                                        ~~~~~~~~~~~~~^^
+  File "/Users/zhuang/FlowField/src/flowfield/registry.py", line 21, in resolve
+    return getattr(import_module(module), name)
+                   ~~~~~~~~~~~~~^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/importlib/__init__.py", line 88, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1324, in _find_and_load_unlocked
+ModuleNotFoundError: No module named 'flowfield.problems.level1_small_continuous.p006'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/zhuang/FlowField/tests/test_optimization.py", line 200, in test_explicit_timeout_overrides_defaults_in_a_mixed_suite
+    result=main(['--problems','P000','P006','--timeout','7200',
+                 '--output',str(self.root/'plan'),'--dry-run'])
+  File "/Users/zhuang/FlowField/src/flowfield/optimization/runner.py", line 494, in main
+    return cli_main(argv)
+  File "/Users/zhuang/FlowField/src/flowfield/optimization/cli.py", line 138, in main
+    parser.exit(1,f'flowfield-optimize: {exc}\n')
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/argparse.py", line 2673, in exit
+    _sys.exit(status)
+    ~~~~~~~~~^^^^^^^^
+SystemExit: 1
+
+----------------------------------------------------------------------
+Ran 28 tests in 3.576s
+
+FAILED (errors=2)

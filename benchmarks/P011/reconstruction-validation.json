@@ -1,0 +1,663 @@
+{
+  "date": "2026-12-04",
+  "status": "numerical_verification_complete_paper_comparison_failed",
+  "model_revision": "tapered-pemfc-two-phase-v10",
+  "default_config": "configs/v10/default.json",
+  "default_config_sha256": "08b2a65dc98746aa1523bc0f02f60feded149292078cd76e56afc161830af2ea",
+  "authors_COMSOL_file_used": false,
+  "calibration_performed": false,
+  "corrected_default": [
+    "PEM conductivity evaluated at saturated-vapor hydration 14.003 and local temperature; conservative water transport and local CL hydration retained.",
+    "Anode CL graded toward PEM with end-to-end ratio 8; symmetric PEM grading ratio 8 with 3/5/7 cells; fixed cell counts 9,360/33,984/91,008 across designs. No quality gate relaxed."
+  ],
+  "pressure_definition": "Area-mean cathode inlet static pressure minus area-mean cathode outlet static pressure, Pa; scalar=100000*delta_p_c*Q_c/(Vcell*Icell).",
+  "numerical_validation": {
+    "unit_tests": {
+      "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv/bin/python -m unittest discover -s tests -p 'test_p011*.py' -v",
+      "exit_code": 0,
+      "count": 103,
+      "reported_wall_time_s": 61.484,
+      "python_version": "3.13.12",
+      "output_sha256": "f2611127e3d49279f1672c627947ac77fa702cad03f60c9519b161d5846f4838"
+    },
+    "successful_new_CFD_cases": 25,
+    "all_saved_field_audits_passed": true,
+    "mesh": {
+      "primary_variant": "graded-warm",
+      "complete_CFC_IGA_three_mesh_matrix": true,
+      "engineering_refinement_screen": 0.02,
+      "caveat": "Refinement differences are numerical sensitivity estimates, not rigorous discretization-error or experimental-uncertainty bounds.",
+      "rankings": {
+        "current_density_A_cm2": {
+          "IGA_minus_CFC": {
+            "coarse": 0.16529459681743952,
+            "medium": 0.1685061039801714,
+            "fine": 0.17042708673981455
+          },
+          "same_sign_on_all_meshes": true,
+          "combined_absolute_medium_fine_changes": 0.027474015407965346,
+          "fine_difference_exceeds_combined_changes": true,
+          "published_expected_direction_matches": true
+        },
+        "pressure_drop_Pa": {
+          "IGA_minus_CFC": {
+            "coarse": 1.2912057104576,
+            "medium": 1.3513273940652963,
+            "fine": 1.3753445002960882
+          },
+          "same_sign_on_all_meshes": true,
+          "combined_absolute_medium_fine_changes": 0.1621122361882854,
+          "fine_difference_exceeds_combined_changes": true,
+          "published_expected_direction_matches": true
+        },
+        "objective": {
+          "IGA_minus_CFC": {
+            "coarse": 0.11276225228418468,
+            "medium": 0.11649605562297394,
+            "fine": 0.11784508951805783
+          },
+          "same_sign_on_all_meshes": true,
+          "combined_absolute_medium_fine_changes": 0.00605021727067756,
+          "fine_difference_exceeds_combined_changes": true,
+          "published_expected_direction_matches": false
+        }
+      },
+      "refinement_screen_passed": true,
+      "ranking_resolution_screen_passed": true,
+      "expected_published_ranking_screen_passed": false
+    },
+    "medium_to_fine_changes": [
+      {
+        "variant": "graded-warm",
+        "design": "CFC",
+        "lower": "medium",
+        "upper": "fine",
+        "relative_changes": {
+          "current_density_A_cm2": 0.01197458011476571,
+          "pressure_drop_Pa": 0.014032468984035873,
+          "objective": 0.0020335381043266043
+        }
+      },
+      {
+        "variant": "graded-warm",
+        "design": "IGA",
+        "lower": "medium",
+        "upper": "fine",
+        "relative_changes": {
+          "current_density_A_cm2": 0.011896224012790002,
+          "pressure_drop_Pa": 0.01483839047158475,
+          "objective": 0.0029075772682813916
+        }
+      }
+    ],
+    "production_controls_exactly_reproduce_probe": true,
+    "physical_input_equivalence": {
+      "cases": 6,
+      "files_per_case": 34
+    },
+    "scope": "Refinement/ranking qualification is for CFC versus IGA at 0.4 V. Coarse-to-medium pressure shifts remain about 4.4%; no all-design or all-field mesh-independence claim. GA has only a medium holdout, so its close current ranking against IGA is unresolved."
+  },
+  "execution_protocol": "The refined mesh study records the actual graded-probe revision and verified warm initialization with a one-iteration voltage ramp. Production v10 retains fresh initialization and an 80-iteration voltage ramp. All physical inputs match across six CFC/IGA level cases; two fresh production controls exactly match probe fields, histories and metrics. Old cases were not relabeled.",
+  "observations": [
+    {
+      "design": "CFC",
+      "mesh": "coarse",
+      "model_revision": "tapered-pemfc-two-phase-v9-graded-probe",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-CFC-coarse/P011-warm-CFC-coarse",
+      "cells": 9360,
+      "current_density_A_cm2": 1.0399071517548688,
+      "pressure_drop_Pa": 4.712161382136811,
+      "objective": 1.1357646725167894,
+      "published_comparison": {
+        "current_density_A_cm2": {
+          "published": 1.2021,
+          "relative_error": -0.13492458884047176,
+          "within_five_percent": false
+        },
+        "pressure_drop_Pa": {
+          "published": 14.23,
+          "relative_error": -0.6688572465118193,
+          "within_five_percent": false
+        }
+      }
+    },
+    {
+      "design": "CFC",
+      "mesh": "medium",
+      "model_revision": "tapered-pemfc-two-phase-v9-graded-probe",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-CFC-medium/P011-warm-CFC-medium",
+      "cells": 33984,
+      "current_density_A_cm2": 1.0669698813411017,
+      "pressure_drop_Pa": 4.9205571063295395,
+      "objective": 1.155912290404375,
+      "published_comparison": {
+        "current_density_A_cm2": {
+          "published": 1.2021,
+          "relative_error": -0.11241171172023812,
+          "within_five_percent": false
+        },
+        "pressure_drop_Pa": {
+          "published": 14.23,
+          "relative_error": -0.6542124310379804,
+          "within_five_percent": false
+        }
+      }
+    },
+    {
+      "design": "CFC",
+      "mesh": "fine",
+      "model_revision": "tapered-pemfc-two-phase-v9-graded-probe",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-CFC-fine/P011-warm-CFC-fine",
+      "cells": 91008,
+      "current_density_A_cm2": 1.0797463976652628,
+      "pressure_drop_Pa": 4.989604671308286,
+      "objective": 1.1582628820921719,
+      "published_comparison": {
+        "current_density_A_cm2": {
+          "published": 1.2021,
+          "relative_error": -0.10178321465330431,
+          "within_five_percent": false
+        },
+        "pressure_drop_Pa": {
+          "published": 14.23,
+          "relative_error": -0.6493601777014557,
+          "within_five_percent": false
+        }
+      }
+    },
+    {
+      "design": "IGA",
+      "mesh": "coarse",
+      "model_revision": "tapered-pemfc-two-phase-v9-graded-probe",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-IGA-coarse/P011-warm-IGA-coarse",
+      "cells": 9360,
+      "current_density_A_cm2": 1.2052017485723083,
+      "pressure_drop_Pa": 6.003367092594411,
+      "objective": 1.248526924800974,
+      "published_comparison": {
+        "current_density_A_cm2": {
+          "published": 1.4306999999999999,
+          "relative_error": -0.15761393124183376,
+          "within_five_percent": false
+        },
+        "pressure_drop_Pa": {
+          "published": 16.05,
+          "relative_error": -0.625958436598479,
+          "within_five_percent": false
+        }
+      }
+    },
+    {
+      "design": "IGA",
+      "mesh": "medium",
+      "model_revision": "tapered-pemfc-two-phase-v9-graded-probe",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-IGA-medium/P011-warm-IGA-medium",
+      "cells": 33984,
+      "current_density_A_cm2": 1.2354759853212731,
+      "pressure_drop_Pa": 6.271884500394836,
+      "objective": 1.272408346027349,
+      "published_comparison": {
+        "current_density_A_cm2": {
+          "published": 1.4306999999999999,
+          "relative_error": -0.1364534945682021,
+          "within_five_percent": false
+        },
+        "pressure_drop_Pa": {
+          "published": 16.05,
+          "relative_error": -0.609228380037705,
+          "within_five_percent": false
+        }
+      }
+    },
+    {
+      "design": "IGA",
+      "mesh": "fine",
+      "model_revision": "tapered-pemfc-two-phase-v9-graded-probe",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-IGA-fine/P011-warm-IGA-fine",
+      "cells": 91008,
+      "current_density_A_cm2": 1.2501734844050774,
+      "pressure_drop_Pa": 6.3649491716043745,
+      "objective": 1.2761079716102297,
+      "published_comparison": {
+        "current_density_A_cm2": {
+          "published": 1.4306999999999999,
+          "relative_error": -0.12618055189412347,
+          "within_five_percent": false
+        },
+        "pressure_drop_Pa": {
+          "published": 16.05,
+          "relative_error": -0.6034299581554907,
+          "within_five_percent": false
+        }
+      }
+    },
+    {
+      "design": "GA",
+      "mesh": "medium",
+      "model_revision": "tapered-pemfc-two-phase-v9-graded-probe",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-GA-medium/P011-warm-GA-medium",
+      "cells": 33984,
+      "current_density_A_cm2": 1.234700834679121,
+      "pressure_drop_Pa": 6.31270048490508,
+      "objective": 1.2814929095851781,
+      "published_comparison": {
+        "current_density_A_cm2": {
+          "published": 1.3728999999999998,
+          "relative_error": -0.10066222253687718,
+          "within_five_percent": false
+        },
+        "pressure_drop_Pa": {
+          "published": 15.88,
+          "relative_error": -0.602474780547539,
+          "within_five_percent": false
+        }
+      }
+    }
+  ],
+  "IGA_fine_objective_relative_to_CFC": 0.10174295605950356,
+  "pressure_observable_diagnostics": [
+    {
+      "label": "warm-CFC-fine",
+      "design": "CFC",
+      "mesh": "fine",
+      "iteration": 238,
+      "actual_model_revision": "tapered-pemfc-two-phase-v9-graded-probe",
+      "actual_mesh_policy": "body-fitted-fixed-topology-v3-graded-probe",
+      "actual_voltage_ramp_iterations": 1,
+      "source_case": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/default-CFC-fine/P011-2a8e8105aa4541899dfa939040a7c3cf",
+      "source_iteration": 408,
+      "source_revision": "tapered-pemfc-two-phase-v9",
+      "current_density_A_cm2": 1.0797463976652497,
+      "cathode_static_port_drop_Pa": 4.989604671308286,
+      "cathode_total_volume_weighted_port_drop_Pa": 4.918239766585091,
+      "total_minus_static_Pa": -0.07136490472319501,
+      "cathode_only_gas_range": {
+        "minimum": {
+          "p_Pa": -1.6601037563507,
+          "region": "cathode_CL",
+          "support": "cell_center",
+          "location_m": [
+            0.019791666666666503,
+            0.0019375000000000009,
+            0.0018112875000000006
+          ]
+        },
+        "maximum": {
+          "p_Pa": 9.4111118047608,
+          "region": "cathode_CL",
+          "support": "cell_center",
+          "location_m": [
+            0.00020833333333333497,
+            0.00134375,
+            0.0018112875
+          ]
+        },
+        "range_Pa": 11.0712155611115
+      },
+      "both_electrode_gas_range": {
+        "minimum": {
+          "p_Pa": -4.5310869863691,
+          "region": "anode_CL",
+          "support": "cell_center",
+          "location_m": [
+            0.000208333333333335,
+            0.0015625000000000005,
+            0.0019213300000000004
+          ]
+        },
+        "maximum": {
+          "p_Pa": 9.4111118047608,
+          "region": "cathode_CL",
+          "support": "cell_center",
+          "location_m": [
+            0.00020833333333333497,
+            0.00134375,
+            0.0018112875
+          ]
+        },
+        "range_Pa": 13.9421987911299
+      },
+      "paper_cathode_pressure_drop_Pa": 14.23,
+      "static_port_drop_error_vs_paper_percent": -64.93601777014557,
+      "both_electrode_range_error_vs_paper_cathode_drop_percent": -2.0224961972600153,
+      "global_cathode_channel_cell_center_max_speed_m_s": 0.8519364713752364,
+      "cathode_inlet_Q_m3_s": 4.010354348687877e-07,
+      "cathode_outlet_Q_m3_s": 3.987293094617709e-07,
+      "previous_ungraded_v9_comparison": {
+        "cathode_static_port_drop_change_Pa": 0.0042964765781503544,
+        "cathode_static_port_drop_change_percent": 0.08618276765099964,
+        "cathode_gas_range_change_Pa": 0.14466642923640016,
+        "both_electrode_gas_range_change_Pa": 0.3277387805533998
+      }
+    },
+    {
+      "label": "warm-IGA-fine",
+      "design": "IGA",
+      "mesh": "fine",
+      "iteration": 188,
+      "actual_model_revision": "tapered-pemfc-two-phase-v9-graded-probe",
+      "actual_mesh_policy": "body-fitted-fixed-topology-v3-graded-probe",
+      "actual_voltage_ramp_iterations": 1,
+      "source_case": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/default-IGA-fine/P011-c2b0c2a0f6f14d2fbd2a5ef48f47c81b",
+      "source_iteration": 370,
+      "source_revision": "tapered-pemfc-two-phase-v9",
+      "current_density_A_cm2": 1.250173484405075,
+      "cathode_static_port_drop_Pa": 6.3649491716043745,
+      "cathode_total_volume_weighted_port_drop_Pa": 6.302578457702935,
+      "total_minus_static_Pa": -0.06237071390143978,
+      "cathode_only_gas_range": {
+        "minimum": {
+          "p_Pa": 0.0,
+          "region": "cathodeOutlet",
+          "support": "boundary_face",
+          "location_m": [
+            0.019999999999999997,
+            0.00024437499999999996,
+            0.0006514839092435049
+          ]
+        },
+        "maximum": {
+          "p_Pa": 10.525308244192,
+          "region": "cathode_CL",
+          "support": "cell_center",
+          "location_m": [
+            0.00020850603624822183,
+            0.0010343255296694322,
+            0.001563732355734784
+          ]
+        },
+        "range_Pa": 10.525308244192
+      },
+      "both_electrode_gas_range": {
+        "minimum": {
+          "p_Pa": -5.7014492818585,
+          "region": "anode_CL",
+          "support": "cell_center",
+          "location_m": [
+            0.0002081460682360728,
+            6.150900696128956e-05,
+            0.0016737754946885518
+          ]
+        },
+        "maximum": {
+          "p_Pa": 10.525308244192,
+          "region": "cathode_CL",
+          "support": "cell_center",
+          "location_m": [
+            0.00020850603624822183,
+            0.0010343255296694322,
+            0.001563732355734784
+          ]
+        },
+        "range_Pa": 16.226757526050502
+      },
+      "paper_cathode_pressure_drop_Pa": 16.05,
+      "static_port_drop_error_vs_paper_percent": -60.342995815549074,
+      "both_electrode_range_error_vs_paper_cathode_drop_percent": 1.101292997199388,
+      "global_cathode_channel_cell_center_max_speed_m_s": 0.8153577871613292,
+      "cathode_inlet_Q_m3_s": 4.0103543486878756e-07,
+      "cathode_outlet_Q_m3_s": 4.0943384359158046e-07,
+      "previous_ungraded_v9_comparison": {
+        "cathode_static_port_drop_change_Pa": 0.010876571926220713,
+        "cathode_static_port_drop_change_percent": 0.17117481356401232,
+        "cathode_gas_range_change_Pa": 0.05333949364100121,
+        "both_electrode_gas_range_change_Pa": 0.4145354028552024
+      }
+    },
+    {
+      "label": "warm-GA-medium",
+      "design": "GA",
+      "mesh": "medium",
+      "iteration": 196,
+      "actual_model_revision": "tapered-pemfc-two-phase-v9-graded-probe",
+      "actual_mesh_policy": "body-fitted-fixed-topology-v3-graded-probe",
+      "actual_voltage_ramp_iterations": 1,
+      "source_case": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/default-GA-medium/P011-f83c7647796443cfb97e508a396ff195",
+      "source_iteration": 371,
+      "source_revision": "tapered-pemfc-two-phase-v9",
+      "current_density_A_cm2": 1.2347008346791248,
+      "cathode_static_port_drop_Pa": 6.31270048490508,
+      "cathode_total_volume_weighted_port_drop_Pa": 6.251021182030621,
+      "total_minus_static_Pa": -0.061679302874458664,
+      "cathode_only_gas_range": {
+        "minimum": {
+          "p_Pa": 0.0,
+          "region": "cathodeOutlet",
+          "support": "boundary_face",
+          "location_m": [
+            0.02,
+            0.000297375,
+            0.0005917099790277001
+          ]
+        },
+        "maximum": {
+          "p_Pa": 10.134256552569,
+          "region": "cathode_CL",
+          "support": "cell_center",
+          "location_m": [
+            0.000312646623835115,
+            0.0007659546672186155,
+            0.0015275946699242619
+          ]
+        },
+        "range_Pa": 10.134256552569
+      },
+      "both_electrode_gas_range": {
+        "minimum": {
+          "p_Pa": -5.6760096332959,
+          "region": "anode_CL",
+          "support": "cell_center",
+          "location_m": [
+            0.0003123563833534444,
+            0.0019188252784267223,
+            0.0016382912642771315
+          ]
+        },
+        "maximum": {
+          "p_Pa": 10.134256552569,
+          "region": "cathode_CL",
+          "support": "cell_center",
+          "location_m": [
+            0.000312646623835115,
+            0.0007659546672186155,
+            0.0015275946699242619
+          ]
+        },
+        "range_Pa": 15.810266185864899
+      },
+      "paper_cathode_pressure_drop_Pa": 15.88,
+      "static_port_drop_error_vs_paper_percent": -60.2474780547539,
+      "both_electrode_range_error_vs_paper_cathode_drop_percent": -0.43912981193389156,
+      "global_cathode_channel_cell_center_max_speed_m_s": 0.8065226940679572,
+      "cathode_inlet_Q_m3_s": 4.0103543486878714e-07,
+      "cathode_outlet_Q_m3_s": 4.096255403022415e-07,
+      "previous_ungraded_v9_comparison": {
+        "cathode_static_port_drop_change_Pa": 0.015515236666334253,
+        "cathode_static_port_drop_change_percent": 0.24638367865505995,
+        "cathode_gas_range_change_Pa": 0.09116131953199869,
+        "both_electrode_gas_range_change_Pa": 0.6479544867265989
+      }
+    }
+  ],
+  "pressure_conclusion": "Static/total/weighted port definitions do not close the gap. Both-electrode extrema match the three published drops within about 2.1%, but subtract an anode CL minimum from a cathode CL maximum; that is a different observable and not valid cathode pumping-drop agreement. The source does not establish that it used this operator.",
+  "paper_validated": false,
+  "reference_current_and_pressure_screens_passed": false,
+  "published_objective_ranking_reproduced": false,
+  "benchmark_restart_recommended": false,
+  "remaining_limitations": [
+    "Wet-PEM conductivity is an explicit inferred constitutive approximation, not a fully prescribed saturated water state or recovered author parameter set.",
+    "Molar-bulk momentum omits mass-frame stress/drag corrections. Species mass is conserved, but the model is not an exact transform of the paper momentum equations. A frozen-field transform does not establish the coupled pressure effect.",
+    "Unspecified inlet reference current, wet conductivity/CL ionomer and water/thermal closures remain. The source has inconsistent current plots and implied feed rates. No source-supported unique correction to the remaining current/pressure gap was established."
+  ],
+  "runtime": {
+    "local_CPU_only": true,
+    "SSH_used": false,
+    "CFD_backend": "local Docker OpenFOAM 2312",
+    "actual_benchmarks_launched": false,
+    "native_Rivium_runtime_tested": false
+  },
+  "evidence": {
+    "wet_membrane_study": {
+      "path": "benchmarks/P011/wet-reconstruction-validation.json",
+      "sha256": "2f282a3aac88dcdaeac84c345ee82423c2be4f925302887326c6552a6fc5cdc2"
+    },
+    "graded_mesh_study": {
+      "path": "benchmarks/P011/graded-reconstruction-validation.json",
+      "sha256": "3eb063f785b3765bd120cf4a9ef0eddcd14d8125782fe8c80fb72c6dd4ff95a7"
+    },
+    "production_controls": {
+      "path": "benchmarks/P011/verification_logs/default-v10/report.json",
+      "sha256": "df8fe9cfe631a53e119056dcbf7952f856a07a0ca4b8b209391d2fef0d3deba1"
+    },
+    "identical_production_control_results": {
+      "path": "benchmarks/P011/verification_logs/default-v10/production-probe-comparison.json",
+      "sha256": "50c42c976141d783f2a2e8bc8a6933bd9bb1cdbaf847f9d5abe62c10fb75b2d6"
+    },
+    "promotion_and_tests": {
+      "path": "benchmarks/P011/verification_logs/promotion-v10/report.json",
+      "sha256": "5ab59d1c6bc2c5dc8ee38b70fd1cd680ca421d47714159cc06f7ac4a2f93ebff"
+    },
+    "physical_input_equivalence": {
+      "path": "benchmarks/P011/verification_logs/graded-promotion-equivalence-v10/report.json",
+      "sha256": "dc5b3dbd444cc34a7df74a166dd35febd15ac906d2aa439b87ef211df4d85ac0"
+    },
+    "graded_pressure_audit": {
+      "path": "benchmarks/P011/verification_logs/pressure-graded-v9/summary.json",
+      "sha256": "2612c83c0561b19a13aa55d1a2ea2630328e4ce37d70641d59872ded43453137"
+    },
+    "pressure_source_audit": {
+      "path": "benchmarks/P011/verification_logs/pressure-definition-reconstruction-v9/primary-source-audit.json",
+      "sha256": "79ddd5a021e7e269a9d49b021b337493c1e252ec69f29d40b906a001ade1c3cc"
+    },
+    "wet_membrane_source_audit": {
+      "path": "benchmarks/P011/verification_logs/wetted-reference-reconstruction-v9/source-audit.json",
+      "sha256": "f98c912b924fc264c79997e8db612c15eb93463171ec150836b7fdde2bd2ed0a"
+    },
+    "scientific_review": {
+      "path": "benchmarks/P011/verification_logs/scientific-review-v10/review.json",
+      "sha256": "0a667c08806492e4b7b5317434bde1fed9ee202f664c052395e698e7ee4dae16"
+    },
+    "velocity_frame": {
+      "path": "benchmarks/P011/verification_logs/velocity-frame-v9/field-audit.json",
+      "sha256": "57e666aac3d6ab922b708a40277ae0929666c7354da6cf5369a56e95f630b334"
+    },
+    "reaction_layer": {
+      "path": "benchmarks/P011/verification_logs/anode-reaction-layer-v9/results.json",
+      "sha256": "fc6d2d9a74cd064e42e6ade698e980371cd8812e0a003269f1ed582599fa7eac"
+    },
+    "membrane_mesh_control": {
+      "path": "benchmarks/P011/verification_logs/graded-membrane-control-v9/report.json",
+      "sha256": "dffdac1acfc0506cbc0756e4818b5679f5c0c50ac96cc991fab231e8b4a15b1e"
+    },
+    "benchmark_default_propagation": {
+      "path": "benchmarks/P011/verification_logs/integration-v10/summary.json",
+      "sha256": "d7c0454683d5b94b985a5ec836cece8e758de7ff7ca8c82f24036f148fcfd806"
+    },
+    "figure": {
+      "path": "benchmarks/P011/verification_logs/graded-reconstruction-v9/figures/default-mesh-comparison.png",
+      "sha256": "8f4531c7ca211d6fdc45447d7a8e6ac3b3f92ec42fb1240a518fe21667594521"
+    }
+  },
+  "qualified_case_results": [
+    {
+      "path": "runs/p011-wet-reconstruction-v9-20261204/all-wet-conductivity-CFC-coarse/P011-ebc507a794044bb68d1c64ebad42bf85/result.json",
+      "sha256": "7989ad8c0ca2f1cf2ec53e91f0646ebf240058f67649f68a984aaf13b16c699a"
+    },
+    {
+      "path": "runs/p011-wet-reconstruction-v9-20261204/all-wet-conductivity-IGA-coarse/P011-983c3c61f27145dabb71d838a12e0b6b/result.json",
+      "sha256": "a2ea35839867968972c12ba3b20f71affae888d17a948d9a51ed7a13dbb519d8"
+    },
+    {
+      "path": "runs/p011-wet-reconstruction-v9-20261204/default-CFC-coarse/P011-9deaebc6b043467ea4825251212e9ace/result.json",
+      "sha256": "e7b87f9237c0bc1e2595856701fc1fcd36c7222301b6210fea26f03bcffa6eef"
+    },
+    {
+      "path": "runs/p011-wet-reconstruction-v9-20261204/default-CFC-fine/P011-2a8e8105aa4541899dfa939040a7c3cf/result.json",
+      "sha256": "992d8fa1c67b0dfc12e74fad6cc1a8fbae3b1601a60f13affa72eadbc34e64ee"
+    },
+    {
+      "path": "runs/p011-wet-reconstruction-v9-20261204/default-CFC-medium/P011-43fb70b5c64346eb8b17abd616c2feda/result.json",
+      "sha256": "f980fdac8e7ccfc4ed02a7df925c98feaa1573019a305a6912f14c66d22a5056"
+    },
+    {
+      "path": "runs/p011-wet-reconstruction-v9-20261204/default-GA-medium/P011-f83c7647796443cfb97e508a396ff195/result.json",
+      "sha256": "680ef996603f06ba1ffa55d803a001810924e0b72dca5c405209ebda773b9ebb"
+    },
+    {
+      "path": "runs/p011-wet-reconstruction-v9-20261204/default-IGA-coarse/P011-1c726e7c3aa04d489680203d4d9ed4af/result.json",
+      "sha256": "78e8f8e3b48d6f593be94255e58d45361d2ef45d6fce648e110e34cb9d3e01d7"
+    },
+    {
+      "path": "runs/p011-wet-reconstruction-v9-20261204/default-IGA-fine/P011-c2b0c2a0f6f14d2fbd2a5ef48f47c81b/result.json",
+      "sha256": "b3429f430a3e0ce45738d0289362b2df0ff1cb850fb3a49f9e382a4fbdbff8c1"
+    },
+    {
+      "path": "runs/p011-wet-reconstruction-v9-20261204/default-IGA-medium/P011-bd04b362ecba4f56b46da19664f15699/result.json",
+      "sha256": "9bb669cc18cd8165b746f40e7452b8db250b8a484b3421b0021321783400372e"
+    },
+    {
+      "path": "runs/p011-wet-reconstruction-v9-20261204/ideal-wet-net0-CFC-coarse/P011-b04e297935234efaae1fdc2fc8dcb504/result.json",
+      "sha256": "c3ad6172dfd465996ab62db83a5e091fbde4ccf142945c1bd5af663400268033"
+    },
+    {
+      "path": "runs/p011-wet-reconstruction-v9-20261204/ideal-wet-net0-IGA-coarse/P011-190c4b1040474351aabd0364de73c826/result.json",
+      "sha256": "bd7d73b3461fb302df20d3a7a311096a329851cedb42284f087934a15356e132"
+    },
+    {
+      "path": "runs/p011-wet-reconstruction-v9-20261204/ideal-wet-net02-CFC-coarse/P011-5f09aee79f514a6d9a67ae10e483e312/result.json",
+      "sha256": "eaa37b6f79e397f20e02522d3fceeefe5782360792e25c5fcd03addd7f900ac1"
+    },
+    {
+      "path": "runs/p011-wet-reconstruction-v9-20261204/ideal-wet-net02-IGA-coarse/P011-4a9a0a56d909498b905d9d6426646c99/result.json",
+      "sha256": "f6f1787874cf269ff33131f6a78034978f826a903ff8d50c4d182073d529c71f"
+    },
+    {
+      "path": "runs/p011-graded-cl-probe-v9-20261204/CFC-coarse/P011-101f0a5b60ba41198cac34d863c7c3ff/result.json",
+      "sha256": "593863e28325f0d346a2517471605836bc47d60e43ace456b5b82bd4fb6dbf00"
+    },
+    {
+      "path": "runs/p011-graded-cl-probe-v9-20261204/CFC-coarse-uniform-PEM/P011-07640b5eeeb04eeb844024185762fe1e/result.json",
+      "sha256": "a9f16bf720e340d036b0dd7cafbaaaf660089811c5c691baf0db5c3f1f3693d5"
+    },
+    {
+      "path": "runs/p011-graded-cl-probe-v9-20261204/IGA-coarse/P011-6aed538c52274b7e98781292a29d7372/result.json",
+      "sha256": "32fbde4c07ed0b29ac7c07395fb60d67e2843a329a4ebb4fa92afa6920a9c8a4"
+    },
+    {
+      "path": "runs/p011-graded-cl-probe-v9-20261204/warm-CFC-coarse/P011-warm-CFC-coarse/result.json",
+      "sha256": "82e07f9c51bdea2f8de324341ecb5705d4be6821db6b80fce100f4098dd7beef"
+    },
+    {
+      "path": "runs/p011-graded-cl-probe-v9-20261204/warm-CFC-fine/P011-warm-CFC-fine/result.json",
+      "sha256": "9abee300b821415f4354e1a4f43cb00b2ffa02ef391d2c554970f4fa96cc88bf"
+    },
+    {
+      "path": "runs/p011-graded-cl-probe-v9-20261204/warm-CFC-medium/P011-warm-CFC-medium/result.json",
+      "sha256": "cf794ad8b63744ef24fd4db4ac6fb2891d4c07c03441be46ae774a23b9ecdb46"
+    },
+    {
+      "path": "runs/p011-graded-cl-probe-v9-20261204/warm-GA-medium/P011-warm-GA-medium/result.json",
+      "sha256": "78fd8ed59dfe77b8f834bc517315f3087ed31b87ed3b1925010e28650a29c7f7"
+    },
+    {
+      "path": "runs/p011-graded-cl-probe-v9-20261204/warm-IGA-coarse/P011-warm-IGA-coarse/result.json",
+      "sha256": "e9f62a040537fbd0059f359681293439c3b0c2744b0344d8c0b82bc03643468f"
+    },
+    {
+      "path": "runs/p011-graded-cl-probe-v9-20261204/warm-IGA-fine/P011-warm-IGA-fine/result.json",
+      "sha256": "f5a5952ce82e1383d56f7f48b482c7cef144f02705f935846455060e1a92c4f5"
+    },
+    {
+      "path": "runs/p011-graded-cl-probe-v9-20261204/warm-IGA-medium/P011-warm-IGA-medium/result.json",
+      "sha256": "30dbd2e610b43f0934d2f5c262b3375cd7b300176c04a762bb05d8f9907e7591"
+    },
+    {
+      "path": "runs/p011-default-v10-20261204/CFC-coarse/P011-8df35d56229942f9bf4217a2a7f89a03/result.json",
+      "sha256": "8da269dedf1eab755c259a9afd663c43e8d7e889dae9e3070ff284eeca68abf8"
+    },
+    {
+      "path": "runs/p011-default-v10-20261204/IGA-coarse/P011-306be8e752f0430093679d42d6fa8ff4/result.json",
+      "sha256": "98da88147f3340df98bf31ca508599d8f1ee1ba265b7decaa1b055e8c4e40c0e"
+    }
+  ]
+}

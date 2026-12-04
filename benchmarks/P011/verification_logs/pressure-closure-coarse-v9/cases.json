@@ -1,0 +1,34 @@
+[
+  {
+    "label": "all-wet-conductivity-CFC-coarse",
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/all-wet-conductivity-CFC-coarse/P011-ebc507a794044bb68d1c64ebad42bf85"
+  },
+  {
+    "label": "all-wet-conductivity-IGA-coarse",
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/all-wet-conductivity-IGA-coarse/P011-983c3c61f27145dabb71d838a12e0b6b"
+  },
+  {
+    "label": "default-CFC-coarse",
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/default-CFC-coarse/P011-9deaebc6b043467ea4825251212e9ace"
+  },
+  {
+    "label": "default-IGA-coarse",
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/default-IGA-coarse/P011-1c726e7c3aa04d489680203d4d9ed4af"
+  },
+  {
+    "label": "ideal-wet-net0-CFC-coarse",
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/ideal-wet-net0-CFC-coarse/P011-b04e297935234efaae1fdc2fc8dcb504"
+  },
+  {
+    "label": "ideal-wet-net0-IGA-coarse",
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/ideal-wet-net0-IGA-coarse/P011-190c4b1040474351aabd0364de73c826"
+  },
+  {
+    "label": "ideal-wet-net02-CFC-coarse",
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/ideal-wet-net02-CFC-coarse/P011-5f09aee79f514a6d9a67ae10e483e312"
+  },
+  {
+    "label": "ideal-wet-net02-IGA-coarse",
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-wet-reconstruction-v9-20261204/ideal-wet-net02-IGA-coarse/P011-4a9a0a56d909498b905d9d6426646c99"
+  }
+]

@@ -1,0 +1,11 @@
+test_explicit_legacy_mode_exposes_the_previous_flux_error (test_p011_darcy.P011DarcyTests.test_explicit_legacy_mode_exposes_the_previous_flux_error) ... ok
+test_gas_slab_flux_obeys_darcy_law_at_fixed_permeability_for_each_porosity (test_p011_darcy.P011DarcyTests.test_gas_slab_flux_obeys_darcy_law_at_fixed_permeability_for_each_porosity) ... ok
+test_independent_saved_field_audit_uses_superficial_liquid_mobility (test_p011_darcy.P011DarcyTests.test_independent_saved_field_audit_uses_superficial_liquid_mobility) ... ok
+test_invalid_material_porosity_is_rejected (test_p011_darcy.P011DarcyTests.test_invalid_material_porosity_is_rejected) ... ok
+test_layered_slab_flux_matches_analytic_series_resistance (test_p011_darcy.P011DarcyTests.test_layered_slab_flux_matches_analytic_series_resistance) ... ok
+test_liquid_slab_flux_obeys_relative_permeability_darcy_law (test_p011_darcy.P011DarcyTests.test_liquid_slab_flux_obeys_relative_permeability_darcy_law) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.534s
+
+OK

@@ -1,0 +1,699 @@
+{
+  "audit_date": "2026-12-04",
+  "scope": "Primary-source audit of missing kinetic inputs, source conventions, exact related patent, inlet/hydration ambiguities, and the v8 numerical momentum-interpolation correction. No fitted physical parameters or output scaling.",
+  "exact_target_reference": {
+    "title": "Design and optimization of a novel composite bionic flow field structure using three-dimensional multiphase computational fluid dynamic method for proton exchange membrane fuel cell",
+    "authors": [
+      "Lei Xia",
+      "Zeting Yu",
+      "Guoping Xu",
+      "Shaobo Ji",
+      "Bo Sun"
+    ],
+    "doi": "10.1016/j.enconman.2021.114707",
+    "pii": "S0196890421008839",
+    "journal": "Energy Conversion and Management 247 (2021) 114707",
+    "publisher_url": "https://www.sciencedirect.com/science/article/pii/S0196890421008839",
+    "author_primary_url": "https://faculty.sdu.edu.cn/yuzeting/en/lwcg/519743/content/348501.htm",
+    "access_status": "Exact full text supplied by user on 2026-12-04; title, authors and DOI verified on page1; page5 Table2 and equations visually inspected.",
+    "access_evidence": [
+      "Publisher article and ordinary public PDF endpoint returned HTTP 403 to local curl; web reader could only obtain indexed abstract/section excerpts.",
+      "Public Elsevier article XML endpoint returned bibliographic coredata only, openaccess=0, no originalText/body. A subsequent plain-text request returned HTTP 429; requests to that API were stopped.",
+      "OpenAlex exact DOI record reports closed access, no repository full text, and no PDF URL.",
+      "Corresponding-author Shandong University publication page lists this exact title but has no full-text attachment.",
+      "Exact ResearchGate publication page explicitly reports no full text available.",
+      "Chinese master's thesis by Xia Lei, Shandong University 2022, was identified by exact title and independently confirmed in a later publisher reference list; no legitimate public thesis full text acquired."
+    ],
+    "metadata_files": [
+      "xia2021-crossref.json",
+      "xia2021-openalex.json",
+      "xia2021-elsevier.xml",
+      "xia2021-author-page.html"
+    ],
+    "unknown_inputs": [
+      "kinetic reference temperature",
+      "activation energies and temperature law",
+      "numerical inlet reference current",
+      "complete membrane conductivity/transport and two-phase coefficient set",
+      "Whether target Li2026 inherited Xia coefficient/order/OCV values"
+    ],
+    "confidence": "High for printed values and conventions, visually verified. Transfer to omitted Li2026 inputs remains an explicitly labeled reconstruction inference.",
+    "verified_upstream_references": [
+      {
+        "number": 31,
+        "doi": "10.1016/j.ijhydene.2018.03.037",
+        "title": "Numerical investigation on the characteristics of mass transport and performance of PEMFC with baffle plates installed in the flow channel",
+        "access": "Publisher abstract/section snippets only; full kinetic table not acquired."
+      },
+      {
+        "number": 32,
+        "doi": "10.1016/j.enconman.2016.06.043",
+        "title": "Influences of bipolar plate channel blockages on PEM fuel cell performances",
+        "access": "Publisher advertises open accepted manuscript, confirmed by OpenAlex. Public accepted-manuscript URL returned HTTP 403; full text not acquired.",
+        "open_manuscript_url": "https://www.sciencedirect.com/science/article/am/pii/S0196890416305222"
+      },
+      {
+        "number": 33,
+        "doi": "10.1149/1.2085971",
+        "title": "Polymer Electrolyte Fuel Cell Model",
+        "access": "Primary publisher PDF acquired and relevant equations visually verified."
+      },
+      {
+        "number": 34,
+        "title_as_deposited": "ANSYS Fluent Flue Cell Modules",
+        "year": 2019,
+        "access": "Exact 2019 version not acquired. Current official theory and parameter dialog inspected; not treated as the historical author's chosen inputs."
+      },
+      {
+        "number": 35,
+        "doi": "10.1016/S0360-3199(02)00284-7",
+        "title": "A parametric study of PEM fuel cell performances",
+        "access": "Primary paper full text readable through public Academia page; direct local curl blocked."
+      },
+      {
+        "number": 37,
+        "doi": "10.1016/j.jpowsour.2018.09.067",
+        "title": "Structure optimization of anode parallel flow field for local starvation of proton exchange membrane fuel cell",
+        "access": "Publisher abstract/section snippets only; full kinetic table not acquired."
+      },
+      {
+        "number": 40,
+        "doi": "10.1002/er.4215",
+        "title": "Multi-phase simulation of proton exchange membrane fuel cell with 3D fine mesh flow field",
+        "access": "Bibliographic identity and abstract only; no kinetic parameter assignment."
+      }
+    ],
+    "citation_chain_limit": "Full text now verifies Springer[33] for water-content correlation, Fluent[34] for the numerical model, Wang[35] for experimental validation; these citations do not establish all unreported solver inputs.",
+    "previous_public_access_status": "Full text unavailable through checked legitimate public sources. Bibliographic metadata and publisher section excerpts verified; exact kinetic table not acquired.",
+    "user_supplied_file": "/Users/zhuang/Library/Containers/com.tencent.xinWeChat/Data/Documents/xwechat_files/wxid_dn86a6ko6xqc21_7fbe/temp/drag/main.pdf",
+    "source_sha256": "0b92169a55a1b371a0d4dac92be5820339e40e1d7a2b1f1864182156ec87c864",
+    "parameters": {
+      "source": "Page5 Table2 and Eqs14-17",
+      "temperature_K": 343.15,
+      "pressure_Pa": 101325,
+      "open_circuit_voltage_V": 1.1,
+      "anode_stoichiometry": 2,
+      "cathode_stoichiometry": 2,
+      "relative_humidity_percent": 100,
+      "gdl_porosity": 0.4,
+      "cl_porosity": 0.3,
+      "j0_anode_A_m3": 10500000000.0,
+      "j0_cathode_A_m3": 21500.0,
+      "hydrogen_concentration_order": 0.5,
+      "oxygen_concentration_order": 1.0,
+      "alpha_an_as_named": 1.0,
+      "alpha_cat_as_named": 1.0,
+      "hydrogen_reference_concentration_mol_m3_as_printed": 3.39,
+      "oxygen_reference_concentration_mol_m3_as_printed": 56.4
+    },
+    "coefficient_convention": "Eqs14-15 have opposing signs and alpha*F*eta/(R*T) exponents, no additional n. The two coefficients in Table2 are both1, so both forward/reverse branches are1 at each electrode in the printed law.",
+    "normalization_caveat": "Eqs14-15 include specific active surface area times an areal reference current, while Table2 labels the reference currents A/m3. Treat the tabulated values as the volumetric product; multiplying by another catalyst area would double-count the normalization.",
+    "reference_concentration_caveat": "Table2 literally gives H2=3.39 and O2=56.4mol/m3, visually confirmed. These are reversed relative to the same-author 2022 table and physically unusual reference conditions. Preserve as printed; do not silently swap or transplant them into P011, whose Table2 explicitly gives40.88 for both.",
+    "temperature_law_status": "No Arrhenius law, activation energies or kinetic reference temperature are supplied in the full article. Operating343.15K is reported; it does not identify a hidden Fluent temperature-reference setting.",
+    "inlet": {
+      "source": "p5 Eqs26-27",
+      "anode_electrons": 2,
+      "cathode_electrons": 4,
+      "reference_current_numeric": null,
+      "printing_caveat": "Labeled mass flows divided by mass fractions but no reactant molar masses appear; dimensional transcription is incomplete. Supports O2 four-electron stoichiometry but does not determine the P011 feed magnitude."
+    },
+    "membrane": {
+      "source": "p5 Eqs22-25",
+      "activity": "p_water/p_sat+2s",
+      "hydration_low_activity_as_printed": ".043+17.18*a-39.85*a^2+36*a^3",
+      "hydration_high_activity_as_printed": "14+1.4*(a-1)",
+      "caveat": "17.18 differs from Springer17.81 and produces a discontinuity at a=1; do not silently copy this apparent typo. No explicit proton conductivity/transport law or drag coefficient."
+    },
+    "geometry_and_validation": {
+      "source": "pp4-6 Table1, Table3, section2.5",
+      "active_area_mm2": 400,
+      "anode_channel_width_mm": 0.8,
+      "channel_depth_mm": 0.6,
+      "cl_thickness_mm": 0.0129,
+      "membrane_thickness_mm": 0.108,
+      "validation_reference": "Wang2003; parallel-flow polarization comparison",
+      "qualification_limit": "Different geometry and parameter set from P011; its published validation cannot be inherited by this implementation."
+    }
+  },
+  "verified_primary_evidence": [
+    {
+      "id": "xia2022_csee_same_authors",
+      "doi": "10.13334/j.0258-8013.pcsee.210497",
+      "title": "Optimal Design of Three-dimensional Trapezoidal Flow Channel Proton Exchange Membrane Fuel Cell Structure Based on Surrogate Model",
+      "authors": [
+        "Lei Xia",
+        "Zeting Yu",
+        "Guoping Xu",
+        "Shaobo Ji"
+      ],
+      "journal": "Proceedings of the CSEE 42(6) (2022), 2238-2247",
+      "submitted_date": "2021-03-09",
+      "online_date": "2021-11-05",
+      "url": "https://epjournal.csee.org.cn/rc-pub/front/front-article/download/96764079/lowqualitypdf/PEMFC.pdf",
+      "metadata_url": "https://epjournal.csee.org.cn/rc-pub/front/front-article/getArticleByDoi?doi=10.13334%2Fj.0258-8013.pcsee.210497",
+      "local_files": [
+        "xia2022-csee.pdf",
+        "xia2022-csee.txt",
+        "xia2022-csee-page4.png",
+        "xia2022-csee-doi.json"
+      ],
+      "location": "Printed p2241 / PDF page4, Eqs15-18 and Table2; validation pp2242 and reference24 p2247.",
+      "verification": "PDF text extracted and page4 rendered/visually inspected.",
+      "parameters": {
+        "temperature_K": 343.15,
+        "pressure_Pa": 101325,
+        "open_circuit_voltage_V": 1.1,
+        "anode_stoichiometry": 3,
+        "cathode_stoichiometry": 3,
+        "relative_humidity_percent": 100,
+        "j0_anode_A_m3": 10500000000,
+        "j0_cathode_A_m3": 1300,
+        "hydrogen_concentration_order": 1,
+        "oxygen_concentration_order": 1,
+        "alpha_an_as_named": 1,
+        "alpha_cat_as_named": 1,
+        "hydrogen_reference_concentration_mol_m3": 56.4,
+        "oxygen_reference_concentration_mol_m3": 3.39
+      },
+      "coefficient_convention": "Printed exponents use alpha*F/(R*T), with no separate electron-count factor. Table names only alpha_an and alpha_cat rather than four independently listed branches.",
+      "printing_problem": "Eqs15/16 have both exponential arguments positive and mix anode/cathode overpotentials. This is visible in the PDF, not an extraction artifact, and cannot be implemented literally as a physically consistent Butler-Volmer law.",
+      "kinetic_reference_temperature_K": null,
+      "activation_energy_J_mol": null,
+      "temperature_law_status": "Not stated in the inspected ten-page article. Operating temperature does not independently establish kinetic reference temperature.",
+      "validation_source": "Wang et al. 2003, reference24.",
+      "relevance_limit": "Same authors, contemporaneous modeling work; supports alpha=1 as an evidence-based exploratory alternative. Different j0,c, reference concentrations and equilibrium voltage prevent treating this as the exact P011 target model.",
+      "confidence": "High for printed numerical values and equation typography; authors' actual Fluent input file remains unavailable."
+    },
+    {
+      "id": "wang2003",
+      "doi": "10.1016/S0360-3199(02)00284-7",
+      "url": "https://www.academia.edu/2195523/A_parametric_study_of_PEM_fuel_cell_performances",
+      "publisher_url": "https://www.sciencedirect.com/science/article/pii/S0360319902002847",
+      "location": "Printed p1269, Eqs6/7 and parameter discussion; p1270 Table1; p1272 reference16.",
+      "verification": "Readable primary-paper text through web reader, including equations and full table; no local PDF acquired.",
+      "parameters": {
+        "anode_oxidation_effective_transfer_coefficient": 0.5,
+        "anode_reduction_effective_transfer_coefficient": 0.5,
+        "cathode_oxidation_effective_transfer_coefficient": 2,
+        "cathode_reduction_effective_transfer_coefficient": 2,
+        "hydrogen_concentration_order": 0.5,
+        "oxygen_concentration_order": 1,
+        "hydrogen_reference_concentration_mol_m3": 546.5,
+        "oxygen_reference_concentration_mol_m3": 3.39,
+        "kinetic_calibration_temperature_C": 70,
+        "catalyst_layer_thickness_m": 1.29e-05
+      },
+      "coefficient_convention": "Each branch exponent is alpha*F*eta/(R*T), with no separate electron count. Cathode effective coefficient is already2, not raw0.5 multiplied silently by4.",
+      "exchange_current_convention": "Product of reference exchange current density and catalyst area, a*i0ref, is a volumetric coefficient A/m3.",
+      "calibration_and_temperature": "Article states anode and cathode a*i0ref were fitted to the 70degC polarization curve. Other temperatures use correlation from Parthasarathy et al1992. Numerical fitted coefficients and a complete explicit Arrhenius expression are not given in the inspected text/table.",
+      "temperature_correlation_reference": "10.1149/1.2221258",
+      "relevance_limit": "Exact Xia2021 upstream reference35 and P011 target reference29. This parameterization is incompatible with P011's uniform40.88 concentration references if transplanted piecemeal.",
+      "confidence": "High for readable primary table/text; visual PDF verification desirable for final publication-quality transcription."
+    },
+    {
+      "id": "springer1991",
+      "doi": "10.1149/1.2085971",
+      "url": "https://iopscience.iop.org/article/10.1149/1.2085971/pdf",
+      "local_files": [
+        "springer1991.pdf",
+        "springer1991.txt",
+        "springer1991-page5.png",
+        "springer1991-page6.png"
+      ],
+      "location": "Printed p2337 / PDFpage5, Eq27 and explanatory paragraph.",
+      "verification": "Publisher PDF acquired, text extracted and Eqs25/27 visually inspected.",
+      "kinetics": "Cathode surface-current Tafel expression proportional to oxygen partial pressure and exp(0.5*F*eta/(R*T)). Exchange current referenced to pure oxygen at1atm and the open-cell potential.",
+      "effective_cathodic_transfer_coefficient": 0.5,
+      "relevance_limit": "A surface-current, one-dimensional model; not the target's volumetric100A/m3 law. Its303K temperature reference in Eq25 belongs to membrane conductivity, not an identified kinetic exchange-current reference temperature.",
+      "confidence": "High."
+    },
+    {
+      "id": "ansys_current_official",
+      "theory_url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v261/en/flu_th/flu_pemfc_theory_elec.html",
+      "user_guide_url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v261/en/flu_ug/flu_pemfc_chap_pem_using.html",
+      "parameter_dialog_url": "https://ansyshelp.ansys.com/public/Views/Secured/corp/v261/en/flu_ug/graphics/g_flu_fuelcells_pan_pemfc_model_param.png",
+      "local_files": [
+        "ansys-pemfc-user-guide.html",
+        "ansys-pemfc-parameters.png"
+      ],
+      "location": "Theory Eqs20-5/6 and20-9/10; user guide Figure33.3 and temperature-dependent-Jref description.",
+      "verification": "Official theory text and rendered parameter-dialog image inspected.",
+      "coefficient_convention": "Theory explicitly states that effects of electron number are already accounted for in transfer coefficients. Four branches are independent. Jref temperature law requires user reference temperature and activation energy.",
+      "displayed_example": {
+        "all_four_transfer_coefficients": 1,
+        "both_concentration_orders": 1,
+        "jref_anode_A_m2": 10000,
+        "jref_cathode_A_m2": 10,
+        "both_reference_concentrations_kmol_m3": 1
+      },
+      "relevance_limit": "Current version2026R1, not Xia's cited2019 version. Example/default dialog is not evidence that Xia used those settings; surface-current normalization differs from target table.",
+      "confidence": "High for convention; no historical parameter attribution."
+    }
+  ],
+  "exact_parameter_tuple_search": {
+    "target_tuple": {
+      "T_K": 343.14,
+      "j0a_A_m3": 10500000000,
+      "j0c_A_m3": 100,
+      "cref_H2_mol_m3": 40.88,
+      "cref_O2_mol_m3": 40.88
+    },
+    "strong_new_lead": {
+      "patent": "CN117669139A",
+      "url": "https://patentimages.storage.googleapis.com/f7/08/35/7ec5a3c54b7489/CN117669139A.pdf",
+      "location": "PDFpage8, paragraph0051 parameter table",
+      "status": "Primary PDF downloaded; Table2 on PDFpages8-9 visually verified. Patent inventors and paper authors overlap, including Xinze Li and Wei Yuan; same COMSOL/MATLAB tapered-channel optimization. Both exchange currents explicitly labeled volumetric. No transfer coefficients, concentration orders, kinetic reference temperature, or full PDE system supplied."
+    },
+    "upstream_origin_conclusion": "No verified copying link from Xia2021 to this exact tuple has been established. Reference concentration40.88 occurs in multiple unrelated parameterizations and does not determine the exchange-current temperature normalization or alpha."
+  },
+  "modeling_conclusion": "V8 uses the exact cited Xia effective coefficients 1, distinct H2/O2 orders 0.5/1 and CL porosity 0.3 as documented reconstruction defaults, retaining target-reported exchange currents and concentration references. Zero activation energy is a literal constant-jref interpretation, not a recovered Fluent setting. The Darcy velocity convention and momentum-relaxation dependence are separately corrected and verified numerical issues. Neither these corrections nor the optimizer-only supplement recover the unreported author closures or establish quantitative paper replication.",
+  "problem": "P011",
+  "paper_doi": "10.1016/j.renene.2026.125531",
+  "paper_sha256": "516e4de6b959d90d7621e4f17f6e31c5d17693a3e3cb5d4bc5fa310e1f72af8d",
+  "paper_validated": false,
+  "benchmark_restart_recommended": false,
+  "additional_direct_references": [
+    {
+      "number": 22,
+      "doi": "10.1016/j.energy.2020.117977",
+      "url": "https://ira.lib.polyu.edu.hk/bitstream/10397/103191/1/Ni_Mass_Transfer_Characteristics.pdf",
+      "access": "Author institutional manuscript; Table4 visually verified on PDFpage22",
+      "parameters": {
+        "anode_transfer_coefficient": 0.5,
+        "cathode_transfer_coefficient": 1,
+        "exchange_current_anode_A_cm3": 1,
+        "exchange_current_cathode_A_cm3": 1,
+        "hydrogen_reference_concentration_mol_m3": 546.5,
+        "oxygen_reference_concentration_mol_m3": 3.39,
+        "open_circuit_voltage_V": 0.95
+      },
+      "limit": "Different kinetic parameter set; not an inheritance of the target tuple."
+    },
+    {
+      "number": 23,
+      "doi": "10.1016/j.apenergy.2020.115257",
+      "url": "https://www.academia.edu/118529358/Quantitative_analysis_of_trapezoid_baffle_block_sloping_angles_on_oxygen_transport_and_performance_of_proton_exchange_membrane_fuel_cell",
+      "access": "Readable primary article text; Table5 and BV equations",
+      "parameters": {
+        "raw_anode_alpha": 0.5,
+        "raw_cathode_alpha": 0.5,
+        "explicit_anode_electron_multiplier": 2,
+        "explicit_cathode_electron_multiplier": 4,
+        "reference_temperature_K": 353.15,
+        "exchange_current_anode_A_m3": 1000000000.0,
+        "exchange_current_cathode_A_m3": 10000.0,
+        "anode_Arrhenius_coefficient_K": 1400,
+        "cathode_Arrhenius_coefficient_K": 7900,
+        "reference_concentration_mol_m3": 40,
+        "hydrogen_order": 0.5,
+        "oxygen_order": 1
+      },
+      "limit": "Effective factors are1 and2 in the P011 F-only convention, but reference exchange currents and temperature law differ. Do not copy factors alone."
+    },
+    {
+      "number": 25,
+      "doi": "10.1016/j.energy.2019.116670",
+      "access": "Abstract only; no kinetic parameter assignment."
+    },
+    {
+      "number": 26,
+      "doi": "10.1016/j.ijhydene.2014.03.243",
+      "access": "Abstract only; no kinetic parameter assignment."
+    },
+    {
+      "number": 27,
+      "doi": "10.1016/S0378-7753(01)01057-6",
+      "access": "Indexed primary article table; thin-interface catalyst model",
+      "parameters": {
+        "anode_transfer_coefficient": 0.5,
+        "cathode_transfer_coefficient": 1,
+        "anode_exchange_current_A_cm2": 0.6,
+        "cathode_exchange_current_A_cm2": 4.4e-07,
+        "temperature_K": 353
+      },
+      "limit": "Surface currents and different reference conditions, not target volumetric parameter set."
+    },
+    {
+      "number": 31,
+      "doi": "10.1016/j.ijheatmasstransfer.2016.09.068",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0017931016320804",
+      "access": "Publisher abstract/section excerpts and OpenAlex record checked. Closed access; no public full text found. No kinetic table assignment."
+    },
+    {
+      "number": 35,
+      "doi": "10.1002/er.6415",
+      "url": "https://onlinelibrary.wiley.com/doi/abs/10.1002/er.6415",
+      "bibliographic_correction": "International Journal of Energy Research45(6)(2021)8794-8809; target bibliography gives incorrect year/volume.",
+      "access": "Publisher full text inaccessible; ResearchGate request-only. No kinetic parameter assignment."
+    },
+    {
+      "number": 38,
+      "doi": "10.1016/j.apenergy.2015.01.130",
+      "access": "Publisher abstract only; no kinetic parameter assignment."
+    },
+    {
+      "number": 42,
+      "doi": "10.1016/j.ijheatmasstransfer.2017.03.120",
+      "url": "https://www.sciencedirect.com/science/article/pii/S0017931016337498",
+      "access": "Publisher abstract/section excerpts only; no kinetic parameter assignment."
+    }
+  ],
+  "target_preprint": {
+    "doi": "10.2139/ssrn.4691468",
+    "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4691468",
+    "pages": 37,
+    "posted": "2024-01-11",
+    "access": "Abstract and Crossref56-reference metadata verified. Full manuscript unavailable through attempted ordinary public access; site returned an access challenge. Not used to assert missing coefficients."
+  },
+  "source_ambiguities": {
+    "inlet": {
+      "printed_cathode_divisor": "2F",
+      "oxygen_consumption_divisor": "4F",
+      "printed_fraction_name": "mass fraction",
+      "dimensional_requirement": "mole fraction in RT/p volumetric feed formula",
+      "missing": "numerical maximum reference current density",
+      "implemented": "4F oxygen,2F hydrogen,mole fractions,declared10000A/m2 reference current",
+      "implemented_cathode_inlet_flow_m3_s": 4.0103543486879e-07,
+      "GA_fitness_implied_flow_m3_s": 4.31153e-07,
+      "IGA_fitness_implied_flow_m3_s": 4.23209e-07,
+      "conclusion": "Do not tune feed to the14.23Pa CFC pressure; that conflicts with the published optimized fitness/power/pressure combinations."
+    },
+    "membrane": {
+      "paper_assumption": "PEM is thoroughly wetted and impermeable",
+      "missing": "numeric membrane conductivity, water-content law, electroosmotic coefficient and dissolved-water closure",
+      "implemented": "V8 retains local_hydration: conservative variable membrane water content and local proton conductivity. This is a supplementary constitutive model, not an enforcement of permanent saturation.",
+      "limit": "The target wording favors a thoroughly hydrated membrane but does not identify a numerical conductivity or whether vapor- or liquid-equilibrated hydration was intended. A local solution near lambda=9 is in tension with a permanently saturated interpretation; it must not be presented as an exact implementation of that assumption.",
+      "saturated_conductivity_status": "Evaluating PEM conductivity at waterEq(1)=14.003 while transporting water dynamically is an explicit decoupled constitutive approximation. It conserves water but does not itself impose a saturated membrane water state.",
+      "liquid_equilibrium_caveat": "Springer1991 p2336, Eq16 and adjacent discussion reports saturated-vapor lambda about14 at30degC (assumed applicable80degC), liquid-immersed16.8 at80degC and up to22 at boiling temperature after partial drying. These distinct conditions do not establish lambda22 for the target343.14K membrane.",
+      "primary_hydration_source": "https://iopscience.iop.org/article/10.1149/1.2085971/pdf",
+      "default_retention_reason": "The frozen v8 campaign retains a transparent conservative local constitutive closure; this preserves an explicit model definition, not evidence that local drying is more faithful to the source than prescribed hydrated conductivity. Alternative choices require their own validation and must not be selected solely for matching the paper current."
+    },
+    "kinetic_temperature": {
+      "missing": [
+        "exchange-current reference temperature",
+        "activation-energy law"
+      ],
+      "limit": "40.88mol/m3 corresponds to a standard gas concentration, not necessarily the exchange-current reference temperature. Operating343.14K is also not proof of kinetic reference temperature."
+    },
+    "exact_cited_reference": "Xia2021 supplied in full and visually verified; remaining ambiguity is transfer of its different parameter set to Li2026, not source access."
+  },
+  "independent_code_review": {
+    "result": "No additional kinetic unit/sign/integration error identified in v6.",
+    "checked": [
+      "ct*yr is mol/m3",
+      "exchange currents already A/m3",
+      "current is integrated over catalyst volume",
+      "power density W/m2 to mW/cm2 factor0.1",
+      "Arrhenius sign E/R*(1/Tref-1/T)",
+      "opposing BV branch signs and effective F-only coefficients",
+      "molar feed stoichiometry"
+    ],
+    "unresolved": [
+      "Author confirmation of inherited coefficient/order/OCV values",
+      "kinetic reference temperature/activation energies",
+      "inlet reference current",
+      "membrane/two-phase closures"
+    ],
+    "record_scope": "Historical v6 kinetic unit/sign/integration review. Later Darcy and momentum-interpolation defects are addressed separately in current_v8_implementation and pressure_interpolation_v8."
+  },
+  "local_primary_file_hashes": {
+    "xia2022-csee.pdf": {
+      "sha256": "ac10555f280a08ed84212a469995d53d3b0f0f0020f535a4b42458450e855166",
+      "local_path": "/private/tmp/p011-references/xia2022-csee.pdf"
+    },
+    "springer1991.pdf": {
+      "sha256": "495001831d33deaa801745dadbbc34703e5e1dc3c6beeeb5950b4943fee1ac1c",
+      "local_path": "/private/tmp/p011-references/springer1991.pdf"
+    },
+    "CN117669139A.pdf": {
+      "sha256": "8702e100bacd013b4a90737ebf609def02572305ee9843881b5c3ca7f101f3a2",
+      "local_path": "/private/tmp/p011-references/CN117669139A.pdf"
+    },
+    "dong-2020-ref22.pdf": {
+      "sha256": "ee50a19d7c8b70efd68480dca951e7fb5d54440abe83fc33199e891269f9e6a1",
+      "local_path": "/private/tmp/p011-references/dong-2020-ref22.pdf"
+    },
+    "jpowsour-2008-06-080.pdf": {
+      "sha256": "6d6d6fc3713102d6427cf9990011fb81d1304b5cedacf45de2642264d2a81a39",
+      "local_path": "/private/tmp/p011-references/jpowsour-2008-06-080.pdf"
+    },
+    "berning-2003-followup.pdf": {
+      "sha256": "2d76e82e76023adba51159d09b9209a82adfae2923897331962a582f51010812",
+      "local_path": "/private/tmp/p011-references/berning-2003-followup.pdf"
+    },
+    "xia2021-user.pdf": {
+      "sha256": "0b92169a55a1b371a0d4dac92be5820339e40e1d7a2b1f1864182156ec87c864",
+      "local_path": "/Users/zhuang/Library/Containers/com.tencent.xinWeChat/Data/Documents/xwechat_files/wxid_dn86a6ko6xqc21_7fbe/temp/drag/main.pdf"
+    },
+    "target-supplement.docx": {
+      "sha256": "e045df19f3027f01f698d0bb3dfb5ae3743e4444e9a9b6a22ed5413269a2f3ea",
+      "local_path": "/private/tmp/p011-references/target-supplement.docx"
+    }
+  },
+  "completion_requirement": "Numerical verification must be completed for each explicit reconstructed parameter scenario. Quantitative paper validation still requires resolving unreported inlet and thermal/kinetic/membrane inputs and matching polarization/pressure data, without arbitrary fitting.",
+  "local_reference_search": "First-page titles and metadata of all17 PDFs under the user task folder /Users/zhuang/Desktop/Flow_Field were checked;16 distinct articles, with a second copy of the target paper. No exact missing cited full text found. No unrelated personal directories searched. Subsequently the user supplied the exact Xia2021 full text, verified as recorded above.",
+  "numerical_followup": "xia2021-validation.json",
+  "implementation_followup": {
+    "fields": [
+      "anode_reference_concentration",
+      "cathode_reference_concentration",
+      "anode_concentration_exponent",
+      "cathode_concentration_exponent"
+    ],
+    "legacy_compatibility": "Unspecified values resolve from the shared legacy fields; defaults unchanged. Canonical new configurations record each electrode explicitly.",
+    "constant_reference_current": "Zero activation energy allowed; negative/nonfinite values rejected. This is a declared interpretation of the published law, not confirmed Fluent settings.",
+    "unit_tests": 61,
+    "numerical_results": "Both source-informed coarse scenarios and the constant-j0 medium baseline converged and passed independent saved-field audits. Medium power/pressure remain40.1%/64.9% belowtarget, so no benchmark qualification.",
+    "record_scope": "Historical initial-v6 implementation and 61-test record; its unchanged-default statement predates the later source-informed defaults described in supplement_followup_assessment.current_reconstruction_policy."
+  },
+  "reported_objective_consistency": {
+    "derivation": "Using Eq17-19, Q=f*P_gross/(1e5*dp), with reported fitness and Figure7(f) power/pressure. Q/A follows without choosing total activation area.",
+    "values": {
+      "GA": {
+        "inferred_flow_m3_s": 4.311528473551637e-07,
+        "inferred_flow_per_active_area_m_s": 0.010778821183879092,
+        "relative_to_reconstruction_feed": 1.0750991305699145,
+        "equivalent_reference_current_A_m2": 10750.991305699146
+      },
+      "IGA": {
+        "inferred_flow_m3_s": 4.232090826168224e-07,
+        "inferred_flow_per_active_area_m_s": 0.010580227065420559,
+        "relative_to_reconstruction_feed": 1.0552909938127715,
+        "equivalent_reference_current_A_m2": 10552.909938127716
+      }
+    },
+    "caveats": [
+      "Uses reported objective and pressure definitions consistently; source rounding/setup mismatches may remain.",
+      "GA andIGA inferred inletflows differ byabout1.88%, already recorded in reference.json; do not treat these as uniquely recovered author inputs.",
+      "With the inferred40mm2 repeat area, these flow estimates are5-8% above the currentfeed, so a factor3 pressuregap cannot be assigned solely to an unknown inletcurrent without contradicting another reported observable. Pressure/geometry/closure definitions remain unresolved."
+    ],
+    "parameter_changes_made": false
+  },
+  "numerical_followup_complete": true,
+  "historical_pair_mesh_verification": "higher-current-mesh-verification.json",
+  "target_supplement": {
+    "url": "https://ars.els-cdn.com/content/image/1-s2.0-S0960148126003563-mmc1.docx",
+    "access_status": "Acquired primary publisher supplementary document and inspected in full.",
+    "title": "Optimization of tapered flow channels with variable cross-sections for proton exchange membrane fuel cells based on improved genetic algorithm",
+    "identity_evidence": "Document title and author list match the target Li et al. article; publisher filename contains its exact PII S0960148126003563. The first page identifies the content as Supplementary materials.",
+    "sha256": "e045df19f3027f01f698d0bb3dfb5ae3743e4444e9a9b6a22ed5413269a2f3ea",
+    "bytes": 3026653,
+    "local_path": "/private/tmp/p011-references/target-supplement.docx",
+    "text_path": "/private/tmp/p011-references/target-supplement.txt",
+    "text_sha256": "e14df62ffdffa26b8405bd5acfcf4e4b752fbcfa1eedac632b88410c0b8cba71",
+    "verification": "Inspected extracted body text and both embedded images using previews bounded to 1800 pixels. Inspected DOCX text-bearing parts: two tables, no equation objects, empty footnotes/endnotes and only pagination in footer. No embedded solver or data files.",
+    "word_metadata_pages": 7,
+    "page_count_qualification": "Seven pages is Word application metadata, not an independently rendered pagination count.",
+    "contents": [
+      {
+        "location": "Fig. S1",
+        "content": "IGA flowchart: initialization, Circle chaotic mapping, fitness evaluation, selection, adaptive crossover/mutation and Cauchy-Gaussian mutation."
+      },
+      {
+        "location": "Table S1",
+        "content": "IGA pseudocode: 30 generations, population 20, eight dimensions and bounds 0.5 to 1.8; fitness remains an opaque evaluate callback. No CFD model definition is included."
+      },
+      {
+        "location": "Table S2",
+        "content": "Four ablation groups removing chaotic initialization, adaptation or Cauchy-Gaussian mutation."
+      },
+      {
+        "location": "Fig. S2 and final paragraph",
+        "content": "Fitness versus generation curves for the ablation groups and their interpretation. These are optimization outcomes, not additional pressure, power or polarization validation data."
+      }
+    ],
+    "embedded_images": [
+      {
+        "name": "word/media/image1.png",
+        "dimensions": [
+          1905,
+          1186
+        ],
+        "sha256": "e9936675d7757c3be683dc3e040caac231aa32838a31b451fc6e3639e4d47e7d",
+        "preview": "/private/tmp/p011-references/supplement-image1-preview.png"
+      },
+      {
+        "name": "word/media/image2.tiff",
+        "dimensions": [
+          12864,
+          9846
+        ],
+        "sha256": "a0330866cb79dbb272c699ded40f4f9c04da8958f24b04d72683d3db26cc7575",
+        "preview": "/private/tmp/p011-references/supplement-image2-preview.png"
+      }
+    ],
+    "additional_CFD_parameters_found": false,
+    "not_supplied": [
+      "Numerical target-paper transfer coefficients or concentration orders",
+      "Kinetic exchange-current reference temperature or activation-energy law",
+      "Membrane conductivity, hydration or catalyst-layer ionomer closure",
+      "Electroosmotic coefficient or inlet reference current",
+      "Liquid saturation, condensation/evaporation or gas/liquid momentum closure",
+      "Viscosity definition or pressure averaging and sampling convention",
+      "COMSOL model, meshes, saved fields, raw polarization data or additional CFD boundary conditions"
+    ],
+    "conclusion": "The supplement resolves the source-access gap but adds algorithm details only. It supplies no physical input or governing-equation correction that explains the remaining current or pressure discrepancy.",
+    "confidence": "High for source identity, content scope and absence of additional CFD definitions in the inspected text and figures."
+  },
+  "supplement_followup_assessment": {
+    "new_demonstrated_PDE_error": false,
+    "scope": "Read-only source/code review accompanying the supplementary-document audit; no additional CFD runs or production edits.",
+    "assessment": "No additional demonstrated sign, unit, source-integration or pressure-force defect was identified that could account for the remaining current and pressure gaps. This is not a proof of complete PDE equivalence to the unpublished COMSOL model.",
+    "distinctions": [
+      "The independently identified superficial-velocity Darcy mobility inconsistency is addressed by the physical darcy_superficial mode; the supplement provides no competing velocity convention.",
+      "Dynamic hydration versus an assumed saturated membrane conductivity remains a constitutive modeling choice. The saturated-vapor mode is a sensitivity; it is not established by this supplement as the author implementation.",
+      "Mixture-averaged species transport versus full multicomponent transport, ionomer conductivity, phase exchange and pressure sampling remain reconstruction uncertainties. The supplement supplies no basis to assign a numerical correction or claim they explain the entire gap.",
+      "The reported velocity and inlet-flow evidence do not justify multiplying inlet supply to fit the pressure drop; no postprocessing scale or output-fitted viscosity is supported."
+    ],
+    "current_reconstruction_policy": "Use the cited Xia coefficients 1, H2/O2 orders 0.5/1 and CL porosity 0.3 while retaining the target reported constants. Zero activation energy is the literal constant-jref reading, not a recovered Fluent setting. Keep fixed 1.18 V and local_hydration as declared closures; saturated conductivity remains a sensitivity. This source policy does not by itself establish quantitative paper validation.",
+    "record_scope": "Historical supplement-stage review, before the controlled momentum-relaxation experiment. Its no-new-demonstrated-error conclusion is superseded for the flow operator by pressure_interpolation_v8; source-document findings remain unchanged."
+  },
+  "numerical_followup_scope": "Historical initial-v6 Xia scenarios only; numerical_followup_complete does not describe the ongoing full-coupled v8 campaign.",
+  "current_v8_implementation": {
+    "audit_snapshot_utc": "2026-12-04T16:38:58.830314+00:00",
+    "model_revision": "tapered-pemfc-two-phase-v8",
+    "default_configuration": "configs/v8/default.json",
+    "default_configuration_sha256": "4887637b3c677c8558e37d525b954e54a74f4d8eecdfd4972cbd71c042f88680",
+    "configuration_source_sha256": "400d3842a0a336ccdfa04fc30803c1e2f14a7ab3e393873a68b3d4ab0c84c0a2",
+    "selected_defaults": {
+      "exchange_current_anode": 10500000000.0,
+      "exchange_current_cathode": 100.0,
+      "anode_reference_concentration": 40.88,
+      "cathode_reference_concentration": 40.88,
+      "anode_concentration_exponent": 0.5,
+      "cathode_concentration_exponent": 1.0,
+      "anode_oxidation_transfer_coefficient": 1.0,
+      "anode_reduction_transfer_coefficient": 1.0,
+      "cathode_oxidation_transfer_coefficient": 1.0,
+      "cathode_reduction_transfer_coefficient": 1.0,
+      "cl_porosity": 0.3,
+      "activation_energy_anode": 0.0,
+      "activation_energy_cathode": 0.0,
+      "kinetic_reference_temperature": 343.14,
+      "open_circuit_voltage": 1.18,
+      "reference_current_density": 10000.0,
+      "membrane_conductivity_model": "local_hydration",
+      "porous_mobility_model": "darcy_superficial",
+      "momentum_interpolation_model": "physical_diagonal",
+      "velocity_relaxation": 0.5
+    },
+    "source_attribution": {
+      "target_reported": "Exchange currents 1.05e10/100 A/m3 and reference concentrations 40.88 mol/m3 are retained from Li2026; no extra catalyst-area or electron multiplier is introduced.",
+      "cited_source_inference": "Xia2021 page 5 Table 2 and Eqs 14-17 support effective branch coefficients 1, H2/O2 orders 0.5/1 and CL porosity 0.3. Their use for omitted Li2026 inputs is a reconstruction inference, not author-confirmed inheritance.",
+      "literal_temperature_law": "Both activation energies are zero because neither inspected paper supplies a kinetic temperature law. The stored 343.14 K kinetic reference is then algebraically inactive; it is not a calibrated reference temperature.",
+      "declared_closures": "Fixed 1.18 V reversible voltage, 10000 A/m2 inlet reference current, local hydration-dependent proton conductivity and two-phase closure values remain explicit assumptions.",
+      "conductivity": "No proton-conductivity scaling or saturation fit is part of this default. Local hydration is supplementary and can conflict with the permanently saturated interpretation of the paper assumption. The separate saturated_vapor mode remains a declared constitutive sensitivity; see source_ambiguities.membrane.",
+      "numerical_corrections": "Superficial Darcy mobility K/mu and physical-diagonal momentum interpolation correct implementation inconsistencies without fitting current, pressure, viscosity or feed."
+    },
+    "darcy_verification": "darcy-verification.json",
+    "momentum_verification": "momentum-interpolation-verification.json",
+    "full_coupled_verification": {
+      "status": "completed; numerical checks pass, paper comparison fails",
+      "case_root": "../../runs/p011-corrected-v8-20261204",
+      "results_record": "corrected-model-validation.json",
+      "record_status": "All seven reference cases independently re-extracted and source/binary/input identities verified. CFC/IGA numerical ordering is consistent across three grids, but the IGA scalar objective is worse, contrary to the paper. Absolute current and pressure miss the paper; current refinement changes exceed the declared2percent screen.",
+      "completed_scope": "Seven default reference cases: CFC/IGA coarse, medium and fine plus GA medium; one alpha0.25 coupled control and one saturated-conductivity sensitivity.",
+      "numerical_qualification_passed": true,
+      "paper_comparison_passed": false,
+      "refinement_screen_passed": false,
+      "ranking_resolution_screen_passed": true,
+      "expected_published_ranking_screen_passed": false,
+      "coupled_relaxation_control": "verification_logs/coupled-relaxation-v8/comparison.json",
+      "conductivity_sensitivity": "closure-sensitivity.json",
+      "pressure_diagnostics": "verification_logs/pressure-reference-v8/holdout-source-comparison.json"
+    },
+    "physical_parameter_calibration_performed": false,
+    "postprocessing_output_scaling_performed": false,
+    "author_input_recovery_claimed": false,
+    "paper_validated": false,
+    "benchmark_restart_recommended": false,
+    "legacy_run_resume_allowed": false
+  },
+  "pressure_interpolation_v8": {
+    "status": "Verified in eight isolated production-operator cases and a full coupled CFC alpha0.5/0.25 control; no relaxation dependence remains above measured relative8.41e-8 pressure difference.",
+    "canonical_numerical_and_algebra_record": "momentum-interpolation-verification.json",
+    "evidence_directory": "verification_logs/momentum-v8",
+    "production_header_hashes_match_current_sources": true,
+    "demonstrated_legacy_defect": {
+      "description": "Converged pressure and face flux depended on an iteration parameter because relaxed channel mobility and an interpolated old cell velocity remained in the discrete face equation and pressure boundary gradients.",
+      "alpha_values": [
+        0.25,
+        0.5
+      ],
+      "port_pressure_relative_difference": 0.028421287460765,
+      "bulk_gradient_relative_difference": 0.007966832738655727,
+      "tight_residuals_are_insufficient": "Momentum residuals check the cell equation; they do not detect an alpha-dependent Rhie-Chow face-continuity law."
+    },
+    "correction": "Relaxation remains in the channel momentum predictor. Pressure-face interpolation, reconstructed pressure gradients, boundary pressure and final velocity use rAU=V/D and H=(b-O*Ut)/D. Porous Darcy mobility remains physical; channel liquid mobility inherits the physical rAU.",
+    "fixed_point_summary": "With A=D+O, the relaxed predictor and corrected U relation imply Ut=U at a fixed point, hence A*U=b-V*grad(p). The face and boundary equations contain no momentum-relaxation parameter at that fixed point.",
+    "boundary_and_interface_scope": "The same physical H/rAU must be used at channel/porous interfaces, prescribed-velocity inlets, impermeable boundaries and pressure outlets. Adding an old-flux term only to interior channel faces would not remove all legacy dependencies.",
+    "verified_scope": {
+      "physical_coarse_alpha_values": [
+        0.25,
+        0.35,
+        0.5
+      ],
+      "physical_fine_alpha_values": [
+        0.25,
+        0.5
+      ],
+      "maximum_reported_normalized_invariance_difference": 1.9393552985746965e-08,
+      "comparison_tolerance": 1e-06,
+      "scope_limit": "Nonreacting square-duct verification demonstrates iteration independence and bulk discretization accuracy, not the paper pressure or full coupled-model validation. Higher-alpha divergent exploratory trials remain archived."
+    },
+    "primary_source_context": {
+      "doi": "10.1080/10407788808913607",
+      "url": "https://www.tandfonline.com/doi/abs/10.1080/10407788808913607",
+      "title": "Role of underrelaxation in momentum interpolation for calculation of flow with nonstaggered grids",
+      "author": "S. Majumdar",
+      "year": 1988,
+      "pages": "125-132",
+      "attribution_limit": "Publisher bibliographic record verifies the topic and identity. The archived fixed-point proof is an independent derivation for this implementation; no claim is made that the code reproduces an uninspected published formula."
+    },
+    "physical_parameters_changed_for_this_correction": false,
+    "paper_validated": false,
+    "coupled_relative_differences": {
+      "current_density_A_cm2": 2.1252621884571e-10,
+      "pressure_drop_Pa": 8.40890964637353e-08,
+      "objective": 8.387657013386729e-08
+    }
+  },
+  "v9_followup": {
+    "scope": "Fully wetted membrane, pressure-drop definition, primary-source watertransport and independent saved-field bounds; no COMSOL file used.",
+    "wet_membrane": "verification_logs/wetted-reference-reconstruction-v9/source-audit.json",
+    "pressure_definition": "verification_logs/pressure-definition-reconstruction-v9/primary-source-audit.json",
+    "conservative_water_flow_bounds": "verification_logs/pressure-definition-reconstruction-v9/water-flow-bounds.json",
+    "independent_model_crosscheck": "verification_logs/model-spec-crosscheck-v8/README.md",
+    "calibration_performed": false,
+    "velocity_frame": "verification_logs/velocity-frame-v9/assessment.txt"
+  },
+  "v10_followup": {
+    "report": "reconstruction-validation.json",
+    "graded_mesh_report": "graded-reconstruction-validation.json",
+    "pressure_audit": "verification_logs/pressure-graded-v9/README.md",
+    "scientific_review": "verification_logs/scientific-review-v10/README.txt",
+    "paper_validated": false,
+    "calibration_performed": false,
+    "pressure_interpretation": "Whole-electrode extrema match published magnitudes closely, but mix distinct gas circuits; the source does not establish that it used this operator. Cathode port drop remains the physical objective observable."
+  }
+}

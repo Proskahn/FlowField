@@ -1,0 +1,12 @@
+test_all_used_destination_markers_refused_without_writes (test_p011_initializer.P011InitializerTests.test_all_used_destination_markers_refused_without_writes) ... ok
+test_corrupted_source_input_binary_or_unqualified_result_refused (test_p011_initializer.P011InitializerTests.test_corrupted_source_input_binary_or_unqualified_result_refused) ... ok
+test_mismatched_logical_columns_and_material_columns_refused (test_p011_initializer.P011InitializerTests.test_mismatched_logical_columns_and_material_columns_refused) ... ok
+test_physical_config_difference_and_target_input_corruption_refused (test_p011_initializer.P011InitializerTests.test_physical_config_difference_and_target_input_corruption_refused) ... ok
+test_stale_saved_iteration_and_changed_material_refused (test_p011_initializer.P011InitializerTests.test_stale_saved_iteration_and_changed_material_refused) ... ok
+test_tapered_mapping_preserves_material_interfaces_bounds_and_boundaries (test_p011_initializer.P011InitializerTests.test_tapered_mapping_preserves_material_interfaces_bounds_and_boundaries) ... ok
+test_write_failure_rolls_back_all_initial_inputs (test_p011_initializer.P011InitializerTests.test_write_failure_rolls_back_all_initial_inputs) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.419s
+
+OK

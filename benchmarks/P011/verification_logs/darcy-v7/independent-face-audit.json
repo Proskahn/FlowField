@@ -1,0 +1,62 @@
+[
+  {
+    "case": "porosity02",
+    "face_csv_inlet_m3_s": 4.010354348687865e-09,
+    "face_csv_outlet_m3_s": 4.010354348656728e-09,
+    "independent_local_balance": 9.78872101731541e-11,
+    "checks": {
+      "flow_matches_report": true,
+      "outlet_matches_report": true,
+      "local_balance": true
+    },
+    "passed": true
+  },
+  {
+    "case": "porosity04",
+    "face_csv_inlet_m3_s": 4.010354348687865e-09,
+    "face_csv_outlet_m3_s": 4.010354348656728e-09,
+    "independent_local_balance": 9.78872101731541e-11,
+    "checks": {
+      "flow_matches_report": true,
+      "outlet_matches_report": true,
+      "local_balance": true
+    },
+    "passed": true
+  },
+  {
+    "case": "porosity07",
+    "face_csv_inlet_m3_s": 4.010354348687865e-09,
+    "face_csv_outlet_m3_s": 4.010354348656728e-09,
+    "independent_local_balance": 9.78872101731541e-11,
+    "checks": {
+      "flow_matches_report": true,
+      "outlet_matches_report": true,
+      "local_balance": true
+    },
+    "passed": true
+  },
+  {
+    "case": "porosity04-wet",
+    "face_csv_inlet_m3_s": 4.010354348687865e-09,
+    "face_csv_outlet_m3_s": 4.010354348495689e-09,
+    "independent_local_balance": 2.6984970535294135e-10,
+    "checks": {
+      "flow_matches_report": true,
+      "outlet_matches_report": true,
+      "local_balance": true
+    },
+    "passed": true
+  },
+  {
+    "case": "legacy-porosity04",
+    "face_csv_inlet_m3_s": 4.010354348687865e-09,
+    "face_csv_outlet_m3_s": 4.01035434866349e-09,
+    "independent_local_balance": 2.072715869223657e-11,
+    "checks": {
+      "flow_matches_report": true,
+      "outlet_matches_report": true,
+      "local_balance": true
+    },
+    "passed": true
+  }
+]

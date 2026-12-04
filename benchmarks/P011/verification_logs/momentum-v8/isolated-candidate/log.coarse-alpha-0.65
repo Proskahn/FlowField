@@ -1,0 +1,235 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2312                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _c39a0f64-20231220 OPENFOAM=2312 version=2312
+Arch   : "LSB;label=32;scalar=64"
+Exec   : /work/bin/p011Hydraulics -case /work/coarse-alpha-0.65
+Date   : Dec 04 2026
+Time   : 16:29:22
+Host   : b4c417f32709
+PID    : 222
+I/O    : uncollated
+Case   : /work/coarse-alpha-0.65
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+HYDRAULICS iteration=20 change=3.261286392322896 momentum=0.7164539185304254 gas=2.251473205819934e-12
+HYDRAULICS iteration=40 change=357.6582519851586 momentum=0.8033995460818405 gas=2.800053970490445e-12
+HYDRAULICS iteration=60 change=58365.2730560501 momentum=0.7705487011805306 gas=1.418534735222787e-12
+HYDRAULICS iteration=80 change=21518131.94089871 momentum=0.712336106847982 gas=1.066658472796813e-12
+HYDRAULICS iteration=100 change=4938564002.986684 momentum=0.571486801860894 gas=9.645471767244123e-11
+HYDRAULICS iteration=120 change=9085509975887.016 momentum=0.5657030356389268 gas=3.32639098741822e-11
+HYDRAULICS iteration=140 change=1.636960678280092e+16 momentum=0.5622591223156223 gas=7.589617275473534e-13
+HYDRAULICS iteration=160 change=2.908665239259888e+19 momentum=0.5642092263736574 gas=4.060786403173382e-12
+HYDRAULICS iteration=180 change=5.304217498929942e+22 momentum=0.5679892903573488 gas=4.500145820743448e-10
+HYDRAULICS iteration=200 change=9.722043307753114e+25 momentum=0.5685669818132829 gas=4.904566775970482e-12
+HYDRAULICS iteration=220 change=1.732037378191528e+29 momentum=0.5649594831013979 gas=4.613793886539214e-13
+HYDRAULICS iteration=240 change=3.132141309916526e+32 momentum=0.5604104040863562 gas=2.711495881938438e-13
+HYDRAULICS iteration=260 change=5.054154466706899e+35 momentum=0.5641986204835721 gas=8.527193927827586e-13
+HYDRAULICS iteration=280 change=9.162846010174946e+38 momentum=0.5638665435134153 gas=2.625215150391227e-13
+HYDRAULICS iteration=300 change=1.644280367033855e+42 momentum=0.5638908230526333 gas=2.313308691911819e-12
+HYDRAULICS iteration=320 change=2.778803794816282e+45 momentum=0.5668735088440436 gas=2.237309100785384e-13
+HYDRAULICS iteration=340 change=4.840010089234518e+48 momentum=0.5659915393001226 gas=1.242749649719392e-12
+HYDRAULICS iteration=360 change=9.263007187767159e+51 momentum=0.5632836203106343 gas=4.262941086157106e-13
+HYDRAULICS iteration=380 change=1.666620891399567e+55 momentum=0.5627338780759569 gas=2.38629281320818e-12
+HYDRAULICS iteration=400 change=2.668430389119395e+58 momentum=0.5666843331354385 gas=4.123860223481924e-13
+HYDRAULICS iteration=420 change=4.67543719261166e+61 momentum=0.566415442563819 gas=7.793519879005804e-13
+HYDRAULICS iteration=440 change=7.83105930724959e+64 momentum=0.5629364521038945 gas=5.736324125365304e-13
+HYDRAULICS iteration=460 change=1.343305708549425e+68 momentum=0.5652625711625022 gas=9.477876493833633e-13
+HYDRAULICS iteration=480 change=2.336158952974522e+71 momentum=0.5716111113852119 gas=4.184003649960013e-13
+HYDRAULICS iteration=500 change=4.145044383390531e+74 momentum=0.5689657850410695 gas=1.03095590668562e-12
+HYDRAULICS iteration=520 change=7.167461993657093e+77 momentum=0.568007107094885 gas=8.607361952660979e-13
+HYDRAULICS iteration=540 change=1.406160302108639e+81 momentum=0.5633494238185293 gas=7.322469682665333e-13
+HYDRAULICS iteration=560 change=2.160683598394657e+84 momentum=0.5641890247066839 gas=1.142468652762785e-12
+HYDRAULICS iteration=580 change=3.661046264085644e+87 momentum=0.5621983619314586 gas=5.878322146727498e-13
+HYDRAULICS iteration=600 change=6.2948093053577e+90 momentum=0.5651698646807134 gas=4.202396267645683e-13
+HYDRAULICS iteration=620 change=1.104022256856565e+94 momentum=0.5641494695772847 gas=9.810622589328175e-13
+HYDRAULICS iteration=640 change=1.863369430905523e+97 momentum=0.5671561648127535 gas=1.381225877406941e-12
+HYDRAULICS iteration=660 change=3.260781827845501e+100 momentum=0.5643774682196082 gas=6.201570405442184e-13
+HYDRAULICS iteration=680 change=6.318193990710877e+103 momentum=0.5664947717692929 gas=5.045734672469242e-13
+HYDRAULICS iteration=700 change=1.062299123454049e+107 momentum=0.5651689874838004 gas=9.471906153423435e-13
+HYDRAULICS iteration=720 change=1.802823912452112e+110 momentum=0.5670114471536247 gas=2.43220966325053e-13
+HYDRAULICS iteration=740 change=3.101754355065483e+113 momentum=0.5681818022539453 gas=1.67797390686532e-12
+HYDRAULICS iteration=760 change=5.321556257951946e+116 momentum=0.565525440001854 gas=4.235349342964533e-13
+HYDRAULICS iteration=780 change=9.178670589184811e+119 momentum=0.5639478897114055 gas=5.11000301286067e-12
+HYDRAULICS iteration=800 change=1.630501756427516e+123 momentum=0.5669218358671281 gas=2.524371522119378e-13
+HYDRAULICS iteration=820 change=2.695243935078761e+126 momentum=0.5675726774718394 gas=1.739193853620679e-12
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+HYDRAULICS iteration=840 change=4.929237345928704e+129 momentum=0.56768564026035 gas=3.160167489043658e-15
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+HYDRAULICS iteration=860 change=9.866258422877086e+132 momentum=0.5617594277795654 gas=3.150312551141258e-15
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+HYDRAULICS iteration=880 change=1.672048993956856e+136 momentum=0.5615650009919563 gas=3.117810249619471e-15
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+HYDRAULICS iteration=900 change=2.728927559169347e+139 momentum=0.5652906996934649 gas=3.116528623160406e-15
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+HYDRAULICS iteration=920 change=4.702723019986451e+142 momentum=0.5675767506590544 gas=3.303202058218665e-15
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+HYDRAULICS iteration=940 change=8.184941722046008e+145 momentum=0.564581657075434 gas=3.095250917188015e-15
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+HYDRAULICS iteration=960 change=1.328823137281604e+149 momentum=0.5680851506688319 gas=3.23264343127805e-15
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+HYDRAULICS iteration=980 change=2.38393383905349e+152 momentum=0.5635453963491809 gas=3.149946092421516e-15
+P011 linear algebra: using direct fallback for 1280 unknowns
+P011 linear algebra: using direct fallback for 1280 unknowns
+[stack trace]
+=============
+#1  Foam::sigFpe::sigHandler(int) in /usr/lib/openfoam/openfoam2312/platforms/linuxARM64GccDPInt32Opt/lib/libOpenFOAM.so
+#2  __kernel_rt_sigreturn
+#3  ? in /work/bin/p011Hydraulics
+#4  ? in /work/bin/p011Hydraulics
+#5  ? in /work/bin/p011Hydraulics
+#6  ? in /work/bin/p011Hydraulics
+#7  ? in /lib/aarch64-linux-gnu/libc.so.6
+#8  __libc_start_main in /lib/aarch64-linux-gnu/libc.so.6
+#9  ? in /work/bin/p011Hydraulics
+=============
+/bin/bash: line 1:   222 Floating point exception/work/bin/p011Hydraulics -case /work/coarse-alpha-0.65

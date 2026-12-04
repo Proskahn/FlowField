@@ -10,7 +10,7 @@ from .config import BASELINE, REFERENCE_WIDTHS, normalized
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('generate', 'run', 'extract', 'evaluate', 'reference', 'compare'))
+    parser.add_argument('action', choices=('generate', 'run', 'extract', 'evaluate', 'reference', 'compare', 'kinetics'))
     parser.add_argument('--case', help='New destination or existing case for run/extract')
     parser.add_argument('--config')
     parser.add_argument('--mesh', choices=('coarse', 'medium', 'fine'))
@@ -22,13 +22,15 @@ def main(argv=None):
     parser.add_argument('--backend', choices=('auto', 'native', 'docker'), default='auto')
     parser.add_argument('--timeout', type=float, default=14400)
     args = parser.parse_args(argv)
-    if args.action != 'reference' and args.case is None:
+    if args.action not in ('reference', 'kinetics') and args.case is None:
         parser.error('--case is required for CFD and case operations')
     overrides = (args.config, args.mesh, args.voltage, args.x, args.widths_mm, args.design)
     if args.action in ('run', 'extract', 'reference') and any(v is not None for v in overrides):
         parser.error('run/extract use immutable recorded inputs; reference uses published values only')
     if args.action == 'compare' and any(v is not None for v in (args.x, args.widths_mm, args.design)):
         parser.error('compare uses the declared CFC, GA and IGA designs')
+    if args.action == 'kinetics' and any(v is not None for v in (args.case, args.x, args.widths_mm, args.design)):
+        parser.error('kinetics is an ideal CFC diagnostic; it does not create or evaluate a CFD case')
     try:
         if args.action == 'reference':
             from .reference import reference_summary
@@ -39,6 +41,12 @@ def main(argv=None):
                 config = replace(config, mesh=args.mesh)
             if args.voltage is not None:
                 config = replace(config, cell_voltage=args.voltage)
+            if args.action == 'kinetics':
+                from .kinetics import ideal_cathode_kinetic_diagnostic, kinetic_provenance
+                result = dict(config=config.to_dict(), kinetic_model=kinetic_provenance(config),
+                              diagnostic=ideal_cathode_kinetic_diagnostic(config))
+                print(json.dumps(result, indent=2, allow_nan=False))
+                return 0
             runtime = Runtime(args.backend, timeout_s=args.timeout)
             problem = P011Problem(config=config, runtime=runtime, output_root=args.case)
             x = args.x if args.x is not None else normalized(

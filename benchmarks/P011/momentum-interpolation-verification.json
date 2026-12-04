@@ -1,0 +1,849 @@
+{
+  "problem": "P011",
+  "model_revision": "tapered-pemfc-two-phase-v8",
+  "purpose": "Remove demonstrated dependence of converged physical pressure/flow and channel liquid mobility on momentum iteration relaxation.",
+  "passed": true,
+  "production_verification": {
+    "passed": true,
+    "checks": {
+      "all_field_invariance_comparisons_pass": true,
+      "legacy_negative_control_detects_pressure_dependence": true,
+      "fine_bulk_gradient_error_below_2_percent": true,
+      "fine_velocity_profile_error_below_2_percent": true,
+      "bulk_gradient_improves_with_refinement": true,
+      "velocity_profile_improves_with_refinement": true,
+      "all_cases_converged": true,
+      "all_cell_balances_below_1e_8": true
+    },
+    "comparison_tolerance": 1e-06,
+    "comparisons": [
+      {
+        "first": "coarse-alpha-0.25-physical_diagonal",
+        "second": "coarse-alpha-0.35-physical_diagonal",
+        "metrics": {
+          "port_pressure_relative_difference": 5.679878789521808e-10,
+          "bulk_gradient_relative_difference": 7.165444904089213e-10,
+          "pressure_field_RMS_difference_normalized_by_analytic_dp": 4.2436238373914255e-10,
+          "velocity_field_relative_L2_difference": 4.236596294073479e-10,
+          "maximum_face_flux_difference_normalized_by_inlet_flux": 2.8555063201545196e-11
+        },
+        "passed": true
+      },
+      {
+        "first": "coarse-alpha-0.25-physical_diagonal",
+        "second": "coarse-alpha-0.5-physical_diagonal",
+        "metrics": {
+          "port_pressure_relative_difference": 1.0003637918032382e-09,
+          "bulk_gradient_relative_difference": 5.9523315165677104e-09,
+          "pressure_field_RMS_difference_normalized_by_analytic_dp": 4.045917284301334e-09,
+          "velocity_field_relative_L2_difference": 9.270581891431608e-10,
+          "maximum_face_flux_difference_normalized_by_inlet_flux": 6.10528864930318e-11
+        },
+        "passed": true
+      },
+      {
+        "first": "fine-alpha-0.25-physical_diagonal",
+        "second": "fine-alpha-0.5-physical_diagonal",
+        "metrics": {
+          "port_pressure_relative_difference": 1.2472834876042782e-08,
+          "bulk_gradient_relative_difference": 1.9393552985746965e-08,
+          "pressure_field_RMS_difference_normalized_by_analytic_dp": 7.013833865480509e-09,
+          "velocity_field_relative_L2_difference": 1.0052734394040723e-08,
+          "maximum_face_flux_difference_normalized_by_inlet_flux": 2.184489487223799e-10
+        },
+        "passed": true
+      },
+      {
+        "first": "coarse-alpha-0.5-legacy_relaxed",
+        "second": "coarse-alpha-0.5-missing-key",
+        "metrics": {
+          "port_pressure_relative_difference": 0.0,
+          "bulk_gradient_relative_difference": 0.0,
+          "pressure_field_RMS_difference_normalized_by_analytic_dp": 0.0,
+          "velocity_field_relative_L2_difference": 0.0,
+          "maximum_face_flux_difference_normalized_by_inlet_flux": 0.0
+        },
+        "passed": true
+      }
+    ],
+    "legacy_negative_control": {
+      "port_pressure_relative_difference": 0.028421287460765,
+      "bulk_gradient_relative_difference": 0.007966832738655727,
+      "pressure_field_RMS_difference_normalized_by_analytic_dp": 0.007844055640532628,
+      "velocity_field_relative_L2_difference": 0.021449473216049956,
+      "maximum_face_flux_difference_normalized_by_inlet_flux": 0.001700649545060353
+    },
+    "results": {
+      "coarse-alpha-0.25-physical_diagonal": {
+        "converged": true,
+        "iterations": 46,
+        "cells": 1280,
+        "inertia_scale": 1,
+        "velocity_change": 1.898887790799122e-09,
+        "momentum_residual": 1.681976046183996e-10,
+        "gas_residual": 2.670410947345766e-12,
+        "gas_cell_balance": 5.375231160477427e-13,
+        "inlet_flow_m3_s": 4.010354348687864e-07,
+        "outlet_flow_m3_s": 4.010354348687273e-07,
+        "analytic_shape_factor": 28.45415376956191,
+        "analytic_fully_developed_dp_Pa": 4.564449572319833,
+        "end_to_end_dp_Pa": 4.631252160072177,
+        "interior_gradient_Pa_m": 215.7297926814013,
+        "analytic_gradient_Pa_m": 228.2224786159917,
+        "interior_gradient_relative_error": -0.0547390686945024,
+        "interior_velocity_profile_relative_L2_error": 0.03610573965699637,
+        "interior_cross_velocity_relative_max": 0.0004604462074842819,
+        "end_effect_pressure_Pa": 0.3166563064441511
+      },
+      "coarse-alpha-0.35-physical_diagonal": {
+        "converged": true,
+        "iterations": 42,
+        "cells": 1280,
+        "inertia_scale": 1,
+        "velocity_change": 1.234504043733178e-09,
+        "momentum_residual": 9.469176701529976e-11,
+        "gas_residual": 2.728584641089618e-12,
+        "gas_cell_balance": 5.472413412631456e-13,
+        "inlet_flow_m3_s": 4.010354348687864e-07,
+        "outlet_flow_m3_s": 4.010354348687297e-07,
+        "analytic_shape_factor": 28.45415376956191,
+        "analytic_fully_developed_dp_Pa": 4.564449572319833,
+        "end_to_end_dp_Pa": 4.631252162702672,
+        "interior_gradient_Pa_m": 215.7297928359813,
+        "analytic_gradient_Pa_m": 228.2224786159917,
+        "interior_gradient_relative_error": -0.05473906801718065,
+        "interior_velocity_profile_relative_L2_error": 0.03610573995774666,
+        "interior_cross_velocity_relative_max": 0.0004604461923458302,
+        "end_effect_pressure_Pa": 0.3166563059830451
+      },
+      "coarse-alpha-0.5-physical_diagonal": {
+        "converged": true,
+        "iterations": 50,
+        "cells": 1280,
+        "inertia_scale": 1,
+        "velocity_change": 1.862885706777223e-09,
+        "momentum_residual": 1.674318956823148e-09,
+        "gas_residual": 2.616756157248395e-12,
+        "gas_cell_balance": 5.381341115830225e-13,
+        "inlet_flow_m3_s": 4.010354348687864e-07,
+        "outlet_flow_m3_s": 4.01035434868725e-07,
+        "analytic_shape_factor": 28.45415376956191,
+        "analytic_fully_developed_dp_Pa": 4.564449572319833,
+        "end_to_end_dp_Pa": 4.63125215543924,
+        "interior_gradient_Pa_m": 215.7297913973061,
+        "analytic_gradient_Pa_m": 228.2224786159917,
+        "interior_gradient_relative_error": -0.05473907432100866,
+        "interior_velocity_profile_relative_L2_error": 0.03610574028169938,
+        "interior_cross_velocity_relative_max": 0.0004604461899237432,
+        "end_effect_pressure_Pa": 0.3166563274931182
+      },
+      "fine-alpha-0.25-physical_diagonal": {
+        "converged": true,
+        "iterations": 140,
+        "cells": 12288,
+        "inertia_scale": 1,
+        "velocity_change": 6.114111885028675e-09,
+        "momentum_residual": 5.737027928973706e-10,
+        "gas_residual": 6.912773721986489e-12,
+        "gas_cell_balance": 8.461589292357494e-13,
+        "inlet_flow_m3_s": 4.010354348687857e-07,
+        "outlet_flow_m3_s": 4.01035434868804e-07,
+        "analytic_shape_factor": 28.45415376956191,
+        "analytic_fully_developed_dp_Pa": 4.564449572319833,
+        "end_to_end_dp_Pa": 4.916320773784244,
+        "interior_gradient_Pa_m": 224.9013928078594,
+        "analytic_gradient_Pa_m": 228.2224786159917,
+        "interior_gradient_relative_error": -0.01455196625797905,
+        "interior_velocity_profile_relative_L2_error": 0.009885035581506335,
+        "interior_cross_velocity_relative_max": 0.0002623044509151104,
+        "end_effect_pressure_Pa": 0.4182929176270565
+      },
+      "fine-alpha-0.5-physical_diagonal": {
+        "converged": true,
+        "iterations": 147,
+        "cells": 12288,
+        "inertia_scale": 1,
+        "velocity_change": 2.092881275456894e-09,
+        "momentum_residual": 6.880071148113505e-09,
+        "gas_residual": 6.961349333049795e-12,
+        "gas_cell_balance": 8.493928353372247e-13,
+        "inlet_flow_m3_s": 4.010354348687857e-07,
+        "outlet_flow_m3_s": 4.010354348688063e-07,
+        "analytic_shape_factor": 28.45415376956191,
+        "analytic_fully_developed_dp_Pa": 4.564449572319833,
+        "end_to_end_dp_Pa": 4.916320835104702,
+        "interior_gradient_Pa_m": 224.9013884462224,
+        "analytic_gradient_Pa_m": 228.2224786159917,
+        "interior_gradient_relative_error": -0.01455198536931757,
+        "interior_velocity_profile_relative_L2_error": 0.009885044181398588,
+        "interior_cross_velocity_relative_max": 0.0002623038046973391,
+        "end_effect_pressure_Pa": 0.4182930661802541
+      },
+      "coarse-alpha-0.25-legacy_relaxed": {
+        "converged": true,
+        "iterations": 175,
+        "cells": 1280,
+        "inertia_scale": 1,
+        "velocity_change": 6.89581320787723e-09,
+        "momentum_residual": 3.175610908539677e-09,
+        "gas_residual": 9.703007538906501e-13,
+        "gas_cell_balance": 1.390085909723268e-13,
+        "inlet_flow_m3_s": 4.010354348687864e-07,
+        "outlet_flow_m3_s": 4.010354348687704e-07,
+        "analytic_shape_factor": 28.45415376956191,
+        "analytic_fully_developed_dp_Pa": 4.564449572319833,
+        "end_to_end_dp_Pa": 4.859591603356456,
+        "interior_gradient_Pa_m": 217.9643295314767,
+        "analytic_gradient_Pa_m": 228.2224786159917,
+        "interior_gradient_relative_error": -0.04494802241533524,
+        "interior_velocity_profile_relative_L2_error": 0.04175350367074472,
+        "interior_cross_velocity_relative_max": 0.002394165323174753,
+        "end_effect_pressure_Pa": 0.5003050127269224
+      },
+      "coarse-alpha-0.5-legacy_relaxed": {
+        "converged": true,
+        "iterations": 70,
+        "cells": 1280,
+        "inertia_scale": 1,
+        "velocity_change": 3.469865439034797e-09,
+        "momentum_residual": 5.980880787859013e-10,
+        "gas_residual": 1.70477415555183e-12,
+        "gas_cell_balance": 2.634300203500078e-13,
+        "inlet_flow_m3_s": 4.010354348687864e-07,
+        "outlet_flow_m3_s": 4.010354348687579e-07,
+        "analytic_shape_factor": 28.45415376956191,
+        "analytic_fully_developed_dp_Pa": 4.564449572319833,
+        "end_to_end_dp_Pa": 4.725292701160519,
+        "interior_gradient_Pa_m": 216.2415691191599,
+        "analytic_gradient_Pa_m": 228.2224786159917,
+        "interior_gradient_relative_error": -0.05249662333652438,
+        "interior_velocity_profile_relative_L2_error": 0.03736356297431759,
+        "interior_cross_velocity_relative_max": 0.001157663872145831,
+        "end_effect_pressure_Pa": 0.4004613187773204
+      },
+      "coarse-alpha-0.5-missing-key": {
+        "converged": true,
+        "iterations": 70,
+        "cells": 1280,
+        "inertia_scale": 1,
+        "velocity_change": 3.469865439034797e-09,
+        "momentum_residual": 5.980880787859013e-10,
+        "gas_residual": 1.70477415555183e-12,
+        "gas_cell_balance": 2.634300203500078e-13,
+        "inlet_flow_m3_s": 4.010354348687864e-07,
+        "outlet_flow_m3_s": 4.010354348687579e-07,
+        "analytic_shape_factor": 28.45415376956191,
+        "analytic_fully_developed_dp_Pa": 4.564449572319833,
+        "end_to_end_dp_Pa": 4.725292701160519,
+        "interior_gradient_Pa_m": 216.2415691191599,
+        "analytic_gradient_Pa_m": 228.2224786159917,
+        "interior_gradient_relative_error": -0.05249662333652438,
+        "interior_velocity_profile_relative_L2_error": 0.03736356297431759,
+        "interior_cross_velocity_relative_max": 0.001157663872145831,
+        "end_effect_pressure_Pa": 0.4004613187773204
+      }
+    },
+    "paper_validated": false,
+    "limitations": [
+      "This verifies iteration-parameter independence and duct bulk accuracy, not the paper pressure.",
+      "Total port pressure still includes entrance/outlet and uniform-inlet corner effects; it is not the fully developed analytic drop.",
+      "Higher relaxation factors may diverge; only the recorded .25/.35/.5 cases are qualified here."
+    ]
+  },
+  "derivation": {
+    "predictor": "(D/alpha+O)*Ut=b+(1/alpha-1)*D*Uold-V*grad(pold)",
+    "physical_interpolation": "rAU=V/D; H=(b-O*Ut)/D; U=H-rAU*grad(pnew)",
+    "fixed_point": "At Uold=U and pold=pnew, substituting the final U identity into the predictor gives Ut=U; therefore (D+O)*U=b-V*grad(p), with no alpha in the face interpolation or pressure boundary gradients.",
+    "legacy_defect": "Relaxed H contains (1-alpha)*Uold and relaxed rAU=alpha*V/D. Interpolating cell Uold instead of the old face flux leaves the discrete fixed point and prescribed-velocity boundary pressure alpha-dependent.",
+    "liquid_coupling": "Channel liquid base mobility inherits rAU*mu_gas/mu_liquid. Physical interpolation also removes the iteration parameter from that closure."
+  },
+  "primary_context_source": "https://doi.org/10.1080/10407788808913607",
+  "evidence_groups": [
+    {
+      "name": "historical-relaxed",
+      "raw_directory": "/Users/zhuang/FlowField/runs/p011-relaxation-pressure-v7-20261204",
+      "source_role": "unmodified production snapshot",
+      "production_header_sha256": {
+        "Common.H": "37a70c46271dc87ac5066bb719cd3eebe8cb4503aa3f6d27e9fdfa0d5d8e4116",
+        "NonOrth.H": "c6c85ac2afbe62ee8e456d4775d6e644d36ffdf65b78924bbd5a587234c350bf",
+        "Gas.H": "2d96cc867dcb8eed233611ba3762b4daad32acc4760792ea8e038c35e15e1a3f"
+      },
+      "executed_header_sha256": {
+        "Common.H": "37a70c46271dc87ac5066bb719cd3eebe8cb4503aa3f6d27e9fdfa0d5d8e4116",
+        "NonOrth.H": "c6c85ac2afbe62ee8e456d4775d6e644d36ffdf65b78924bbd5a587234c350bf",
+        "Gas.H": "2d96cc867dcb8eed233611ba3762b4daad32acc4760792ea8e038c35e15e1a3f"
+      },
+      "binary_sha256": "3b358321d72e7defc7703fa8e52af5ff380cd11825afd6b6e22e34effdc00488",
+      "harness_sha256": "4d5670dbc524a323bca4dc3677f9130d075718d690a7aa9d06c50f60967ef835",
+      "cases": [
+        {
+          "name": "alpha-0.25",
+          "converged": true,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-relaxation-pressure-v7-20261204/alpha-0.25",
+          "evidence_directory": "verification_logs/momentum-v8/historical-relaxed/alpha-0.25",
+          "metrics": {
+            "converged": true,
+            "iterations": 175,
+            "cells": 1280,
+            "inertia_scale": 1,
+            "velocity_change": 6.89581320787723e-09,
+            "momentum_residual": 3.175610908539677e-09,
+            "gas_residual": 9.703007538906501e-13,
+            "gas_cell_balance": 1.390085909723268e-13,
+            "inlet_flow_m3_s": 4.010354348687864e-07,
+            "outlet_flow_m3_s": 4.010354348687704e-07,
+            "analytic_shape_factor": 28.45415376956191,
+            "analytic_fully_developed_dp_Pa": 4.564449572319833,
+            "end_to_end_dp_Pa": 4.859591603356456,
+            "interior_gradient_Pa_m": 217.9643295314767,
+            "analytic_gradient_Pa_m": 228.2224786159917,
+            "interior_gradient_relative_error": -0.04494802241533524,
+            "interior_velocity_profile_relative_L2_error": 0.04175350367074472,
+            "interior_cross_velocity_relative_max": 0.002394165323174753,
+            "end_effect_pressure_Pa": 0.5003050127269224
+          },
+          "saved_field_sha256": {
+            "p": "bdbf9c8879cf1505e3d61ac2b01b504e35f81577b97e5b28af14e9edeb4f2ee4",
+            "U": "f7bd853df0203434df347643f3af51c42941552b5bc3b40bc24380eadf3d6c76",
+            "material": "62e7990b0652800d72c7619a3cee4f63765c00ca489bbf71bdaff92c21ced09d"
+          },
+          "face_csv_uncompressed_sha256": "70a1ee649745de56dab187bf2be97b4c3c101693a4c5c60ff61d6edf78891b55"
+        },
+        {
+          "name": "alpha-0.5",
+          "converged": true,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-relaxation-pressure-v7-20261204/alpha-0.5",
+          "evidence_directory": "verification_logs/momentum-v8/historical-relaxed/alpha-0.5",
+          "metrics": {
+            "converged": true,
+            "iterations": 70,
+            "cells": 1280,
+            "inertia_scale": 1,
+            "velocity_change": 3.469865439034797e-09,
+            "momentum_residual": 5.980880787859013e-10,
+            "gas_residual": 1.70477415555183e-12,
+            "gas_cell_balance": 2.634300203500078e-13,
+            "inlet_flow_m3_s": 4.010354348687864e-07,
+            "outlet_flow_m3_s": 4.010354348687579e-07,
+            "analytic_shape_factor": 28.45415376956191,
+            "analytic_fully_developed_dp_Pa": 4.564449572319833,
+            "end_to_end_dp_Pa": 4.725292701160519,
+            "interior_gradient_Pa_m": 216.2415691191599,
+            "analytic_gradient_Pa_m": 228.2224786159917,
+            "interior_gradient_relative_error": -0.05249662333652438,
+            "interior_velocity_profile_relative_L2_error": 0.03736356297431759,
+            "interior_cross_velocity_relative_max": 0.001157663872145831,
+            "end_effect_pressure_Pa": 0.4004613187773204
+          },
+          "saved_field_sha256": {
+            "p": "d621db1cdcebff815c0d7f3a3e6ad091f274d601b89ddb803696559242110af7",
+            "U": "0eaf8b21bb8cd994127f40bb14a83ac5a562031829a02ccab91a4dc5afeb666a",
+            "material": "afd5266aa12f5205ad7eff2eb1caa3aae788a713ed132bd5857c8f0e0435ebc5"
+          },
+          "face_csv_uncompressed_sha256": "69e6a69b97fa1dbcb616d1d0178587603695bcf534c2f5c17b7eb1a22368631d"
+        },
+        {
+          "name": "alpha-0.8",
+          "converged": false,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-relaxation-pressure-v7-20261204/alpha-0.8",
+          "evidence_directory": "verification_logs/momentum-v8/historical-relaxed/alpha-0.8",
+          "exit_code": 136,
+          "failure": "Diverged and exited SIGFPE; no converged fields accepted."
+        }
+      ]
+    },
+    {
+      "name": "isolated-candidate",
+      "raw_directory": "/Users/zhuang/FlowField/runs/p011-relaxation-pressure-fix-v7-20261204",
+      "source_role": "test-only candidate patch",
+      "production_header_sha256": {
+        "Common.H": "732dac3eef7bf38d46ffead43de699d07ec8f82839e8d3815a9514e973203afb",
+        "NonOrth.H": "c6c85ac2afbe62ee8e456d4775d6e644d36ffdf65b78924bbd5a587234c350bf",
+        "Darcy.H": "61493fc0d82523d9d1df182171b46e8cffc5071ab17048c827a6d982f0aef2ca",
+        "Gas.H": "87e83a3a11e1df8b35282c04eaa3e46ad53227d53f2b7bafe74e79ee7d523694"
+      },
+      "executed_header_sha256": {
+        "Common.H": "732dac3eef7bf38d46ffead43de699d07ec8f82839e8d3815a9514e973203afb",
+        "NonOrth.H": "c6c85ac2afbe62ee8e456d4775d6e644d36ffdf65b78924bbd5a587234c350bf",
+        "Darcy.H": "61493fc0d82523d9d1df182171b46e8cffc5071ab17048c827a6d982f0aef2ca",
+        "Gas.H": "78a829ff779399be072c9361427e44e2ccf5d32c25bffc8f124eaee6716982b6"
+      },
+      "binary_sha256": "b17d26409c30ff8eb0f14e096034bd2a7d0085418dc5dc8ee6f830811b79ebd7",
+      "harness_sha256": "4d5670dbc524a323bca4dc3677f9130d075718d690a7aa9d06c50f60967ef835",
+      "cases": [
+        {
+          "name": "coarse-alpha-0.25",
+          "converged": true,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-relaxation-pressure-fix-v7-20261204/coarse-alpha-0.25",
+          "evidence_directory": "verification_logs/momentum-v8/isolated-candidate/coarse-alpha-0.25",
+          "metrics": {
+            "converged": true,
+            "iterations": 46,
+            "cells": 1280,
+            "inertia_scale": 1,
+            "velocity_change": 1.898887790799122e-09,
+            "momentum_residual": 1.681976046183996e-10,
+            "gas_residual": 2.670410947345766e-12,
+            "gas_cell_balance": 5.375231160477427e-13,
+            "inlet_flow_m3_s": 4.010354348687864e-07,
+            "outlet_flow_m3_s": 4.010354348687273e-07,
+            "analytic_shape_factor": 28.45415376956191,
+            "analytic_fully_developed_dp_Pa": 4.564449572319833,
+            "end_to_end_dp_Pa": 4.631252160072177,
+            "interior_gradient_Pa_m": 215.7297926814013,
+            "analytic_gradient_Pa_m": 228.2224786159917,
+            "interior_gradient_relative_error": -0.0547390686945024,
+            "interior_velocity_profile_relative_L2_error": 0.03610573965699637,
+            "interior_cross_velocity_relative_max": 0.0004604462074842819,
+            "end_effect_pressure_Pa": 0.3166563064441511
+          },
+          "saved_field_sha256": {
+            "p": "b7b90efa7bfcd1213620e60919ceec6569b7023dfc2d4217857cb02f14c1a8a0",
+            "U": "3b0f9bdbba604a5f6ebb0ece19792223d4ef36267ef82467988bfc9e1a5337d4",
+            "material": "cf1fa526040f2cc17df24df583e519c60833e18fddb50303c773e57174ad7f7d"
+          },
+          "face_csv_uncompressed_sha256": "9853aec597b2518a5da7436e243d20f6a9b8e3a91673c8762aa0fa7be6870667"
+        },
+        {
+          "name": "coarse-alpha-0.5",
+          "converged": true,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-relaxation-pressure-fix-v7-20261204/coarse-alpha-0.5",
+          "evidence_directory": "verification_logs/momentum-v8/isolated-candidate/coarse-alpha-0.5",
+          "metrics": {
+            "converged": true,
+            "iterations": 50,
+            "cells": 1280,
+            "inertia_scale": 1,
+            "velocity_change": 1.862885706777223e-09,
+            "momentum_residual": 1.674318956823148e-09,
+            "gas_residual": 2.616756157248395e-12,
+            "gas_cell_balance": 5.381341115830225e-13,
+            "inlet_flow_m3_s": 4.010354348687864e-07,
+            "outlet_flow_m3_s": 4.01035434868725e-07,
+            "analytic_shape_factor": 28.45415376956191,
+            "analytic_fully_developed_dp_Pa": 4.564449572319833,
+            "end_to_end_dp_Pa": 4.63125215543924,
+            "interior_gradient_Pa_m": 215.7297913973061,
+            "analytic_gradient_Pa_m": 228.2224786159917,
+            "interior_gradient_relative_error": -0.05473907432100866,
+            "interior_velocity_profile_relative_L2_error": 0.03610574028169938,
+            "interior_cross_velocity_relative_max": 0.0004604461899237432,
+            "end_effect_pressure_Pa": 0.3166563274931182
+          },
+          "saved_field_sha256": {
+            "p": "71d11070adc55fdde0606f366e75a613954e08cf9ae4dbe165abfb21168cc56c",
+            "U": "666d6f26960be0d5b987ab3345874c1e194c44f5550522c7dc94b79633cedeb5",
+            "material": "cf2898f7c9ca0d88f5bbca51aa45d6410b87dfea03fc9635805145fa793ff77e"
+          },
+          "face_csv_uncompressed_sha256": "d9cbb1a323172b29690f8559ad9b6fe03832610a3c0b069c3e4c087cfd6d8a26"
+        },
+        {
+          "name": "coarse-alpha-0.65",
+          "converged": false,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-relaxation-pressure-fix-v7-20261204/coarse-alpha-0.65",
+          "evidence_directory": "verification_logs/momentum-v8/isolated-candidate/coarse-alpha-0.65",
+          "exit_code": 136,
+          "failure": "Diverged and exited SIGFPE; no converged fields accepted."
+        },
+        {
+          "name": "fine-alpha-0.25",
+          "converged": true,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-relaxation-pressure-fix-v7-20261204/fine-alpha-0.25",
+          "evidence_directory": "verification_logs/momentum-v8/isolated-candidate/fine-alpha-0.25",
+          "metrics": {
+            "converged": true,
+            "iterations": 140,
+            "cells": 12288,
+            "inertia_scale": 1,
+            "velocity_change": 6.114111885028675e-09,
+            "momentum_residual": 5.737027928973706e-10,
+            "gas_residual": 6.912773721986489e-12,
+            "gas_cell_balance": 8.461589292357494e-13,
+            "inlet_flow_m3_s": 4.010354348687857e-07,
+            "outlet_flow_m3_s": 4.01035434868804e-07,
+            "analytic_shape_factor": 28.45415376956191,
+            "analytic_fully_developed_dp_Pa": 4.564449572319833,
+            "end_to_end_dp_Pa": 4.916320773784244,
+            "interior_gradient_Pa_m": 224.9013928078594,
+            "analytic_gradient_Pa_m": 228.2224786159917,
+            "interior_gradient_relative_error": -0.01455196625797905,
+            "interior_velocity_profile_relative_L2_error": 0.009885035581506335,
+            "interior_cross_velocity_relative_max": 0.0002623044509151104,
+            "end_effect_pressure_Pa": 0.4182929176270565
+          },
+          "saved_field_sha256": {
+            "p": "0a2e8b6d234729b73fbe3418570f82859504d5e9cd73008819618007f96b576c",
+            "U": "ec1eb5ba39a8484d8bd6471174f743eb493d70ff4528ca57291ecd3aba61ba32",
+            "material": "87364f6df00139457cc07b7e2b18258ee0d15962b4d373d17aa9b6641f85f410"
+          },
+          "face_csv_uncompressed_sha256": "e8d2624e7ed090a593517dc99508eb9b267ada07418e46c8d18fa61e32c58b53"
+        },
+        {
+          "name": "fine-alpha-0.5",
+          "converged": true,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-relaxation-pressure-fix-v7-20261204/fine-alpha-0.5",
+          "evidence_directory": "verification_logs/momentum-v8/isolated-candidate/fine-alpha-0.5",
+          "metrics": {
+            "converged": true,
+            "iterations": 147,
+            "cells": 12288,
+            "inertia_scale": 1,
+            "velocity_change": 2.092881275456894e-09,
+            "momentum_residual": 6.880071148113505e-09,
+            "gas_residual": 6.961349333049795e-12,
+            "gas_cell_balance": 8.493928353372247e-13,
+            "inlet_flow_m3_s": 4.010354348687857e-07,
+            "outlet_flow_m3_s": 4.010354348688063e-07,
+            "analytic_shape_factor": 28.45415376956191,
+            "analytic_fully_developed_dp_Pa": 4.564449572319833,
+            "end_to_end_dp_Pa": 4.916320835104702,
+            "interior_gradient_Pa_m": 224.9013884462224,
+            "analytic_gradient_Pa_m": 228.2224786159917,
+            "interior_gradient_relative_error": -0.01455198536931757,
+            "interior_velocity_profile_relative_L2_error": 0.009885044181398588,
+            "interior_cross_velocity_relative_max": 0.0002623038046973391,
+            "end_effect_pressure_Pa": 0.4182930661802541
+          },
+          "saved_field_sha256": {
+            "p": "c2c6767b3db2f34922c3bd9413773e6e3499314bd9a459327f7ecc5ba76b36c8",
+            "U": "28c6ba7a0fb2d21e7c1485322872d5a954636b14bd598b0095ab20509ebeb505",
+            "material": "1f3578c7058e56160103c251c56c3a5bf377239d2cee7d253c85f86fa3175483"
+          },
+          "face_csv_uncompressed_sha256": "0579126d0826b5b11f7e647da3216cc08522b308811f34270076f541b09a6ce2"
+        },
+        {
+          "name": "coarse-alpha-0.35",
+          "converged": true,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-relaxation-pressure-fix-v7-20261204/coarse-alpha-0.35",
+          "evidence_directory": "verification_logs/momentum-v8/isolated-candidate/coarse-alpha-0.35",
+          "metrics": {
+            "converged": true,
+            "iterations": 42,
+            "cells": 1280,
+            "inertia_scale": 1,
+            "velocity_change": 1.234504043733178e-09,
+            "momentum_residual": 9.469176701529976e-11,
+            "gas_residual": 2.728584641089618e-12,
+            "gas_cell_balance": 5.472413412631456e-13,
+            "inlet_flow_m3_s": 4.010354348687864e-07,
+            "outlet_flow_m3_s": 4.010354348687297e-07,
+            "analytic_shape_factor": 28.45415376956191,
+            "analytic_fully_developed_dp_Pa": 4.564449572319833,
+            "end_to_end_dp_Pa": 4.631252162702672,
+            "interior_gradient_Pa_m": 215.7297928359813,
+            "analytic_gradient_Pa_m": 228.2224786159917,
+            "interior_gradient_relative_error": -0.05473906801718065,
+            "interior_velocity_profile_relative_L2_error": 0.03610573995774666,
+            "interior_cross_velocity_relative_max": 0.0004604461923458302,
+            "end_effect_pressure_Pa": 0.3166563059830451
+          },
+          "saved_field_sha256": {
+            "p": "bed2b8916933492e6d2f54eb0ba91e95704f23be82ded95cb60017263c8ba7cf",
+            "U": "7f031817f6251e41b167be4c4cd58111240519fab64198b06b18be1c82c77edd",
+            "material": "822536978a3e37a54c71e12c1e176806e2beda1a03ac404065f5119529ee65ff"
+          },
+          "face_csv_uncompressed_sha256": "9631be277abbb29129352ef4cf37126b0e88f66385cdf9bbedcc36b7131debab"
+        }
+      ]
+    },
+    {
+      "name": "production",
+      "raw_directory": "/Users/zhuang/FlowField/runs/p011-momentum-production-v8-20261204",
+      "source_role": "unmodified production snapshot",
+      "production_header_sha256": {
+        "Common.H": "732dac3eef7bf38d46ffead43de699d07ec8f82839e8d3815a9514e973203afb",
+        "NonOrth.H": "c6c85ac2afbe62ee8e456d4775d6e644d36ffdf65b78924bbd5a587234c350bf",
+        "Darcy.H": "61493fc0d82523d9d1df182171b46e8cffc5071ab17048c827a6d982f0aef2ca",
+        "Gas.H": "47f1dc1c742ae804c55fc53c05f5644d846e41e2cb448e5935ca978314efa0b3"
+      },
+      "executed_header_sha256": {
+        "Common.H": "732dac3eef7bf38d46ffead43de699d07ec8f82839e8d3815a9514e973203afb",
+        "NonOrth.H": "c6c85ac2afbe62ee8e456d4775d6e644d36ffdf65b78924bbd5a587234c350bf",
+        "Darcy.H": "61493fc0d82523d9d1df182171b46e8cffc5071ab17048c827a6d982f0aef2ca",
+        "Gas.H": "47f1dc1c742ae804c55fc53c05f5644d846e41e2cb448e5935ca978314efa0b3"
+      },
+      "binary_sha256": "e0f4e2035ed21b8d37cbbaf188b45373b6bd268918934e5ce20192b7c9c0791e",
+      "harness_sha256": "4d5670dbc524a323bca4dc3677f9130d075718d690a7aa9d06c50f60967ef835",
+      "cases": [
+        {
+          "name": "coarse-alpha-0.25-physical_diagonal",
+          "converged": true,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-momentum-production-v8-20261204/coarse-alpha-0.25-physical_diagonal",
+          "evidence_directory": "verification_logs/momentum-v8/production/coarse-alpha-0.25-physical_diagonal",
+          "metrics": {
+            "converged": true,
+            "iterations": 46,
+            "cells": 1280,
+            "inertia_scale": 1,
+            "velocity_change": 1.898887790799122e-09,
+            "momentum_residual": 1.681976046183996e-10,
+            "gas_residual": 2.670410947345766e-12,
+            "gas_cell_balance": 5.375231160477427e-13,
+            "inlet_flow_m3_s": 4.010354348687864e-07,
+            "outlet_flow_m3_s": 4.010354348687273e-07,
+            "analytic_shape_factor": 28.45415376956191,
+            "analytic_fully_developed_dp_Pa": 4.564449572319833,
+            "end_to_end_dp_Pa": 4.631252160072177,
+            "interior_gradient_Pa_m": 215.7297926814013,
+            "analytic_gradient_Pa_m": 228.2224786159917,
+            "interior_gradient_relative_error": -0.0547390686945024,
+            "interior_velocity_profile_relative_L2_error": 0.03610573965699637,
+            "interior_cross_velocity_relative_max": 0.0004604462074842819,
+            "end_effect_pressure_Pa": 0.3166563064441511
+          },
+          "saved_field_sha256": {
+            "p": "b7b90efa7bfcd1213620e60919ceec6569b7023dfc2d4217857cb02f14c1a8a0",
+            "U": "3b0f9bdbba604a5f6ebb0ece19792223d4ef36267ef82467988bfc9e1a5337d4",
+            "material": "cf1fa526040f2cc17df24df583e519c60833e18fddb50303c773e57174ad7f7d"
+          },
+          "face_csv_uncompressed_sha256": "9853aec597b2518a5da7436e243d20f6a9b8e3a91673c8762aa0fa7be6870667"
+        },
+        {
+          "name": "coarse-alpha-0.35-physical_diagonal",
+          "converged": true,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-momentum-production-v8-20261204/coarse-alpha-0.35-physical_diagonal",
+          "evidence_directory": "verification_logs/momentum-v8/production/coarse-alpha-0.35-physical_diagonal",
+          "metrics": {
+            "converged": true,
+            "iterations": 42,
+            "cells": 1280,
+            "inertia_scale": 1,
+            "velocity_change": 1.234504043733178e-09,
+            "momentum_residual": 9.469176701529976e-11,
+            "gas_residual": 2.728584641089618e-12,
+            "gas_cell_balance": 5.472413412631456e-13,
+            "inlet_flow_m3_s": 4.010354348687864e-07,
+            "outlet_flow_m3_s": 4.010354348687297e-07,
+            "analytic_shape_factor": 28.45415376956191,
+            "analytic_fully_developed_dp_Pa": 4.564449572319833,
+            "end_to_end_dp_Pa": 4.631252162702672,
+            "interior_gradient_Pa_m": 215.7297928359813,
+            "analytic_gradient_Pa_m": 228.2224786159917,
+            "interior_gradient_relative_error": -0.05473906801718065,
+            "interior_velocity_profile_relative_L2_error": 0.03610573995774666,
+            "interior_cross_velocity_relative_max": 0.0004604461923458302,
+            "end_effect_pressure_Pa": 0.3166563059830451
+          },
+          "saved_field_sha256": {
+            "p": "bed2b8916933492e6d2f54eb0ba91e95704f23be82ded95cb60017263c8ba7cf",
+            "U": "7f031817f6251e41b167be4c4cd58111240519fab64198b06b18be1c82c77edd",
+            "material": "822536978a3e37a54c71e12c1e176806e2beda1a03ac404065f5119529ee65ff"
+          },
+          "face_csv_uncompressed_sha256": "9631be277abbb29129352ef4cf37126b0e88f66385cdf9bbedcc36b7131debab"
+        },
+        {
+          "name": "coarse-alpha-0.5-physical_diagonal",
+          "converged": true,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-momentum-production-v8-20261204/coarse-alpha-0.5-physical_diagonal",
+          "evidence_directory": "verification_logs/momentum-v8/production/coarse-alpha-0.5-physical_diagonal",
+          "metrics": {
+            "converged": true,
+            "iterations": 50,
+            "cells": 1280,
+            "inertia_scale": 1,
+            "velocity_change": 1.862885706777223e-09,
+            "momentum_residual": 1.674318956823148e-09,
+            "gas_residual": 2.616756157248395e-12,
+            "gas_cell_balance": 5.381341115830225e-13,
+            "inlet_flow_m3_s": 4.010354348687864e-07,
+            "outlet_flow_m3_s": 4.01035434868725e-07,
+            "analytic_shape_factor": 28.45415376956191,
+            "analytic_fully_developed_dp_Pa": 4.564449572319833,
+            "end_to_end_dp_Pa": 4.63125215543924,
+            "interior_gradient_Pa_m": 215.7297913973061,
+            "analytic_gradient_Pa_m": 228.2224786159917,
+            "interior_gradient_relative_error": -0.05473907432100866,
+            "interior_velocity_profile_relative_L2_error": 0.03610574028169938,
+            "interior_cross_velocity_relative_max": 0.0004604461899237432,
+            "end_effect_pressure_Pa": 0.3166563274931182
+          },
+          "saved_field_sha256": {
+            "p": "71d11070adc55fdde0606f366e75a613954e08cf9ae4dbe165abfb21168cc56c",
+            "U": "666d6f26960be0d5b987ab3345874c1e194c44f5550522c7dc94b79633cedeb5",
+            "material": "cf2898f7c9ca0d88f5bbca51aa45d6410b87dfea03fc9635805145fa793ff77e"
+          },
+          "face_csv_uncompressed_sha256": "d9cbb1a323172b29690f8559ad9b6fe03832610a3c0b069c3e4c087cfd6d8a26"
+        },
+        {
+          "name": "fine-alpha-0.25-physical_diagonal",
+          "converged": true,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-momentum-production-v8-20261204/fine-alpha-0.25-physical_diagonal",
+          "evidence_directory": "verification_logs/momentum-v8/production/fine-alpha-0.25-physical_diagonal",
+          "metrics": {
+            "converged": true,
+            "iterations": 140,
+            "cells": 12288,
+            "inertia_scale": 1,
+            "velocity_change": 6.114111885028675e-09,
+            "momentum_residual": 5.737027928973706e-10,
+            "gas_residual": 6.912773721986489e-12,
+            "gas_cell_balance": 8.461589292357494e-13,
+            "inlet_flow_m3_s": 4.010354348687857e-07,
+            "outlet_flow_m3_s": 4.01035434868804e-07,
+            "analytic_shape_factor": 28.45415376956191,
+            "analytic_fully_developed_dp_Pa": 4.564449572319833,
+            "end_to_end_dp_Pa": 4.916320773784244,
+            "interior_gradient_Pa_m": 224.9013928078594,
+            "analytic_gradient_Pa_m": 228.2224786159917,
+            "interior_gradient_relative_error": -0.01455196625797905,
+            "interior_velocity_profile_relative_L2_error": 0.009885035581506335,
+            "interior_cross_velocity_relative_max": 0.0002623044509151104,
+            "end_effect_pressure_Pa": 0.4182929176270565
+          },
+          "saved_field_sha256": {
+            "p": "0a2e8b6d234729b73fbe3418570f82859504d5e9cd73008819618007f96b576c",
+            "U": "ec1eb5ba39a8484d8bd6471174f743eb493d70ff4528ca57291ecd3aba61ba32",
+            "material": "87364f6df00139457cc07b7e2b18258ee0d15962b4d373d17aa9b6641f85f410"
+          },
+          "face_csv_uncompressed_sha256": "e8d2624e7ed090a593517dc99508eb9b267ada07418e46c8d18fa61e32c58b53"
+        },
+        {
+          "name": "fine-alpha-0.5-physical_diagonal",
+          "converged": true,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-momentum-production-v8-20261204/fine-alpha-0.5-physical_diagonal",
+          "evidence_directory": "verification_logs/momentum-v8/production/fine-alpha-0.5-physical_diagonal",
+          "metrics": {
+            "converged": true,
+            "iterations": 147,
+            "cells": 12288,
+            "inertia_scale": 1,
+            "velocity_change": 2.092881275456894e-09,
+            "momentum_residual": 6.880071148113505e-09,
+            "gas_residual": 6.961349333049795e-12,
+            "gas_cell_balance": 8.493928353372247e-13,
+            "inlet_flow_m3_s": 4.010354348687857e-07,
+            "outlet_flow_m3_s": 4.010354348688063e-07,
+            "analytic_shape_factor": 28.45415376956191,
+            "analytic_fully_developed_dp_Pa": 4.564449572319833,
+            "end_to_end_dp_Pa": 4.916320835104702,
+            "interior_gradient_Pa_m": 224.9013884462224,
+            "analytic_gradient_Pa_m": 228.2224786159917,
+            "interior_gradient_relative_error": -0.01455198536931757,
+            "interior_velocity_profile_relative_L2_error": 0.009885044181398588,
+            "interior_cross_velocity_relative_max": 0.0002623038046973391,
+            "end_effect_pressure_Pa": 0.4182930661802541
+          },
+          "saved_field_sha256": {
+            "p": "c2c6767b3db2f34922c3bd9413773e6e3499314bd9a459327f7ecc5ba76b36c8",
+            "U": "28c6ba7a0fb2d21e7c1485322872d5a954636b14bd598b0095ab20509ebeb505",
+            "material": "1f3578c7058e56160103c251c56c3a5bf377239d2cee7d253c85f86fa3175483"
+          },
+          "face_csv_uncompressed_sha256": "0579126d0826b5b11f7e647da3216cc08522b308811f34270076f541b09a6ce2"
+        },
+        {
+          "name": "coarse-alpha-0.25-legacy_relaxed",
+          "converged": true,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-momentum-production-v8-20261204/coarse-alpha-0.25-legacy_relaxed",
+          "evidence_directory": "verification_logs/momentum-v8/production/coarse-alpha-0.25-legacy_relaxed",
+          "metrics": {
+            "converged": true,
+            "iterations": 175,
+            "cells": 1280,
+            "inertia_scale": 1,
+            "velocity_change": 6.89581320787723e-09,
+            "momentum_residual": 3.175610908539677e-09,
+            "gas_residual": 9.703007538906501e-13,
+            "gas_cell_balance": 1.390085909723268e-13,
+            "inlet_flow_m3_s": 4.010354348687864e-07,
+            "outlet_flow_m3_s": 4.010354348687704e-07,
+            "analytic_shape_factor": 28.45415376956191,
+            "analytic_fully_developed_dp_Pa": 4.564449572319833,
+            "end_to_end_dp_Pa": 4.859591603356456,
+            "interior_gradient_Pa_m": 217.9643295314767,
+            "analytic_gradient_Pa_m": 228.2224786159917,
+            "interior_gradient_relative_error": -0.04494802241533524,
+            "interior_velocity_profile_relative_L2_error": 0.04175350367074472,
+            "interior_cross_velocity_relative_max": 0.002394165323174753,
+            "end_effect_pressure_Pa": 0.5003050127269224
+          },
+          "saved_field_sha256": {
+            "p": "bdbf9c8879cf1505e3d61ac2b01b504e35f81577b97e5b28af14e9edeb4f2ee4",
+            "U": "f7bd853df0203434df347643f3af51c42941552b5bc3b40bc24380eadf3d6c76",
+            "material": "62e7990b0652800d72c7619a3cee4f63765c00ca489bbf71bdaff92c21ced09d"
+          },
+          "face_csv_uncompressed_sha256": "70a1ee649745de56dab187bf2be97b4c3c101693a4c5c60ff61d6edf78891b55"
+        },
+        {
+          "name": "coarse-alpha-0.5-legacy_relaxed",
+          "converged": true,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-momentum-production-v8-20261204/coarse-alpha-0.5-legacy_relaxed",
+          "evidence_directory": "verification_logs/momentum-v8/production/coarse-alpha-0.5-legacy_relaxed",
+          "metrics": {
+            "converged": true,
+            "iterations": 70,
+            "cells": 1280,
+            "inertia_scale": 1,
+            "velocity_change": 3.469865439034797e-09,
+            "momentum_residual": 5.980880787859013e-10,
+            "gas_residual": 1.70477415555183e-12,
+            "gas_cell_balance": 2.634300203500078e-13,
+            "inlet_flow_m3_s": 4.010354348687864e-07,
+            "outlet_flow_m3_s": 4.010354348687579e-07,
+            "analytic_shape_factor": 28.45415376956191,
+            "analytic_fully_developed_dp_Pa": 4.564449572319833,
+            "end_to_end_dp_Pa": 4.725292701160519,
+            "interior_gradient_Pa_m": 216.2415691191599,
+            "analytic_gradient_Pa_m": 228.2224786159917,
+            "interior_gradient_relative_error": -0.05249662333652438,
+            "interior_velocity_profile_relative_L2_error": 0.03736356297431759,
+            "interior_cross_velocity_relative_max": 0.001157663872145831,
+            "end_effect_pressure_Pa": 0.4004613187773204
+          },
+          "saved_field_sha256": {
+            "p": "d621db1cdcebff815c0d7f3a3e6ad091f274d601b89ddb803696559242110af7",
+            "U": "0eaf8b21bb8cd994127f40bb14a83ac5a562031829a02ccab91a4dc5afeb666a",
+            "material": "afd5266aa12f5205ad7eff2eb1caa3aae788a713ed132bd5857c8f0e0435ebc5"
+          },
+          "face_csv_uncompressed_sha256": "69e6a69b97fa1dbcb616d1d0178587603695bcf534c2f5c17b7eb1a22368631d"
+        },
+        {
+          "name": "coarse-alpha-0.5-missing-key",
+          "converged": true,
+          "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-momentum-production-v8-20261204/coarse-alpha-0.5-missing-key",
+          "evidence_directory": "verification_logs/momentum-v8/production/coarse-alpha-0.5-missing-key",
+          "metrics": {
+            "converged": true,
+            "iterations": 70,
+            "cells": 1280,
+            "inertia_scale": 1,
+            "velocity_change": 3.469865439034797e-09,
+            "momentum_residual": 5.980880787859013e-10,
+            "gas_residual": 1.70477415555183e-12,
+            "gas_cell_balance": 2.634300203500078e-13,
+            "inlet_flow_m3_s": 4.010354348687864e-07,
+            "outlet_flow_m3_s": 4.010354348687579e-07,
+            "analytic_shape_factor": 28.45415376956191,
+            "analytic_fully_developed_dp_Pa": 4.564449572319833,
+            "end_to_end_dp_Pa": 4.725292701160519,
+            "interior_gradient_Pa_m": 216.2415691191599,
+            "analytic_gradient_Pa_m": 228.2224786159917,
+            "interior_gradient_relative_error": -0.05249662333652438,
+            "interior_velocity_profile_relative_L2_error": 0.03736356297431759,
+            "interior_cross_velocity_relative_max": 0.001157663872145831,
+            "end_effect_pressure_Pa": 0.4004613187773204
+          },
+          "saved_field_sha256": {
+            "p": "d621db1cdcebff815c0d7f3a3e6ad091f274d601b89ddb803696559242110af7",
+            "U": "0eaf8b21bb8cd994127f40bb14a83ac5a562031829a02ccab91a4dc5afeb666a",
+            "material": "afd5266aa12f5205ad7eff2eb1caa3aae788a713ed132bd5857c8f0e0435ebc5"
+          },
+          "face_csv_uncompressed_sha256": "69e6a69b97fa1dbcb616d1d0178587603695bcf534c2f5c17b7eb1a22368631d"
+        }
+      ]
+    }
+  ],
+  "archive_directory": "benchmarks/P011/verification_logs/momentum-v8",
+  "inventory_sha256": "4ff226e4b9b85dc991aa245244318594c2a725da8490e4691bda981da05ee670",
+  "archived_volume_fields": false,
+  "converged_production_cases": 8,
+  "historical_failed_trials": 2,
+  "stability": "Defaultalpha0.5 unchanged. Physical0.25/0.35/0.5 qualified in recorded cases;0.65 candidate and0.8 legacy failures are explicitly retained.",
+  "paper_validated": false,
+  "overall_benchmark_readiness": false,
+  "pressure_observable_unchanged": true,
+  "limitations": [
+    "This verifies iteration-parameter independence and duct bulk accuracy, not the paper pressure.",
+    "Total port pressure still includes entrance/outlet and uniform-inlet corner effects; it is not the fully developed analytic drop.",
+    "Higher relaxation factors may diverge; only the recorded .25/.35/.5 cases are qualified here."
+  ]
+}

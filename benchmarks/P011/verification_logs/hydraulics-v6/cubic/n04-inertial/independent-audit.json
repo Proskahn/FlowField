@@ -1,0 +1,57 @@
+{
+  "name": "n04-inertial",
+  "nx": 80,
+  "transverse_cells": 4,
+  "inlet_profile": "unchanged production uniform profile",
+  "result": {
+    "converged": true,
+    "iterations": 70,
+    "cells": 1280,
+    "inertia_scale": 1,
+    "velocity_change": 3.563071166580926e-09,
+    "momentum_residual": 9.286134725634287e-10,
+    "gas_residual": 4.317918203546103e-13,
+    "gas_cell_balance": 1.072187639272119e-13,
+    "inlet_flow_m3_s": 4.010354348687866e-07,
+    "outlet_flow_m3_s": 4.010354348687857e-07,
+    "analytic_shape_factor": 28.45415376956191,
+    "analytic_fully_developed_dp_Pa": 4.564449572319833,
+    "end_to_end_dp_Pa": 3.814125093077841,
+    "interior_gradient_Pa_m": 186.6763376169369,
+    "analytic_gradient_Pa_m": 228.2224786159917,
+    "interior_gradient_relative_error": -0.182042282824211,
+    "interior_velocity_profile_relative_L2_error": 0.1059138749225941,
+    "interior_cross_velocity_relative_max": 8.927849265278981e-05,
+    "end_effect_pressure_Pa": 0.08059834073910359
+  },
+  "independent_audit": {
+    "converged": true,
+    "finite_saved_fields": true,
+    "last_five_iterations_qualified": true,
+    "gas_cell_balance_below_1e-8": true,
+    "inlet_outlet_flow_agree_to_1e-8": true,
+    "prescribed_inlet_flow_matches_to_1e-10": true,
+    "independent_pressure_gradient_matches_to_1e-9": true,
+    "independent_analytic_gradient_matches_to_1e-12": true,
+    "independent_velocity_profile_error_matches_to_1e-9": true
+  },
+  "all_checks_passed": true,
+  "saved_boundary_flux_audit_available": false,
+  "boundary_pressure_statistics": null,
+  "saved_boundary_field_serialization_qualified": false,
+  "saved_boundary_field_limitation": "Historical harness initialized U and p with zeroGradient patches. The explicit production flow operator still imposed no-slip and prescribed inlet flow, but saved U reconstructs nonzero wall values and saved p omits computed port values. Use internal fields, result metrics, and exported face CSV where present; do not use those historical raw patch types as physical boundary data.",
+  "production_header_sha256": {
+    "Common.H": "37a70c46271dc87ac5066bb719cd3eebe8cb4503aa3f6d27e9fdfa0d5d8e4116",
+    "NonOrth.H": "c6c85ac2afbe62ee8e456d4775d6e644d36ffdf65b78924bbd5a587234c350bf",
+    "Gas.H": "2d96cc867dcb8eed233611ba3762b4daad32acc4760792ea8e038c35e15e1a3f"
+  },
+  "executed_header_sha256": {
+    "Common.H": "37a70c46271dc87ac5066bb719cd3eebe8cb4503aa3f6d27e9fdfa0d5d8e4116",
+    "NonOrth.H": "c6c85ac2afbe62ee8e456d4775d6e644d36ffdf65b78924bbd5a587234c350bf",
+    "Gas.H": "2d96cc867dcb8eed233611ba3762b4daad32acc4760792ea8e038c35e15e1a3f"
+  },
+  "harness_sha256": "afe49edd96004c6b793e1b791b8e5e0bc1aa3dd8ee648760c61cf0409477a7b0",
+  "result_sha256": "5c33992abc5086ad67fcfc79d9ac8ac347780b1394d6eab0c7ecd631d001c1ff",
+  "raw_case_directory": "/Users/zhuang/FlowField/runs/p011-reference-investigation-20261204/hydraulics/n04-inertial",
+  "evidence_directory": "verification_logs/hydraulics-v6/cubic/n04-inertial"
+}

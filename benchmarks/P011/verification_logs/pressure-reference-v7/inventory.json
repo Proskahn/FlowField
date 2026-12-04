@@ -1,0 +1,14 @@
+{
+  "README.md": "824d998814e1937596d2023139f0b5d50a2bdce261fac39baf1bd4d288094657",
+  "corrected-fullywet-E1p18-coarse-pressure-planes.csv": "90b41f5f1de099638e4d1bb4ec20d1449032b5ebb8ca0a7a2f10836efbaf13fd",
+  "initial-corrected-fullywet-E1p18-coarse-planes.csv": "44281dbeaf7cfd991b0b1afa3af724a898fbd5071f4ecc42faace0bb1d30d390",
+  "initial-field-comparison.json": "971e37b40f1c6412ad340454ea162b3130cbfbe9e767b9a1970bbaf4dd25a2e5",
+  "initial-legacy-source-medium-planes.csv": "91ac4e632f551ce3623fd360a9de8e036f095681da735542cdf0105113b2e6fc",
+  "legacy-source-medium-pressure-planes.csv": "0096ba6ed87a360940876b4aa8a9dae299ab6ef9ac2904a05bd8e31341d9f6da",
+  "p011_pressure_diagnostic.py": "dd230fd892ff36bfca9dff8a57707dce5f24b5c30515db7907b690c1cdaea679",
+  "pressure-diagnostic.json": "07bc09bc5ce416b5f2cad39caaf4f98aafa7b35cd60ecca47e0dddc5d4c8555d",
+  "source-li2026-page3.png": "eb615e2faf2605faf7ab1194999542b9305a9f288a0daa2b2eacf9eb38811859",
+  "source-li2026-page8.png": "78ecb4ee0533976819644def9e370d62e6d61ca1d3208ea805737e89d53b274c",
+  "source-li2026-page9.png": "695c5ffed2c65f6e295b484cdf17a7fc253dec8cd7623edc78878504e5c54993",
+  "source-pressure-audit.json": "a25a242ccf25c30335cc20aa6eef0b493bf6ac770f7b44cde0f49a855afa6ae2"
+}

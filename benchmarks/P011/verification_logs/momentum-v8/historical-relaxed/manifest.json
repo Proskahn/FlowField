@@ -1,0 +1,30 @@
+{
+  "source_run": "/Users/zhuang/FlowField/runs/p011-reference-investigation-20261204/hydraulics/boundary-consistency",
+  "source_sha256": {
+    "Common.H": "37a70c46271dc87ac5066bb719cd3eebe8cb4503aa3f6d27e9fdfa0d5d8e4116",
+    "NonOrth.H": "c6c85ac2afbe62ee8e456d4775d6e644d36ffdf65b78924bbd5a587234c350bf",
+    "Gas.H": "2d96cc867dcb8eed233611ba3762b4daad32acc4760792ea8e038c35e15e1a3f"
+  },
+  "binary_sha256": "3b358321d72e7defc7703fa8e52af5ff380cd11825afd6b6e22e34effdc00488",
+  "harness_sha256": "4d5670dbc524a323bca4dc3677f9130d075718d690a7aa9d06c50f60967ef835",
+  "image_id": "sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2",
+  "cpu_limit": 1,
+  "purpose": "Test converged physical-observable invariance under momentum relaxation. Frozen unmodified production channel operator; no source changes or new build.",
+  "cases": [
+    {
+      "name": "alpha-0.25",
+      "velocity_relaxation": 0.25,
+      "model_properties_sha256": "bf8cf811a2581463210cbd67e761096155be7b613ba06f45a9346662f7f5db36"
+    },
+    {
+      "name": "alpha-0.5",
+      "velocity_relaxation": 0.5,
+      "model_properties_sha256": "a62812597dafdce84d57b418c120039cd5928788e73be62a6e79626598633141"
+    },
+    {
+      "name": "alpha-0.8",
+      "velocity_relaxation": 0.8,
+      "model_properties_sha256": "f01a00a305892f04c27432955b0007406d28cda0927bfd62125219574ab1705b"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "report": "/Users/zhuang/FlowField/benchmarks/P011/graded-reconstruction-validation.json",
+  "report_sha256": "3eb063f785b3765bd120cf4a9ef0eddcd14d8125782fe8c80fb72c6dd4ff95a7",
+  "generator": "/Users/zhuang/FlowField/scripts/plot_p011_reconstruction.py",
+  "generator_sha256": "e933dc59b70cac2b881f3bc5fe450794a2addc5e420f21133abbdcd90c0411b5",
+  "python_version": "3.13.12",
+  "matplotlib_version": "3.11.2",
+  "source_doi": "10.1016/j.renene.2026.125531",
+  "published_values": {
+    "CFC": {
+      "current_density_A_cm2": 1.2021,
+      "pressure_drop_Pa": 14.23,
+      "cathode_channel_max_water_concentration_mol_m3": 18.497,
+      "cathode_channel_min_oxygen_concentration_mol_m3": 1.441
+    },
+    "IGA": {
+      "current_density_A_cm2": 1.4307,
+      "pressure_drop_Pa": 16.05,
+      "cathode_channel_max_water_concentration_mol_m3": 18.512,
+      "cathode_channel_min_oxygen_concentration_mol_m3": 1.093
+    }
+  },
+  "report_paper_validated": false,
+  "report_calibration_performed": false,
+  "water_comparison": "Computed vapor; source calls water liquid without a phase conversion. Phase equivalence is unresolved.",
+  "uncertainty_bands_drawn": false,
+  "refinement_figure": {
+    "expected_cases": [
+      [
+        "graded-warm",
+        "CFC",
+        "coarse"
+      ],
+      [
+        "graded-warm",
+        "CFC",
+        "medium"
+      ],
+      [
+        "graded-warm",
+        "CFC",
+        "fine"
+      ],
+      [
+        "graded-warm",
+        "IGA",
+        "coarse"
+      ],
+      [
+        "graded-warm",
+        "IGA",
+        "medium"
+      ],
+      [
+        "graded-warm",
+        "IGA",
+        "fine"
+      ]
+    ],
+    "missing_cases": [],
+    "complete": true
+  },
+  "closure_figure": null,
+  "figures_sha256": {
+    "default-mesh-comparison.pdf": "e033fc0e8aa2b686544eef68b7e12e7280776874bb7c52597bb6c7dd86d55d11",
+    "default-mesh-comparison.png": "8f4531c7ca211d6fdc45447d7a8e6ac3b3f92ec42fb1240a518fe21667594521"
+  },
+  "excluded_observation_labels": [
+    "cold-CFC-coarse",
+    "cold-IGA-coarse",
+    "warm-GA-medium"
+  ]
+}

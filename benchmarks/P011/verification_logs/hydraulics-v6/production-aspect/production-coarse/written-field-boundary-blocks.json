@@ -1,0 +1,11 @@
+{
+  "U": {
+    "walls": "\n        type            zeroGradient;\n    ",
+    "cathodeInlet": "\n        type            zeroGradient;\n    ",
+    "cathodeOutlet": "\n        type            zeroGradient;\n    "
+  },
+  "p": {
+    "cathodeInlet": "\n        type            zeroGradient;\n    ",
+    "cathodeOutlet": "\n        type            zeroGradient;\n    "
+  }
+}

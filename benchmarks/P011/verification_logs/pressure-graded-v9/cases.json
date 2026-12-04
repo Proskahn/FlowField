@@ -1,0 +1,58 @@
+[
+  {
+    "label": "warm-CFC-coarse",
+    "variant": "graded-warm",
+    "design": "CFC",
+    "mesh": "coarse",
+    "directory": "runs/p011-graded-cl-probe-v9-20261204/warm-CFC-coarse",
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-CFC-coarse/P011-warm-CFC-coarse"
+  },
+  {
+    "label": "warm-CFC-medium",
+    "variant": "graded-warm",
+    "design": "CFC",
+    "mesh": "medium",
+    "directory": "runs/p011-graded-cl-probe-v9-20261204/warm-CFC-medium",
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-CFC-medium/P011-warm-CFC-medium"
+  },
+  {
+    "label": "warm-CFC-fine",
+    "variant": "graded-warm",
+    "design": "CFC",
+    "mesh": "fine",
+    "directory": "runs/p011-graded-cl-probe-v9-20261204/warm-CFC-fine",
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-CFC-fine/P011-warm-CFC-fine"
+  },
+  {
+    "label": "warm-IGA-coarse",
+    "variant": "graded-warm",
+    "design": "IGA",
+    "mesh": "coarse",
+    "directory": "runs/p011-graded-cl-probe-v9-20261204/warm-IGA-coarse",
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-IGA-coarse/P011-warm-IGA-coarse"
+  },
+  {
+    "label": "warm-IGA-medium",
+    "variant": "graded-warm",
+    "design": "IGA",
+    "mesh": "medium",
+    "directory": "runs/p011-graded-cl-probe-v9-20261204/warm-IGA-medium",
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-IGA-medium/P011-warm-IGA-medium"
+  },
+  {
+    "label": "warm-IGA-fine",
+    "variant": "graded-warm",
+    "design": "IGA",
+    "mesh": "fine",
+    "directory": "runs/p011-graded-cl-probe-v9-20261204/warm-IGA-fine",
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-IGA-fine/P011-warm-IGA-fine"
+  },
+  {
+    "label": "warm-GA-medium",
+    "variant": "graded-warm",
+    "design": "GA",
+    "mesh": "medium",
+    "directory": "runs/p011-graded-cl-probe-v9-20261204/warm-GA-medium",
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/warm-GA-medium/P011-warm-GA-medium"
+  }
+]

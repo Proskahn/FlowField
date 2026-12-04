@@ -1,0 +1,2350 @@
+{
+  "scope": "Read-only immutable final-field diagnostics, not paper validation.",
+  "distinctions": [
+    "Port area mean pressure is the existing optimization observable.",
+    "Local/global max-minus-min pressure is a different observable and may be mesh/corner sensitive.",
+    "Solid/membrane pressure entries are inactive placeholders and excluded from gas aggregates.",
+    "Axial CSV rows are channel cell-volume means in logical slabs, not sampled boundary-face pressures."
+  ],
+  "script_sha256": "dd230fd892ff36bfca9dff8a57707dce5f24b5c30515db7907b690c1cdaea679",
+  "cases": [
+    {
+      "label": "default-CFC-coarse",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-corrected-v8-20261204/default-CFC-coarse/P011-7e1688e2f7bb47f1a6b0756d6c33444f",
+      "iteration": 375,
+      "model_revision": "tapered-pemfc-two-phase-v8",
+      "recorded_config": {
+        "temperature_K": 343.14,
+        "humidity_percent": 100.0,
+        "cathode_stoichiometry": 2.0,
+        "anode_stoichiometry": 2.0,
+        "gdl_porosity": 0.4,
+        "permeability_gdl": 1.76e-11,
+        "electronic_conductivity_gdl": 1250.0,
+        "exchange_current_anode": 10500000000.0,
+        "exchange_current_cathode": 100.0,
+        "reference_concentration": 40.88,
+        "hydrogen_diffusivity": 0.0001111,
+        "nitrogen_water_diffusivity": 3.107e-05,
+        "oxygen_water_diffusivity": 3.405e-05,
+        "oxygen_nitrogen_diffusivity": 2.897e-05,
+        "outlet_pressure": 101325.0,
+        "cell_voltage": 0.4,
+        "objective_scale": 100000.0,
+        "reference_current_density": 10000.0,
+        "open_circuit_voltage": 1.18,
+        "plate_thickness_mm": 0.5,
+        "cl_porosity": 0.3,
+        "ionomer_fraction": 0.3,
+        "permeability_cl": 1e-13,
+        "porous_mobility_model": "darcy_superficial",
+        "electronic_conductivity_cl": 1250.0,
+        "electronic_conductivity_bp": 20000.0,
+        "kinetic_reference_temperature": 343.14,
+        "diffusion_reference_temperature": 343.14,
+        "activation_energy_anode": 0.0,
+        "activation_energy_cathode": 0.0,
+        "transfer_coefficient": 1.0,
+        "anode_oxidation_transfer_coefficient": 1.0,
+        "anode_reduction_transfer_coefficient": 1.0,
+        "cathode_oxidation_transfer_coefficient": 1.0,
+        "cathode_reduction_transfer_coefficient": 1.0,
+        "concentration_exponent": 1.0,
+        "anode_reference_concentration": 40.88,
+        "cathode_reference_concentration": 40.88,
+        "anode_concentration_exponent": 0.5,
+        "cathode_concentration_exponent": 1.0,
+        "air_viscosity": 2e-05,
+        "hydrogen_viscosity": 9.6e-06,
+        "liquid_density": 978.0,
+        "liquid_viscosity": 0.000404,
+        "liquid_conductivity": 0.65,
+        "surface_tension": 0.0644,
+        "contact_angle_deg": 110.0,
+        "channel_liquid_dispersion": 1e-05,
+        "phase_change_rate": 100.0,
+        "sorption_rate": 10.0,
+        "membrane_dry_density": 2000.0,
+        "membrane_equivalent_weight": 1.1,
+        "membrane_diffusivity": 2e-10,
+        "membrane_conductivity_model": "local_hydration",
+        "latent_heat": 2330000.0,
+        "thermoneutral_voltage": 1.48,
+        "mesh": "coarse",
+        "linear_solver": "iterative",
+        "iterations": 3000,
+        "minimum_iterations": 60,
+        "processes": 1,
+        "liquid_pseudo_time": 5.0,
+        "velocity_relaxation": 0.5,
+        "momentum_interpolation_model": "physical_diagonal",
+        "scalar_relaxation": 0.3,
+        "field_tolerance": 1e-05,
+        "voltage_ramp_iterations": 80,
+        "write_interval": 100,
+        "balance_tolerance": 0.001
+      },
+      "pressure_field": "Gas mechanical pressure p in Pa, gauge zero at outlets.",
+      "materials": {
+        "cathode_plate": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        },
+        "cathode_channel": {
+          "min_Pa": 0.10425168675807,
+          "volume_mean_Pa": 2.1897071072299283,
+          "max_Pa": 4.4802711250422,
+          "range_Pa": 4.37601943828413,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0005000000000000001,
+            0.0005625000000000001,
+            0.0014375000000000002
+          ],
+          "min_pressure_location_m": [
+            0.019499999999999993,
+            0.0005625,
+            0.0014375
+          ],
+          "max_speed_m_s": 0.8027411065762886,
+          "max_speed_location_m": [
+            0.0085,
+            0.0010625,
+            0.0009375
+          ]
+        },
+        "cathode_gdl": {
+          "min_Pa": -0.16214126349427,
+          "volume_mean_Pa": 2.3400054651769833,
+          "max_Pa": 5.4162030341436,
+          "range_Pa": 5.57834429763787,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0004999999999999999,
+            0.00012499999999999998,
+            0.0017761049168524496
+          ],
+          "min_pressure_location_m": [
+            0.019499999999999997,
+            0.000125,
+            0.0015537639370819998
+          ],
+          "max_speed_m_s": 0.002537742952097178,
+          "max_speed_location_m": [
+            0.0005,
+            0.0005625000000000001,
+            0.0015537639370819998
+          ]
+        },
+        "cathode_cl": {
+          "min_Pa": 0.37046981789394,
+          "volume_mean_Pa": 3.622921786981953,
+          "max_Pa": 7.9480738857308,
+          "range_Pa": 7.57760406783686,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0005,
+            0.0005625000000000001,
+            0.001809675
+          ],
+          "min_pressure_location_m": [
+            0.019499999999999997,
+            0.001875,
+            0.0018096750000000002
+          ],
+          "max_speed_m_s": 0.0015718284950032475,
+          "max_speed_location_m": [
+            0.0005,
+            0.0005625,
+            0.001803225
+          ]
+        },
+        "membrane": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        },
+        "anode_cl": {
+          "min_Pa": -3.3025619318335,
+          "volume_mean_Pa": -1.5951556010422734,
+          "max_Pa": -0.66360367669778,
+          "range_Pa": 2.6389582551357202,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.008499999999999999,
+            0.0009375000000000001,
+            0.0019305749999999997
+          ],
+          "min_pressure_location_m": [
+            0.0005,
+            0.000125,
+            0.0019241249999999996
+          ],
+          "max_speed_m_s": 0.002778454151934471,
+          "max_speed_location_m": [
+            0.0005000000000000001,
+            0.0005625000000000001,
+            0.0019305750000000003
+          ]
+        },
+        "anode_gdl": {
+          "min_Pa": -0.90758258215891,
+          "volume_mean_Pa": -0.2753868436633817,
+          "max_Pa": 0.51084790942998,
+          "range_Pa": 1.41843049158889,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0005,
+            0.0010625,
+            0.002180036062918
+          ],
+          "min_pressure_location_m": [
+            0.0004999999999999999,
+            0.000125,
+            0.0019576950831475502
+          ],
+          "max_speed_m_s": 0.008851171623097603,
+          "max_speed_location_m": [
+            0.0004999999999999999,
+            0.0005625,
+            0.0021800360629179996
+          ]
+        },
+        "anode_channel": {
+          "min_Pa": 0.0084728576356624,
+          "volume_mean_Pa": 0.2805658377841367,
+          "max_Pa": 0.63417027753142,
+          "range_Pa": 0.6256974198957576,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0005,
+            0.0005625,
+            0.0031713
+          ],
+          "min_pressure_location_m": [
+            0.019499999999999997,
+            0.0014375000000000002,
+            0.0022963
+          ],
+          "max_speed_m_s": 0.28715485303746346,
+          "max_speed_location_m": [
+            0.0035,
+            0.0009374999999999999,
+            0.0026713
+          ]
+        },
+        "anode_plate": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        }
+      },
+      "ports": {
+        "cathodeInlet": {
+          "min_Pa": 4.1738365449137,
+          "area_mean_Pa": 4.687368637271687,
+          "max_Pa": 5.6208385359304,
+          "area_m2": 1.0000000000000002e-06
+        },
+        "cathodeOutlet": {
+          "min_Pa": 0.0,
+          "area_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "area_m2": 1e-06
+        },
+        "anodeInlet": {
+          "min_Pa": 0.57713889326445,
+          "area_mean_Pa": 0.6795079207959637,
+          "max_Pa": 0.8651157852739,
+          "area_m2": 1.0000000000000002e-06
+        },
+        "anodeOutlet": {
+          "min_Pa": 0.0,
+          "area_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "area_m2": 1.0000000000000002e-06
+        }
+      },
+      "physical_gas_aggregates": {
+        "cathode": {
+          "internal_min_Pa": -0.16214126349427,
+          "internal_max_Pa": 7.9480738857308,
+          "internal_range_Pa": 8.11021514922507,
+          "with_port_min_Pa": -0.16214126349427,
+          "with_port_max_Pa": 7.9480738857308,
+          "with_port_range_Pa": 8.11021514922507
+        },
+        "anode": {
+          "internal_min_Pa": -3.3025619318335,
+          "internal_max_Pa": 0.63417027753142,
+          "internal_range_Pa": 3.93673220936492,
+          "with_port_min_Pa": -3.3025619318335,
+          "with_port_max_Pa": 0.8651157852739,
+          "with_port_range_Pa": 4.1676777171074
+        },
+        "both": {
+          "internal_min_Pa": -3.3025619318335,
+          "internal_max_Pa": 7.9480738857308,
+          "internal_range_Pa": 11.2506358175643,
+          "with_port_min_Pa": -3.3025619318335,
+          "with_port_max_Pa": 7.9480738857308,
+          "with_port_range_Pa": 11.2506358175643
+        }
+      },
+      "axial_channel_planes_file": "default-CFC-coarse-pressure-planes.csv",
+      "cathode_port_area_mean_drop_Pa": 4.687368637271687,
+      "final_history": {
+        "iteration": 375.0,
+        "voltage_V": 0.4,
+        "current_anode_A": 0.34343405066601,
+        "current_cathode_A": 0.34343405068184,
+        "net_power_W": 0.13737174047182,
+        "pumping_power_W": 1.8798009198386e-06,
+        "pressure_drop_Pa": 4.6873686372717,
+        "inlet_flow_m3_s": 4.0103543486879e-07,
+        "field_change": 8.7666224372033e-06,
+        "gas_balance": 6.1381752284883e-10,
+        "species_balance": 7.4791687152103e-05,
+        "liquid_balance": 7.1260592174546e-06,
+        "membrane_balance": 4.621982580559e-05,
+        "charge_residual": 8.5395178098727e-11,
+        "momentum_residual": 2.1736588484019e-08,
+        "energy_balance": 2.1512778207624e-06,
+        "min_T": 343.14003689791,
+        "max_T": 347.82487090412,
+        "min_s": 0.0,
+        "max_s": 0.059736847465116,
+        "min_lambda": 0.0,
+        "max_lambda": 16.582132186909,
+        "min_yr": 0.0034042977250784,
+        "min_yw": 0.23685297060046,
+        "max_species_sum": 1.0
+      },
+      "port_drop_matches_history": true,
+      "input_sha256": {
+        "case.json": "61838ada3034b4ae127425453c79792f4109c5ebe88fec5d97749fa58135deb5",
+        "design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+        "375/p": "a4f460d9d2917f62cb7fe114d84a6720eaca3799a7241cdefb232b3b784d7d99",
+        "375/U": "c5ae9aca4e4699fb15d66b350e3ea853b76f9cc037db53de83172a1df030adb1",
+        "postProcessing/p011/status.json": "e9e4dd45b971e0de67094d4387ce1a052a294d5051608ffd0a136e33ae8d5551",
+        "postProcessing/p011/history.csv": "515bdb8448510a15c4c055b2a95b2b6a0440150bbc7754c977ca617112645f47",
+        "constant/polyMesh/points": "1cec0d33ed9b94c21b2e5dbb3b1d3a8724dd8d582df3cc52be3fdd20de4dbbce",
+        "constant/polyMesh/faces": "c1fe0d0de287b33b13ad8bc06e2a5e02c2c8cd3cb5b050abacd6dfb21fc72e5c",
+        "constant/polyMesh/owner": "e9ec18afd01140f049151da90289f74a1257063cc05c821c2b1c60951b7a55d2",
+        "constant/polyMesh/neighbour": "23fa1e98c480f970961ec8573a2f1a794a6413f26024946376163c097edf321c",
+        "constant/polyMesh/boundary": "4e82d2e7d00510f9e3e226923e359778b845c8c50a3a2a2d39630038e029005d"
+      }
+    },
+    {
+      "label": "default-CFC-medium",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-corrected-v8-20261204/default-CFC-medium/P011-1586f916392d4369b4b81c097886b56c",
+      "iteration": 400,
+      "model_revision": "tapered-pemfc-two-phase-v8",
+      "recorded_config": {
+        "temperature_K": 343.14,
+        "humidity_percent": 100.0,
+        "cathode_stoichiometry": 2.0,
+        "anode_stoichiometry": 2.0,
+        "gdl_porosity": 0.4,
+        "permeability_gdl": 1.76e-11,
+        "electronic_conductivity_gdl": 1250.0,
+        "exchange_current_anode": 10500000000.0,
+        "exchange_current_cathode": 100.0,
+        "reference_concentration": 40.88,
+        "hydrogen_diffusivity": 0.0001111,
+        "nitrogen_water_diffusivity": 3.107e-05,
+        "oxygen_water_diffusivity": 3.405e-05,
+        "oxygen_nitrogen_diffusivity": 2.897e-05,
+        "outlet_pressure": 101325.0,
+        "cell_voltage": 0.4,
+        "objective_scale": 100000.0,
+        "reference_current_density": 10000.0,
+        "open_circuit_voltage": 1.18,
+        "plate_thickness_mm": 0.5,
+        "cl_porosity": 0.3,
+        "ionomer_fraction": 0.3,
+        "permeability_cl": 1e-13,
+        "porous_mobility_model": "darcy_superficial",
+        "electronic_conductivity_cl": 1250.0,
+        "electronic_conductivity_bp": 20000.0,
+        "kinetic_reference_temperature": 343.14,
+        "diffusion_reference_temperature": 343.14,
+        "activation_energy_anode": 0.0,
+        "activation_energy_cathode": 0.0,
+        "transfer_coefficient": 1.0,
+        "anode_oxidation_transfer_coefficient": 1.0,
+        "anode_reduction_transfer_coefficient": 1.0,
+        "cathode_oxidation_transfer_coefficient": 1.0,
+        "cathode_reduction_transfer_coefficient": 1.0,
+        "concentration_exponent": 1.0,
+        "anode_reference_concentration": 40.88,
+        "cathode_reference_concentration": 40.88,
+        "anode_concentration_exponent": 0.5,
+        "cathode_concentration_exponent": 1.0,
+        "air_viscosity": 2e-05,
+        "hydrogen_viscosity": 9.6e-06,
+        "liquid_density": 978.0,
+        "liquid_viscosity": 0.000404,
+        "liquid_conductivity": 0.65,
+        "surface_tension": 0.0644,
+        "contact_angle_deg": 110.0,
+        "channel_liquid_dispersion": 1e-05,
+        "phase_change_rate": 100.0,
+        "sorption_rate": 10.0,
+        "membrane_dry_density": 2000.0,
+        "membrane_equivalent_weight": 1.1,
+        "membrane_diffusivity": 2e-10,
+        "membrane_conductivity_model": "local_hydration",
+        "latent_heat": 2330000.0,
+        "thermoneutral_voltage": 1.48,
+        "mesh": "medium",
+        "linear_solver": "iterative",
+        "iterations": 3000,
+        "minimum_iterations": 60,
+        "processes": 1,
+        "liquid_pseudo_time": 5.0,
+        "velocity_relaxation": 0.5,
+        "momentum_interpolation_model": "physical_diagonal",
+        "scalar_relaxation": 0.3,
+        "field_tolerance": 1e-05,
+        "voltage_ramp_iterations": 80,
+        "write_interval": 100,
+        "balance_tolerance": 0.001
+      },
+      "pressure_field": "Gas mechanical pressure p in Pa, gauge zero at outlets.",
+      "materials": {
+        "cathode_plate": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        },
+        "cathode_channel": {
+          "min_Pa": 0.065914517020863,
+          "volume_mean_Pa": 2.2524283181269804,
+          "max_Pa": 4.735005202727,
+          "range_Pa": 4.669090685706137,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0003125,
+            0.0005416666666666649,
+            0.0014583333333333503
+          ],
+          "min_pressure_location_m": [
+            0.0196875,
+            0.00145833333333335,
+            0.00145833333333335
+          ],
+          "max_speed_m_s": 0.8341095999380229,
+          "max_speed_location_m": [
+            0.008437500000000002,
+            0.00104166666666665,
+            0.0009583333333333352
+          ]
+        },
+        "cathode_gdl": {
+          "min_Pa": -0.20137692267856,
+          "volume_mean_Pa": 2.4120157226103274,
+          "max_Pa": 5.705053110921,
+          "range_Pa": 5.90643003359956,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0003125,
+            8.3333333333335e-05,
+            0.0017839556496462498
+          ],
+          "min_pressure_location_m": [
+            0.0196875,
+            0.0019166666666666496,
+            0.0015360997882959502
+          ],
+          "max_speed_m_s": 0.0030455685358551183,
+          "max_speed_location_m": [
+            0.0009375,
+            0.000541666666666665,
+            0.00153609978829595
+          ]
+        },
+        "cathode_cl": {
+          "min_Pa": -0.041533390017852,
+          "volume_mean_Pa": 3.586534022411419,
+          "max_Pa": 8.354508434519,
+          "range_Pa": 8.396041824536852,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0003125,
+            0.001375,
+            0.00181075
+          ],
+          "min_pressure_location_m": [
+            0.019687499999999997,
+            0.0019166666666666499,
+            0.00181075
+          ],
+          "max_speed_m_s": 0.0020150335359231395,
+          "max_speed_location_m": [
+            0.0003125,
+            0.00129166666666665,
+            0.00180215
+          ]
+        },
+        "membrane": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        },
+        "anode_cl": {
+          "min_Pa": -3.6156905953182,
+          "volume_mean_Pa": -1.6085452994693386,
+          "max_Pa": -0.47930817518913,
+          "range_Pa": 3.13638242012907,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.005937500000000003,
+            0.0010416666666666502,
+            0.0019316500000000005
+          ],
+          "min_pressure_location_m": [
+            0.0003125,
+            0.00191666666666665,
+            0.0019230500000000001
+          ],
+          "max_speed_m_s": 0.0032137960105893533,
+          "max_speed_location_m": [
+            0.0003125,
+            0.0012083333333333499,
+            0.00193165
+          ]
+        },
+        "anode_gdl": {
+          "min_Pa": -0.93318400306354,
+          "volume_mean_Pa": -0.2589017673210282,
+          "max_Pa": 0.57324574717907,
+          "range_Pa": 1.50642975024261,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0003125,
+            0.0009583333333333352,
+            0.00219770021170405
+          ],
+          "min_pressure_location_m": [
+            0.0003125,
+            0.00191666666666665,
+            0.0019498443503537502
+          ],
+          "max_speed_m_s": 0.01126096089139252,
+          "max_speed_location_m": [
+            0.00031249999999999995,
+            0.00145833333333335,
+            0.0021977002117040496
+          ]
+        },
+        "anode_channel": {
+          "min_Pa": 0.0037245020593648,
+          "volume_mean_Pa": 0.2836696019181931,
+          "max_Pa": 0.66693384920339,
+          "range_Pa": 0.6632093471440252,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0003125,
+            0.000541666666666665,
+            0.0031921333333333503
+          ],
+          "min_pressure_location_m": [
+            0.019687499999999997,
+            0.0014583333333333503,
+            0.0022754666666666497
+          ],
+          "max_speed_m_s": 0.3002733155700547,
+          "max_speed_location_m": [
+            0.0028125000000000008,
+            0.0010416666666666502,
+            0.0026921333333333503
+          ]
+        },
+        "anode_plate": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        }
+      },
+      "ports": {
+        "cathodeInlet": {
+          "min_Pa": 4.3322999338191,
+          "area_mean_Pa": 4.896716033074693,
+          "max_Pa": 6.3794767977878,
+          "area_m2": 1.0000000000000002e-06
+        },
+        "cathodeOutlet": {
+          "min_Pa": 0.0,
+          "area_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "area_m2": 1.0000000000000002e-06
+        },
+        "anodeInlet": {
+          "min_Pa": 0.58951335442055,
+          "area_mean_Pa": 0.7037854616687393,
+          "max_Pa": 0.99950532454107,
+          "area_m2": 1.0000000000000002e-06
+        },
+        "anodeOutlet": {
+          "min_Pa": 0.0,
+          "area_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "area_m2": 1.0000000000000002e-06
+        }
+      },
+      "physical_gas_aggregates": {
+        "cathode": {
+          "internal_min_Pa": -0.20137692267856,
+          "internal_max_Pa": 8.354508434519,
+          "internal_range_Pa": 8.55588535719756,
+          "with_port_min_Pa": -0.20137692267856,
+          "with_port_max_Pa": 8.354508434519,
+          "with_port_range_Pa": 8.55588535719756
+        },
+        "anode": {
+          "internal_min_Pa": -3.6156905953182,
+          "internal_max_Pa": 0.66693384920339,
+          "internal_range_Pa": 4.2826244445215895,
+          "with_port_min_Pa": -3.6156905953182,
+          "with_port_max_Pa": 0.99950532454107,
+          "with_port_range_Pa": 4.61519591985927
+        },
+        "both": {
+          "internal_min_Pa": -3.6156905953182,
+          "internal_max_Pa": 8.354508434519,
+          "internal_range_Pa": 11.9701990298372,
+          "with_port_min_Pa": -3.6156905953182,
+          "with_port_max_Pa": 8.354508434519,
+          "with_port_range_Pa": 11.9701990298372
+        }
+      },
+      "axial_channel_planes_file": "default-CFC-medium-pressure-planes.csv",
+      "cathode_port_area_mean_drop_Pa": 4.896716033074693,
+      "final_history": {
+        "iteration": 400.0,
+        "voltage_V": 0.4,
+        "current_anode_A": 0.35870189013021,
+        "current_cathode_A": 0.35870189013445,
+        "net_power_W": 0.14347879229714,
+        "pumping_power_W": 1.9637566437531e-06,
+        "pressure_drop_Pa": 4.8967160330747,
+        "inlet_flow_m3_s": 4.0103543486879e-07,
+        "field_change": 8.7549930482094e-06,
+        "gas_balance": 3.7947853027083e-10,
+        "species_balance": 3.3982197095058e-05,
+        "liquid_balance": 2.8784964146599e-06,
+        "membrane_balance": 2.2132139488028e-05,
+        "charge_residual": 3.5789905248441e-11,
+        "momentum_residual": 1.044005810708e-08,
+        "energy_balance": 9.9780253588228e-07,
+        "min_T": 343.14001060601,
+        "max_T": 347.89952347616,
+        "min_s": 0.0,
+        "max_s": 0.0612469214298,
+        "min_lambda": 0.0,
+        "max_lambda": 16.800901495656,
+        "min_yr": 0.001720172405009,
+        "min_yw": 0.23726180839466,
+        "max_species_sum": 1.0
+      },
+      "port_drop_matches_history": true,
+      "input_sha256": {
+        "case.json": "72971e27acf0238dddbcd967ec32e860e3595c137439e0ff78b0411774d14a3a",
+        "design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+        "400/p": "5ae029afd5185974316595c714fc1fb64754b1392a17bc57429b864d1464a95f",
+        "400/U": "14cde429b7261421edb0a2b1819ce56405a3fd43df01b35a933479dbf98d6011",
+        "postProcessing/p011/status.json": "2605efa5e4e663aba7d32726bdb3fc06364ea304aedf3f111efbac16da5868d5",
+        "postProcessing/p011/history.csv": "7393fadaf659ab8bf9e4bf6285553ec6deb45bf45395a71bce2c3b2c626c78f1",
+        "constant/polyMesh/points": "4a1880d40140382ccb2bf7a267ea3389f66a427d60ca5c232757e5082f65e41e",
+        "constant/polyMesh/faces": "31145fab4ecdc61a8bce4eaaa34fdba274e87d100aed9ec3901df4f5c2f46962",
+        "constant/polyMesh/owner": "22eaaab9e4cfba5d0a62ce7aec40d7f89d335c26cd18fbddfe5c13170e38d7be",
+        "constant/polyMesh/neighbour": "743ab8a0f9409c948587461a4dd459b639e53e538a77aebb77c329d495466208",
+        "constant/polyMesh/boundary": "441e4163511b236185d524bd7f3c0aea7b4de934ef62f72d621a6ab6375c4d81"
+      }
+    },
+    {
+      "label": "default-CFC-fine",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-corrected-v8-20261204/default-CFC-fine/P011-be560939447a4d9591876a6807d521c5",
+      "iteration": 411,
+      "model_revision": "tapered-pemfc-two-phase-v8",
+      "recorded_config": {
+        "temperature_K": 343.14,
+        "humidity_percent": 100.0,
+        "cathode_stoichiometry": 2.0,
+        "anode_stoichiometry": 2.0,
+        "gdl_porosity": 0.4,
+        "permeability_gdl": 1.76e-11,
+        "electronic_conductivity_gdl": 1250.0,
+        "exchange_current_anode": 10500000000.0,
+        "exchange_current_cathode": 100.0,
+        "reference_concentration": 40.88,
+        "hydrogen_diffusivity": 0.0001111,
+        "nitrogen_water_diffusivity": 3.107e-05,
+        "oxygen_water_diffusivity": 3.405e-05,
+        "oxygen_nitrogen_diffusivity": 2.897e-05,
+        "outlet_pressure": 101325.0,
+        "cell_voltage": 0.4,
+        "objective_scale": 100000.0,
+        "reference_current_density": 10000.0,
+        "open_circuit_voltage": 1.18,
+        "plate_thickness_mm": 0.5,
+        "cl_porosity": 0.3,
+        "ionomer_fraction": 0.3,
+        "permeability_cl": 1e-13,
+        "porous_mobility_model": "darcy_superficial",
+        "electronic_conductivity_cl": 1250.0,
+        "electronic_conductivity_bp": 20000.0,
+        "kinetic_reference_temperature": 343.14,
+        "diffusion_reference_temperature": 343.14,
+        "activation_energy_anode": 0.0,
+        "activation_energy_cathode": 0.0,
+        "transfer_coefficient": 1.0,
+        "anode_oxidation_transfer_coefficient": 1.0,
+        "anode_reduction_transfer_coefficient": 1.0,
+        "cathode_oxidation_transfer_coefficient": 1.0,
+        "cathode_reduction_transfer_coefficient": 1.0,
+        "concentration_exponent": 1.0,
+        "anode_reference_concentration": 40.88,
+        "cathode_reference_concentration": 40.88,
+        "anode_concentration_exponent": 0.5,
+        "cathode_concentration_exponent": 1.0,
+        "air_viscosity": 2e-05,
+        "hydrogen_viscosity": 9.6e-06,
+        "liquid_density": 978.0,
+        "liquid_viscosity": 0.000404,
+        "liquid_conductivity": 0.65,
+        "surface_tension": 0.0644,
+        "contact_angle_deg": 110.0,
+        "channel_liquid_dispersion": 1e-05,
+        "phase_change_rate": 100.0,
+        "sorption_rate": 10.0,
+        "membrane_dry_density": 2000.0,
+        "membrane_equivalent_weight": 1.1,
+        "membrane_diffusivity": 2e-10,
+        "membrane_conductivity_model": "local_hydration",
+        "latent_heat": 2330000.0,
+        "thermoneutral_voltage": 1.48,
+        "mesh": "fine",
+        "linear_solver": "iterative",
+        "iterations": 3000,
+        "minimum_iterations": 60,
+        "processes": 1,
+        "liquid_pseudo_time": 5.0,
+        "velocity_relaxation": 0.5,
+        "momentum_interpolation_model": "physical_diagonal",
+        "scalar_relaxation": 0.3,
+        "field_tolerance": 1e-05,
+        "voltage_ramp_iterations": 80,
+        "write_interval": 100,
+        "balance_tolerance": 0.001
+      },
+      "pressure_field": "Gas mechanical pressure p in Pa, gauge zero at outlets.",
+      "materials": {
+        "cathode_plate": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        },
+        "cathode_channel": {
+          "min_Pa": 0.043697232900069,
+          "volume_mean_Pa": 2.273189168637435,
+          "max_Pa": 4.8669801902833,
+          "range_Pa": 4.823282957383231,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.00020833333333333497,
+            0.0014687500000000002,
+            0.0014687500000000002
+          ],
+          "min_pressure_location_m": [
+            0.019791666666666496,
+            0.0005312499999999999,
+            0.0014687500000000002
+          ],
+          "max_speed_m_s": 0.846019154102302,
+          "max_speed_location_m": [
+            0.007708333333333349,
+            0.0009687500000000002,
+            0.0009687500000000002
+          ]
+        },
+        "cathode_gdl": {
+          "min_Pa": -0.21957680932981,
+          "volume_mean_Pa": 2.4362444123860088,
+          "max_Pa": 5.8124287384036,
+          "range_Pa": 6.0320055477334105,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.000208333333333335,
+            0.0019374999999999998,
+            0.0017879296466064
+          ],
+          "min_pressure_location_m": [
+            0.0197916666666665,
+            0.0019375,
+            0.0015271582951355998
+          ],
+          "max_speed_m_s": 0.0036722311266629785,
+          "max_speed_location_m": [
+            0.0006250000000000001,
+            0.0014687500000000004,
+            0.0015271582951356002
+          ]
+        },
+        "cathode_cl": {
+          "min_Pa": -0.25743665947719,
+          "volume_mean_Pa": 3.5740617088299187,
+          "max_Pa": 8.6830714485308,
+          "range_Pa": 8.94050810800799,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.000208333333333335,
+            0.0012812499999999998,
+            0.0018112874999999997
+          ],
+          "min_pressure_location_m": [
+            0.0197916666666665,
+            6.25e-05,
+            0.0018112875
+          ],
+          "max_speed_m_s": 0.0023601349289739527,
+          "max_speed_location_m": [
+            0.000208333333333335,
+            0.0009687500000000001,
+            0.0018016125000000003
+          ]
+        },
+        "membrane": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        },
+        "anode_cl": {
+          "min_Pa": -3.7746636790649,
+          "volume_mean_Pa": -1.6175230739402704,
+          "max_Pa": -0.37265903977546,
+          "range_Pa": 3.4020046392894403,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.004791666666666651,
+            0.0010312499999999998,
+            0.0019321874999999999
+          ],
+          "min_pressure_location_m": [
+            0.000208333333333335,
+            6.25e-05,
+            0.0019225124999999999
+          ],
+          "max_speed_m_s": 0.0035399016801640182,
+          "max_speed_location_m": [
+            0.00020833333333333497,
+            0.0009687500000000001,
+            0.0019321874999999999
+          ]
+        },
+        "anode_gdl": {
+          "min_Pa": -0.95082212290847,
+          "volume_mean_Pa": -0.251690148318168,
+          "max_Pa": 0.60355825848901,
+          "range_Pa": 1.55438038139748,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.000208333333333335,
+            0.0009687499999999999,
+            0.0022066417048644
+          ],
+          "min_pressure_location_m": [
+            0.00020833333333333497,
+            0.0019374999999999998,
+            0.0019458703533935997
+          ],
+          "max_speed_m_s": 0.01333830038542792,
+          "max_speed_location_m": [
+            0.000208333333333335,
+            0.0014687500000000004,
+            0.0022066417048644
+          ]
+        },
+        "anode_channel": {
+          "min_Pa": 0.00099567814084844,
+          "volume_mean_Pa": 0.2843069183411211,
+          "max_Pa": 0.68583128049508,
+          "range_Pa": 0.6848356023542316,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.00020833333333333497,
+            0.0014687500000000002,
+            0.00320255
+          ],
+          "min_pressure_location_m": [
+            0.0197916666666665,
+            0.0005312499999999999,
+            0.0022650500000000002
+          ],
+          "max_speed_m_s": 0.3069636052780559,
+          "max_speed_location_m": [
+            0.0027083333333333503,
+            0.0009687499999999999,
+            0.00270255
+          ]
+        },
+        "anode_plate": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        }
+      },
+      "ports": {
+        "cathodeInlet": {
+          "min_Pa": 4.4180421862859,
+          "area_mean_Pa": 4.96643699201517,
+          "max_Pa": 6.8353075868451,
+          "area_m2": 1.0000000000000002e-06
+        },
+        "cathodeOutlet": {
+          "min_Pa": 0.0,
+          "area_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "area_m2": 1.0000000000000002e-06
+        },
+        "anodeInlet": {
+          "min_Pa": 0.59792034658875,
+          "area_mean_Pa": 0.7104742072615718,
+          "max_Pa": 1.0839821875723,
+          "area_m2": 1.0000000000000002e-06
+        },
+        "anodeOutlet": {
+          "min_Pa": 0.0,
+          "area_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "area_m2": 1.0000000000000002e-06
+        }
+      },
+      "physical_gas_aggregates": {
+        "cathode": {
+          "internal_min_Pa": -0.25743665947719,
+          "internal_max_Pa": 8.6830714485308,
+          "internal_range_Pa": 8.94050810800799,
+          "with_port_min_Pa": -0.25743665947719,
+          "with_port_max_Pa": 8.6830714485308,
+          "with_port_range_Pa": 8.94050810800799
+        },
+        "anode": {
+          "internal_min_Pa": -3.7746636790649,
+          "internal_max_Pa": 0.68583128049508,
+          "internal_range_Pa": 4.4604949595599805,
+          "with_port_min_Pa": -3.7746636790649,
+          "with_port_max_Pa": 1.0839821875723,
+          "with_port_range_Pa": 4.8586458666372
+        },
+        "both": {
+          "internal_min_Pa": -3.7746636790649,
+          "internal_max_Pa": 8.6830714485308,
+          "internal_range_Pa": 12.4577351275957,
+          "with_port_min_Pa": -3.7746636790649,
+          "with_port_max_Pa": 8.6830714485308,
+          "with_port_range_Pa": 12.4577351275957
+        }
+      },
+      "axial_channel_planes_file": "default-CFC-fine-pressure-planes.csv",
+      "cathode_port_area_mean_drop_Pa": 4.96643699201517,
+      "final_history": {
+        "iteration": 411.0,
+        "voltage_V": 0.4,
+        "current_anode_A": 0.36591740457398,
+        "current_cathode_A": 0.36591740457634,
+        "net_power_W": 0.14636497011332,
+        "pumping_power_W": 1.9917172188412e-06,
+        "pressure_drop_Pa": 4.9664369920152,
+        "inlet_flow_m3_s": 4.0103543486879e-07,
+        "field_change": 8.6797860336202e-06,
+        "gas_balance": 7.3617916837297e-11,
+        "species_balance": 2.4377458629293e-05,
+        "liquid_balance": 1.9527997062718e-06,
+        "membrane_balance": 1.6238790728186e-05,
+        "charge_residual": 3.9110054145105e-11,
+        "momentum_residual": 7.6042000083613e-09,
+        "energy_balance": 7.3623530750364e-07,
+        "min_T": 343.14000394879,
+        "max_T": 347.92866643611,
+        "min_s": 0.0,
+        "max_s": 0.062150121051336,
+        "min_lambda": 0.0,
+        "max_lambda": 16.908732462475,
+        "min_yr": 0.0011824239147888,
+        "min_yw": 0.23719194893653,
+        "max_species_sum": 1.0
+      },
+      "port_drop_matches_history": true,
+      "input_sha256": {
+        "case.json": "6fcd8836194cc2bf6c49096d2e604b4e1ddc108ee60449679fcc6043cc755b7c",
+        "design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+        "411/p": "54c7f45ba47443a29b219a185c9c83ab6a00607c5dbc0defada5a4a311fa1ced",
+        "411/U": "b303278928b1b2b28402eee2a0245c3f8d00a0bddd9242d58cf7e3f0bf6c96b3",
+        "postProcessing/p011/status.json": "490ed8da34107861f748d0297487c59c5fcb590c42592ac539459c417a1b0730",
+        "postProcessing/p011/history.csv": "918ebf8d4def642e4e491751bb8e64830e62c743e228da76d04f2c24c6bad9f5",
+        "constant/polyMesh/points": "8ba364dc7eb1c87b597e315b11283f553c7c7243f1e0c2f807ab304d71459016",
+        "constant/polyMesh/faces": "4198924c77f1fd9156fe99a2bbf23e15f2505ecaae3edad26ecdb51095044d16",
+        "constant/polyMesh/owner": "3c799fef6371c3ec251086d9995b1fc1cabae89782164400d3130ff211525c89",
+        "constant/polyMesh/neighbour": "d83950692d47451290ed7c4675caea2840f07a592184b19e1d06d356b5c8a98a",
+        "constant/polyMesh/boundary": "76774d7e7555295441cffbd9c1e081b077516906d1f44e362e5c579fc95990c1"
+      }
+    },
+    {
+      "label": "default-IGA-coarse",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-corrected-v8-20261204/default-IGA-coarse/P011-aef733b48e0f486b8acc2cb151b2ee68",
+      "iteration": 367,
+      "model_revision": "tapered-pemfc-two-phase-v8",
+      "recorded_config": {
+        "temperature_K": 343.14,
+        "humidity_percent": 100.0,
+        "cathode_stoichiometry": 2.0,
+        "anode_stoichiometry": 2.0,
+        "gdl_porosity": 0.4,
+        "permeability_gdl": 1.76e-11,
+        "electronic_conductivity_gdl": 1250.0,
+        "exchange_current_anode": 10500000000.0,
+        "exchange_current_cathode": 100.0,
+        "reference_concentration": 40.88,
+        "hydrogen_diffusivity": 0.0001111,
+        "nitrogen_water_diffusivity": 3.107e-05,
+        "oxygen_water_diffusivity": 3.405e-05,
+        "oxygen_nitrogen_diffusivity": 2.897e-05,
+        "outlet_pressure": 101325.0,
+        "cell_voltage": 0.4,
+        "objective_scale": 100000.0,
+        "reference_current_density": 10000.0,
+        "open_circuit_voltage": 1.18,
+        "plate_thickness_mm": 0.5,
+        "cl_porosity": 0.3,
+        "ionomer_fraction": 0.3,
+        "permeability_cl": 1e-13,
+        "porous_mobility_model": "darcy_superficial",
+        "electronic_conductivity_cl": 1250.0,
+        "electronic_conductivity_bp": 20000.0,
+        "kinetic_reference_temperature": 343.14,
+        "diffusion_reference_temperature": 343.14,
+        "activation_energy_anode": 0.0,
+        "activation_energy_cathode": 0.0,
+        "transfer_coefficient": 1.0,
+        "anode_oxidation_transfer_coefficient": 1.0,
+        "anode_reduction_transfer_coefficient": 1.0,
+        "cathode_oxidation_transfer_coefficient": 1.0,
+        "cathode_reduction_transfer_coefficient": 1.0,
+        "concentration_exponent": 1.0,
+        "anode_reference_concentration": 40.88,
+        "cathode_reference_concentration": 40.88,
+        "anode_concentration_exponent": 0.5,
+        "cathode_concentration_exponent": 1.0,
+        "air_viscosity": 2e-05,
+        "hydrogen_viscosity": 9.6e-06,
+        "liquid_density": 978.0,
+        "liquid_viscosity": 0.000404,
+        "liquid_conductivity": 0.65,
+        "surface_tension": 0.0644,
+        "contact_angle_deg": 110.0,
+        "channel_liquid_dispersion": 1e-05,
+        "phase_change_rate": 100.0,
+        "sorption_rate": 10.0,
+        "membrane_dry_density": 2000.0,
+        "membrane_equivalent_weight": 1.1,
+        "membrane_diffusivity": 2e-10,
+        "membrane_conductivity_model": "local_hydration",
+        "latent_heat": 2330000.0,
+        "thermoneutral_voltage": 1.48,
+        "mesh": "coarse",
+        "linear_solver": "iterative",
+        "iterations": 3000,
+        "minimum_iterations": 60,
+        "processes": 1,
+        "liquid_pseudo_time": 5.0,
+        "velocity_relaxation": 0.5,
+        "momentum_interpolation_model": "physical_diagonal",
+        "scalar_relaxation": 0.3,
+        "field_tolerance": 1e-05,
+        "voltage_ramp_iterations": 80,
+        "write_interval": 100,
+        "balance_tolerance": 0.001
+      },
+      "pressure_field": "Gas mechanical pressure p in Pa, gauge zero at outlets.",
+      "materials": {
+        "cathode_plate": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        },
+        "cathode_channel": {
+          "min_Pa": 0.15349442282617,
+          "volume_mean_Pa": 2.9240569011621753,
+          "max_Pa": 5.7010970412061,
+          "range_Pa": 5.54760261837993,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0005001478437719101,
+            0.0015845337277453505,
+            0.000550124804065462
+          ],
+          "min_pressure_location_m": [
+            0.01949985215622807,
+            0.0017021537722546496,
+            0.0012134672713072674
+          ],
+          "max_speed_m_s": 0.7625716621979987,
+          "max_speed_location_m": [
+            0.007500038603469404,
+            0.0009103046533600567,
+            0.0008570594598820988
+          ]
+        },
+        "cathode_gdl": {
+          "min_Pa": 0.18220535071772,
+          "volume_mean_Pa": 3.1539413493369715,
+          "max_Pa": 6.6287923284823,
+          "range_Pa": 6.4465869777645795,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0004987364475062686,
+            0.00010893410914766261,
+            0.001528714447315556
+          ],
+          "min_pressure_location_m": [
+            0.019500755460429526,
+            0.00031682298407714315,
+            0.0013057065976729422
+          ],
+          "max_speed_m_s": 0.002566123828530937,
+          "max_speed_location_m": [
+            0.0005009076433061848,
+            0.0004329473900679859,
+            0.0013056507692224045
+          ]
+        },
+        "cathode_cl": {
+          "min_Pa": 1.0227152756215,
+          "volume_mean_Pa": 4.521481856019098,
+          "max_Pa": 9.1097760179142,
+          "range_Pa": 8.0870607422927,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0004987824543629801,
+            0.00011207108054660758,
+            0.0015621233524943394
+          ],
+          "min_pressure_location_m": [
+            0.019500806677510873,
+            0.0009151299174852643,
+            0.0015556683678766606
+          ],
+          "max_speed_m_s": 0.0014234507672624922,
+          "max_speed_location_m": [
+            0.0005009882283063602,
+            0.0010692693394352742,
+            0.0015556680978880638
+          ]
+        },
+        "membrane": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        },
+        "anode_cl": {
+          "min_Pa": -3.7699625757585,
+          "volume_mean_Pa": -1.7970396056597433,
+          "max_Pa": -0.67671508568379,
+          "range_Pa": 3.09324749007471,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.012500909613775686,
+            0.0009271754631902466,
+            0.001683018093396269
+          ],
+          "min_pressure_location_m": [
+            0.0004989215414785633,
+            0.00012281752380883067,
+            0.001676573098315962
+          ],
+          "max_speed_m_s": 0.0026856694268265393,
+          "max_speed_location_m": [
+            0.0005010465582393847,
+            0.0010632903477377678,
+            0.0016830178758982395
+          ]
+        },
+        "anode_gdl": {
+          "min_Pa": -1.3037244811514,
+          "volume_mean_Pa": -0.4229180947806675,
+          "max_Pa": 0.48465612157929,
+          "range_Pa": 1.7883806027306899,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0005011999855290298,
+            0.0009483806143731645,
+            0.0019316044427741138
+          ],
+          "min_pressure_location_m": [
+            0.0004989578335028577,
+            0.0001259827232966082,
+            0.0017102824031576054
+          ],
+          "max_speed_m_s": 0.010487522995605418,
+          "max_speed_location_m": [
+            0.0005012087107794405,
+            0.0006386642551327147,
+            0.0019316044411900569
+          ]
+        },
+        "anode_channel": {
+          "min_Pa": 0.0079632479787688,
+          "volume_mean_Pa": 0.27564783879947785,
+          "max_Pa": 0.63950112552344,
+          "range_Pa": 0.6315378775446712,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.000500274201310597,
+            0.001343373278567959,
+            0.003182757691430522
+          ],
+          "min_pressure_location_m": [
+            0.019499725798689457,
+            0.001440626721432042,
+            0.002048406957208194
+          ],
+          "max_speed_m_s": 0.27818245335866165,
+          "max_speed_location_m": [
+            0.003500186064735826,
+            0.001051247011059838,
+            0.0025251586043720173
+          ]
+        },
+        "anode_plate": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        }
+      },
+      "ports": {
+        "cathodeInlet": {
+          "min_Pa": 5.3745131207557,
+          "area_mean_Pa": 5.945240815605384,
+          "max_Pa": 7.0162469934915,
+          "area_m2": 9.999999999999451e-07
+        },
+        "cathodeOutlet": {
+          "min_Pa": 0.0,
+          "area_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "area_m2": 9.999999999999311e-07
+        },
+        "anodeInlet": {
+          "min_Pa": 0.58007382028836,
+          "area_mean_Pa": 0.6901829286609511,
+          "max_Pa": 0.89514343574715,
+          "area_m2": 1.0000000000000074e-06
+        },
+        "anodeOutlet": {
+          "min_Pa": 0.0,
+          "area_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "area_m2": 1.0000000000000285e-06
+        }
+      },
+      "physical_gas_aggregates": {
+        "cathode": {
+          "internal_min_Pa": 0.15349442282617,
+          "internal_max_Pa": 9.1097760179142,
+          "internal_range_Pa": 8.95628159508803,
+          "with_port_min_Pa": 0.0,
+          "with_port_max_Pa": 9.1097760179142,
+          "with_port_range_Pa": 9.1097760179142
+        },
+        "anode": {
+          "internal_min_Pa": -3.7699625757585,
+          "internal_max_Pa": 0.63950112552344,
+          "internal_range_Pa": 4.40946370128194,
+          "with_port_min_Pa": -3.7699625757585,
+          "with_port_max_Pa": 0.89514343574715,
+          "with_port_range_Pa": 4.66510601150565
+        },
+        "both": {
+          "internal_min_Pa": -3.7699625757585,
+          "internal_max_Pa": 9.1097760179142,
+          "internal_range_Pa": 12.8797385936727,
+          "with_port_min_Pa": -3.7699625757585,
+          "with_port_max_Pa": 9.1097760179142,
+          "with_port_range_Pa": 12.8797385936727
+        }
+      },
+      "axial_channel_planes_file": "default-IGA-coarse-pressure-planes.csv",
+      "cathode_port_area_mean_drop_Pa": 5.945240815605384,
+      "final_history": {
+        "iteration": 367.0,
+        "voltage_V": 0.4,
+        "current_anode_A": 0.35818826645386,
+        "current_cathode_A": 0.35818826645411,
+        "net_power_W": 0.14327292232941,
+        "pumping_power_W": 2.384252235886e-06,
+        "pressure_drop_Pa": 5.9452408156054,
+        "inlet_flow_m3_s": 4.0103543486879e-07,
+        "field_change": 8.584817012294e-06,
+        "gas_balance": 4.518866721145e-10,
+        "species_balance": 3.1996779806931e-05,
+        "liquid_balance": 3.2897174756001e-06,
+        "membrane_balance": 1.6605020572422e-05,
+        "charge_residual": 6.8132252393872e-12,
+        "momentum_residual": 1.5128392072137e-08,
+        "energy_balance": 1.26610250218e-06,
+        "min_T": 343.14002664629,
+        "max_T": 348.32139454744,
+        "min_s": 0.0,
+        "max_s": 0.04712396304451,
+        "min_lambda": 0.0,
+        "max_lambda": 16.511802115666,
+        "min_yr": 0.033483489849268,
+        "min_yw": 0.23332018212631,
+        "max_species_sum": 1.0
+      },
+      "port_drop_matches_history": true,
+      "input_sha256": {
+        "case.json": "72fa2174877b6913ee9bbd33f1ecc8e77fee4aae00fe10037ff4d0a585e188a1",
+        "design.json": "2115f44a9598df581cc964a8fb780680449ab65666bc07f7dc37c3569c550cfb",
+        "367/p": "43810fe557259c39a9d08fd14b076d765edd022fce8434ab466b772bd312b493",
+        "367/U": "a56814764b463b566caa40428e3a97948e2dc9c56f90e73f5b794365a721de66",
+        "postProcessing/p011/status.json": "b7b587760fada4e4cb0b1b3c6f6816100a6fa0cbe718c0ce21e4c90771ac5b79",
+        "postProcessing/p011/history.csv": "f5ce4c53eb4c55d5d4755370e7f7e0e6b67912cfd63b4ccc6140c3290696ace4",
+        "constant/polyMesh/points": "a5163ea2b4e0c37f453f0c636e34d4cd79fa68b8b227db0ec13f0fa1c4affee8",
+        "constant/polyMesh/faces": "c1fe0d0de287b33b13ad8bc06e2a5e02c2c8cd3cb5b050abacd6dfb21fc72e5c",
+        "constant/polyMesh/owner": "e9ec18afd01140f049151da90289f74a1257063cc05c821c2b1c60951b7a55d2",
+        "constant/polyMesh/neighbour": "23fa1e98c480f970961ec8573a2f1a794a6413f26024946376163c097edf321c",
+        "constant/polyMesh/boundary": "4e82d2e7d00510f9e3e226923e359778b845c8c50a3a2a2d39630038e029005d"
+      }
+    },
+    {
+      "label": "default-IGA-medium",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-corrected-v8-20261204/default-IGA-medium/P011-ed84aebbd72047f7aa908bae178206a8",
+      "iteration": 357,
+      "model_revision": "tapered-pemfc-two-phase-v8",
+      "recorded_config": {
+        "temperature_K": 343.14,
+        "humidity_percent": 100.0,
+        "cathode_stoichiometry": 2.0,
+        "anode_stoichiometry": 2.0,
+        "gdl_porosity": 0.4,
+        "permeability_gdl": 1.76e-11,
+        "electronic_conductivity_gdl": 1250.0,
+        "exchange_current_anode": 10500000000.0,
+        "exchange_current_cathode": 100.0,
+        "reference_concentration": 40.88,
+        "hydrogen_diffusivity": 0.0001111,
+        "nitrogen_water_diffusivity": 3.107e-05,
+        "oxygen_water_diffusivity": 3.405e-05,
+        "oxygen_nitrogen_diffusivity": 2.897e-05,
+        "outlet_pressure": 101325.0,
+        "cell_voltage": 0.4,
+        "objective_scale": 100000.0,
+        "reference_current_density": 10000.0,
+        "open_circuit_voltage": 1.18,
+        "plate_thickness_mm": 0.5,
+        "cl_porosity": 0.3,
+        "ionomer_fraction": 0.3,
+        "permeability_cl": 1e-13,
+        "porous_mobility_model": "darcy_superficial",
+        "electronic_conductivity_cl": 1250.0,
+        "electronic_conductivity_bp": 20000.0,
+        "kinetic_reference_temperature": 343.14,
+        "diffusion_reference_temperature": 343.14,
+        "activation_energy_anode": 0.0,
+        "activation_energy_cathode": 0.0,
+        "transfer_coefficient": 1.0,
+        "anode_oxidation_transfer_coefficient": 1.0,
+        "anode_reduction_transfer_coefficient": 1.0,
+        "cathode_oxidation_transfer_coefficient": 1.0,
+        "cathode_reduction_transfer_coefficient": 1.0,
+        "concentration_exponent": 1.0,
+        "anode_reference_concentration": 40.88,
+        "cathode_reference_concentration": 40.88,
+        "anode_concentration_exponent": 0.5,
+        "cathode_concentration_exponent": 1.0,
+        "air_viscosity": 2e-05,
+        "hydrogen_viscosity": 9.6e-06,
+        "liquid_density": 978.0,
+        "liquid_viscosity": 0.000404,
+        "liquid_conductivity": 0.65,
+        "surface_tension": 0.0644,
+        "contact_angle_deg": 110.0,
+        "channel_liquid_dispersion": 1e-05,
+        "phase_change_rate": 100.0,
+        "sorption_rate": 10.0,
+        "membrane_dry_density": 2000.0,
+        "membrane_equivalent_weight": 1.1,
+        "membrane_diffusivity": 2e-10,
+        "membrane_conductivity_model": "local_hydration",
+        "latent_heat": 2330000.0,
+        "thermoneutral_voltage": 1.48,
+        "mesh": "medium",
+        "linear_solver": "iterative",
+        "iterations": 3000,
+        "minimum_iterations": 60,
+        "processes": 1,
+        "liquid_pseudo_time": 5.0,
+        "velocity_relaxation": 0.5,
+        "momentum_interpolation_model": "physical_diagonal",
+        "scalar_relaxation": 0.3,
+        "field_tolerance": 1e-05,
+        "voltage_ramp_iterations": 80,
+        "write_interval": 100,
+        "balance_tolerance": 0.001
+      },
+      "pressure_field": "Gas mechanical pressure p in Pa, gauge zero at outlets.",
+      "materials": {
+        "cathode_plate": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        },
+        "cathode_channel": {
+          "min_Pa": 0.097666534985594,
+          "volume_mean_Pa": 3.0182888263098984,
+          "max_Pa": 6.0202497623824,
+          "range_Pa": 5.922583227396806,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.00031255891081577295,
+            0.0016111520747695114,
+            0.0005333302972860652
+          ],
+          "min_pressure_location_m": [
+            0.019687441089184098,
+            0.0017368062585638127,
+            0.0010709086681195154
+          ],
+          "max_speed_m_s": 0.7937503456579298,
+          "max_speed_location_m": [
+            0.0071875169669451565,
+            0.0010596126402117533,
+            0.0008705852905719465
+          ]
+        },
+        "cathode_gdl": {
+          "min_Pa": 0.11889297871023,
+          "volume_mean_Pa": 3.254454390882088,
+          "max_Pa": 6.9687856860617,
+          "range_Pa": 6.84989270735147,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.00031201176199028923,
+            0.0019266860761200948,
+            0.0015364743080811547
+          ],
+          "min_pressure_location_m": [
+            0.019687792251318788,
+            0.0015918754859545275,
+            0.0012883208295540421
+          ],
+          "max_speed_m_s": 0.003120894592064504,
+          "max_speed_location_m": [
+            0.0009378511203085194,
+            0.001602839899663911,
+            0.0012882966209469494
+          ]
+        },
+        "cathode_cl": {
+          "min_Pa": 0.84350844063792,
+          "volume_mean_Pa": 4.507218071811859,
+          "max_Pa": 9.4392789562666,
+          "range_Pa": 8.59577051562868,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0003128883195580071,
+            0.0008624763440452348,
+            0.0015631943965185198
+          ],
+          "min_pressure_location_m": [
+            0.01968781432698149,
+            0.0009432810997791563,
+            0.0015545945248960072
+          ],
+          "max_speed_m_s": 0.0019232139820060722,
+          "max_speed_location_m": [
+            0.00031288662231690603,
+            0.0009538898290438975,
+            0.0015545944026501756
+          ]
+        },
+        "membrane": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        },
+        "anode_cl": {
+          "min_Pa": -4.125994223775,
+          "volume_mean_Pa": -1.8248933035916968,
+          "max_Pa": -0.51748170323558,
+          "range_Pa": 3.6085125205394197,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.009062869235176546,
+            0.0010466936473967996,
+            0.0016840943755409273
+          ],
+          "min_pressure_location_m": [
+            0.00031207894888310103,
+            8.200929021325517e-05,
+            0.001675496622881842
+          ],
+          "max_speed_m_s": 0.0031507417925751152,
+          "max_speed_location_m": [
+            0.00031290990014257283,
+            0.0009579397517419845,
+            0.001684094302022504
+          ]
+        },
+        "anode_gdl": {
+          "min_Pa": -1.3572412717445,
+          "volume_mean_Pa": -0.415379033510245,
+          "max_Pa": 0.55976446003254,
+          "range_Pa": 1.91700573177704,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0003129752523667764,
+            0.0009662475262145007,
+            0.001949743011607298
+          ],
+          "min_pressure_location_m": [
+            0.00031209028598750066,
+            8.368912459026347e-05,
+            0.001702353931553531
+          ],
+          "max_speed_m_s": 0.013428394908146356,
+          "max_speed_location_m": [
+            0.00031297902928854074,
+            0.0006287227677024821,
+            0.001949743010815782
+          ]
+        },
+        "anode_channel": {
+          "min_Pa": 0.0031149538139311,
+          "volume_mean_Pa": 0.27793621312635775,
+          "max_Pa": 0.67351331817265,
+          "range_Pa": 0.6703983643587189,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0003126092910295957,
+            0.0006412819660101888,
+            0.0032120133342315523
+          ],
+          "min_pressure_location_m": [
+            0.019687390708970465,
+            0.000537384700656481,
+            0.0020275705200478848
+          ],
+          "max_speed_m_s": 0.2908500640901099,
+          "max_speed_location_m": [
+            0.0028125804984083357,
+            0.0010338294663263241,
+            0.002555493748351119
+          ]
+        },
+        "anode_plate": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        }
+      },
+      "ports": {
+        "cathodeInlet": {
+          "min_Pa": 5.5867311720183,
+          "area_mean_Pa": 6.216189926708832,
+          "max_Pa": 7.918164587925,
+          "area_m2": 9.999999999999451e-07
+        },
+        "cathodeOutlet": {
+          "min_Pa": 0.0,
+          "area_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "area_m2": 9.999999999999311e-07
+        },
+        "anodeInlet": {
+          "min_Pa": 0.59197201108291,
+          "area_mean_Pa": 0.7151510485401414,
+          "max_Pa": 1.0430038481362,
+          "area_m2": 1.000000000000007e-06
+        },
+        "anodeOutlet": {
+          "min_Pa": 0.0,
+          "area_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "area_m2": 1.0000000000000288e-06
+        }
+      },
+      "physical_gas_aggregates": {
+        "cathode": {
+          "internal_min_Pa": 0.097666534985594,
+          "internal_max_Pa": 9.4392789562666,
+          "internal_range_Pa": 9.341612421281006,
+          "with_port_min_Pa": 0.0,
+          "with_port_max_Pa": 9.4392789562666,
+          "with_port_range_Pa": 9.4392789562666
+        },
+        "anode": {
+          "internal_min_Pa": -4.125994223775,
+          "internal_max_Pa": 0.67351331817265,
+          "internal_range_Pa": 4.79950754194765,
+          "with_port_min_Pa": -4.125994223775,
+          "with_port_max_Pa": 1.0430038481362,
+          "with_port_range_Pa": 5.1689980719112
+        },
+        "both": {
+          "internal_min_Pa": -4.125994223775,
+          "internal_max_Pa": 9.4392789562666,
+          "internal_range_Pa": 13.5652731800416,
+          "with_port_min_Pa": -4.125994223775,
+          "with_port_max_Pa": 9.4392789562666,
+          "with_port_range_Pa": 13.5652731800416
+        }
+      },
+      "axial_channel_planes_file": "default-IGA-medium-pressure-planes.csv",
+      "cathode_port_area_mean_drop_Pa": 6.216189926708832,
+      "final_history": {
+        "iteration": 357.0,
+        "voltage_V": 0.4,
+        "current_anode_A": 0.37613797732777,
+        "current_cathode_A": 0.3761379773284,
+        "net_power_W": 0.15045269801893,
+        "pumping_power_W": 2.4929124304846e-06,
+        "pressure_drop_Pa": 6.2161899267088,
+        "inlet_flow_m3_s": 4.0103543486879e-07,
+        "field_change": 8.5879471688669e-06,
+        "gas_balance": 8.2695693615991e-10,
+        "species_balance": 4.5380031409756e-05,
+        "liquid_balance": 4.5461281495122e-06,
+        "membrane_balance": 2.3801815820412e-05,
+        "charge_residual": 1.6636168288953e-11,
+        "momentum_residual": 2.3715558782523e-08,
+        "energy_balance": 1.9325123228122e-06,
+        "min_T": 343.14000820642,
+        "max_T": 348.47698346199,
+        "min_s": 0.0,
+        "max_s": 0.048556542107477,
+        "min_lambda": 0.0,
+        "max_lambda": 16.738560758039,
+        "min_yr": 0.029707654330734,
+        "min_yw": 0.23288619636363,
+        "max_species_sum": 1.0
+      },
+      "port_drop_matches_history": true,
+      "input_sha256": {
+        "case.json": "0d6acc8ff18da539d03587fb40f1ca389adc750e1cc4af13ea11b7bda72fde75",
+        "design.json": "2115f44a9598df581cc964a8fb780680449ab65666bc07f7dc37c3569c550cfb",
+        "357/p": "b30742237d713716f1e3f61ddd7f4eacd130a6bdf7fe465d3178a273ca3b1106",
+        "357/U": "305dca3e600865b23bed919e1434a965d4a5bab5c3e8c264b455173f24c66883",
+        "postProcessing/p011/status.json": "d9577161958468c78ad09b6236b59d6d293e40ff17526ba624ee38b6cc720d96",
+        "postProcessing/p011/history.csv": "0445ad823d4c45157deff8fab4bbb0490084225c4e24249b96eb0dc270e86ba2",
+        "constant/polyMesh/points": "8c67d5af68da666f36d5b8cd19fcf3a0a92b2ae8bd32f922fa000dca95222691",
+        "constant/polyMesh/faces": "31145fab4ecdc61a8bce4eaaa34fdba274e87d100aed9ec3901df4f5c2f46962",
+        "constant/polyMesh/owner": "22eaaab9e4cfba5d0a62ce7aec40d7f89d335c26cd18fbddfe5c13170e38d7be",
+        "constant/polyMesh/neighbour": "743ab8a0f9409c948587461a4dd459b639e53e538a77aebb77c329d495466208",
+        "constant/polyMesh/boundary": "441e4163511b236185d524bd7f3c0aea7b4de934ef62f72d621a6ab6375c4d81"
+      }
+    },
+    {
+      "label": "default-IGA-fine",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-corrected-v8-20261204/default-IGA-fine/P011-fe38a648d4844b61989f537a5d17137a",
+      "iteration": 361,
+      "model_revision": "tapered-pemfc-two-phase-v8",
+      "recorded_config": {
+        "temperature_K": 343.14,
+        "humidity_percent": 100.0,
+        "cathode_stoichiometry": 2.0,
+        "anode_stoichiometry": 2.0,
+        "gdl_porosity": 0.4,
+        "permeability_gdl": 1.76e-11,
+        "electronic_conductivity_gdl": 1250.0,
+        "exchange_current_anode": 10500000000.0,
+        "exchange_current_cathode": 100.0,
+        "reference_concentration": 40.88,
+        "hydrogen_diffusivity": 0.0001111,
+        "nitrogen_water_diffusivity": 3.107e-05,
+        "oxygen_water_diffusivity": 3.405e-05,
+        "oxygen_nitrogen_diffusivity": 2.897e-05,
+        "outlet_pressure": 101325.0,
+        "cell_voltage": 0.4,
+        "objective_scale": 100000.0,
+        "reference_current_density": 10000.0,
+        "open_circuit_voltage": 1.18,
+        "plate_thickness_mm": 0.5,
+        "cl_porosity": 0.3,
+        "ionomer_fraction": 0.3,
+        "permeability_cl": 1e-13,
+        "porous_mobility_model": "darcy_superficial",
+        "electronic_conductivity_cl": 1250.0,
+        "electronic_conductivity_bp": 20000.0,
+        "kinetic_reference_temperature": 343.14,
+        "diffusion_reference_temperature": 343.14,
+        "activation_energy_anode": 0.0,
+        "activation_energy_cathode": 0.0,
+        "transfer_coefficient": 1.0,
+        "anode_oxidation_transfer_coefficient": 1.0,
+        "anode_reduction_transfer_coefficient": 1.0,
+        "cathode_oxidation_transfer_coefficient": 1.0,
+        "cathode_reduction_transfer_coefficient": 1.0,
+        "concentration_exponent": 1.0,
+        "anode_reference_concentration": 40.88,
+        "cathode_reference_concentration": 40.88,
+        "anode_concentration_exponent": 0.5,
+        "cathode_concentration_exponent": 1.0,
+        "air_viscosity": 2e-05,
+        "hydrogen_viscosity": 9.6e-06,
+        "liquid_density": 978.0,
+        "liquid_viscosity": 0.000404,
+        "liquid_conductivity": 0.65,
+        "surface_tension": 0.0644,
+        "contact_angle_deg": 110.0,
+        "channel_liquid_dispersion": 1e-05,
+        "phase_change_rate": 100.0,
+        "sorption_rate": 10.0,
+        "membrane_dry_density": 2000.0,
+        "membrane_equivalent_weight": 1.1,
+        "membrane_diffusivity": 2e-10,
+        "membrane_conductivity_model": "local_hydration",
+        "latent_heat": 2330000.0,
+        "thermoneutral_voltage": 1.48,
+        "mesh": "fine",
+        "linear_solver": "iterative",
+        "iterations": 3000,
+        "minimum_iterations": 60,
+        "processes": 1,
+        "liquid_pseudo_time": 5.0,
+        "velocity_relaxation": 0.5,
+        "momentum_interpolation_model": "physical_diagonal",
+        "scalar_relaxation": 0.3,
+        "field_tolerance": 1e-05,
+        "voltage_ramp_iterations": 80,
+        "write_interval": 100,
+        "balance_tolerance": 0.001
+      },
+      "pressure_field": "Gas mechanical pressure p in Pa, gauge zero at outlets.",
+      "materials": {
+        "cathode_plate": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        },
+        "cathode_channel": {
+          "min_Pa": 0.064934190126644,
+          "volume_mean_Pa": 3.0522164283584843,
+          "max_Pa": 6.1805484225599,
+          "range_Pa": 6.115614232433256,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.00020835980242324642,
+            0.0016243507615020104,
+            0.0005248471103220173
+          ],
+          "min_pressure_location_m": [
+            0.019791640197576642,
+            0.0017542429884979899,
+            0.0010387279633833942
+          ],
+          "max_speed_m_s": 0.8063223943517149,
+          "max_speed_location_m": [
+            0.006875008380165108,
+            0.0009554287072318957,
+            0.0008768322079595704
+          ]
+        },
+        "cathode_gdl": {
+          "min_Pa": 0.081991617793448,
+          "volume_mean_Pa": 3.291153922421351,
+          "max_Pa": 7.100791230044,
+          "range_Pa": 7.018799612250552,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.00020811757209362094,
+            0.0019447439984034704,
+            0.0015404163063111292
+          ],
+          "min_pressure_location_m": [
+            0.019791796312937534,
+            0.001644721421595306,
+            0.0012794773815429502
+          ],
+          "max_speed_m_s": 0.0036657308282935326,
+          "max_speed_location_m": [
+            0.0006251561724159841,
+            0.0003824036262754992,
+            0.0012794634776477436
+          ]
+        },
+        "cathode_cl": {
+          "min_Pa": 0.75313538201138,
+          "volume_mean_Pa": 4.505043647821952,
+          "max_Pa": 9.8296204671238,
+          "range_Pa": 9.07648508511242,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.00020850603624822183,
+            0.0010343255296694322,
+            0.001563732355734784
+          ],
+          "min_pressure_location_m": [
+            0.019791806186573484,
+            0.001042595569954392,
+            0.00155405742909202
+          ],
+          "max_speed_m_s": 0.0022774726765538867,
+          "max_speed_location_m": [
+            0.00020850532530561293,
+            0.0010345523533688207,
+            0.0015540573596208667
+          ]
+        },
+        "membrane": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        },
+        "anode_cl": {
+          "min_Pa": -4.3095567071472,
+          "volume_mean_Pa": -1.8418503028243225,
+          "max_Pa": -0.42456329089432,
+          "range_Pa": 3.88499341625288,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.007291834159121892,
+            0.0010343038582572663,
+            0.00168463233668794
+          ],
+          "min_pressure_location_m": [
+            0.00020814629493868744,
+            6.156448132755229e-05,
+            0.0016749586078161516
+          ],
+          "max_speed_m_s": 0.003473886758354651,
+          "max_speed_location_m": [
+            0.00020851578389172355,
+            0.0010314911129213362,
+            0.0016846323024531946
+          ]
+        },
+        "anode_gdl": {
+          "min_Pa": -1.3893924071032,
+          "volume_mean_Pa": -0.4127185496012188,
+          "max_Pa": 0.59603971716979,
+          "range_Pa": 1.98543212427299,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.00020854609628812685,
+            0.0010250621014329703,
+            0.0019588571149189303
+          ],
+          "min_pressure_location_m": [
+            0.0002081506906542891,
+            0.001937338631501668,
+            0.0016983521423171285
+          ],
+          "max_speed_m_s": 0.015931197811499206,
+          "max_speed_location_m": [
+            0.00020854785419827793,
+            0.0013759315313543851,
+            0.0019588571144500307
+          ]
+        },
+        "anode_channel": {
+          "min_Pa": 0.00028367216335206,
+          "volume_mean_Pa": 0.2781595567987092,
+          "max_Pa": 0.69337622347045,
+          "range_Pa": 0.693092551307098,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.00020838244653797555,
+            0.0013662990974802316,
+            0.003226833927388936
+          ],
+          "min_pressure_location_m": [
+            0.01979161755346188,
+            0.0014737009025197687,
+            0.002017190960698521
+          ],
+          "max_speed_m_s": 0.2973263137116146,
+          "max_speed_location_m": [
+            0.0027083696382187846,
+            0.0010253339976489739,
+            0.0025691554675945985
+          ]
+        },
+        "anode_plate": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        }
+      },
+      "ports": {
+        "cathodeInlet": {
+          "min_Pa": 5.697876177582,
+          "area_mean_Pa": 6.3107944514706125,
+          "max_Pa": 8.4521358850542,
+          "area_m2": 9.999999999999451e-07
+        },
+        "cathodeOutlet": {
+          "min_Pa": 0.0,
+          "area_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "area_m2": 9.999999999999311e-07
+        },
+        "anodeInlet": {
+          "min_Pa": 0.60037052142538,
+          "area_mean_Pa": 0.721877416400981,
+          "max_Pa": 1.1365740450022,
+          "area_m2": 1.0000000000000074e-06
+        },
+        "anodeOutlet": {
+          "min_Pa": 0.0,
+          "area_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "area_m2": 1.0000000000000285e-06
+        }
+      },
+      "physical_gas_aggregates": {
+        "cathode": {
+          "internal_min_Pa": 0.064934190126644,
+          "internal_max_Pa": 9.8296204671238,
+          "internal_range_Pa": 9.764686276997155,
+          "with_port_min_Pa": 0.0,
+          "with_port_max_Pa": 9.8296204671238,
+          "with_port_range_Pa": 9.8296204671238
+        },
+        "anode": {
+          "internal_min_Pa": -4.3095567071472,
+          "internal_max_Pa": 0.69337622347045,
+          "internal_range_Pa": 5.00293293061765,
+          "with_port_min_Pa": -4.3095567071472,
+          "with_port_max_Pa": 1.1365740450022,
+          "with_port_range_Pa": 5.4461307521494
+        },
+        "both": {
+          "internal_min_Pa": -4.3095567071472,
+          "internal_max_Pa": 9.8296204671238,
+          "internal_range_Pa": 14.139177174271,
+          "with_port_min_Pa": -4.3095567071472,
+          "with_port_max_Pa": 9.8296204671238,
+          "with_port_range_Pa": 14.139177174271
+        }
+      },
+      "axial_channel_planes_file": "default-IGA-fine-pressure-planes.csv",
+      "cathode_port_area_mean_drop_Pa": 6.3107944514706125,
+      "final_history": {
+        "iteration": 361.0,
+        "voltage_V": 0.4,
+        "current_anode_A": 0.38480519361056,
+        "current_cathode_A": 0.38480519361108,
+        "net_power_W": 0.15391954659223,
+        "pumping_power_W": 2.5308521972131e-06,
+        "pressure_drop_Pa": 6.3107944514706,
+        "inlet_flow_m3_s": 4.0103543486879e-07,
+        "field_change": 8.4122127784784e-06,
+        "gas_balance": 4.7493417896483e-10,
+        "species_balance": 3.9189647693358e-05,
+        "liquid_balance": 3.8374150570681e-06,
+        "membrane_balance": 2.0653760933594e-05,
+        "charge_residual": 2.7727947923774e-11,
+        "momentum_residual": 2.1166383215067e-08,
+        "energy_balance": 1.7376598487188e-06,
+        "min_T": 343.1400031965,
+        "max_T": 348.55002153129,
+        "min_s": 0.0,
+        "max_s": 0.049417788780789,
+        "min_lambda": 0.0,
+        "max_lambda": 16.848264395613,
+        "min_yr": 0.027934632421716,
+        "min_yw": 0.23261659087944,
+        "max_species_sum": 1.0
+      },
+      "port_drop_matches_history": true,
+      "input_sha256": {
+        "case.json": "7892a0cc17c3ece35d3ccfc9f92c1bf8558e2e1fbd1a05f9cd4d896f8d967db2",
+        "design.json": "2115f44a9598df581cc964a8fb780680449ab65666bc07f7dc37c3569c550cfb",
+        "361/p": "9133aefc71120a73d98672524951967418784b34555952ce09b29b1da7500754",
+        "361/U": "ee80e917825c10b67aab3356b1e6446ed56419ec3314ea689f8d6cac602e9a78",
+        "postProcessing/p011/status.json": "c4a379b568a8f4349b08488eb270794b9d1e294542f1cd16db0211d9c958dd7f",
+        "postProcessing/p011/history.csv": "0ab300c18f7686a351f3f6f383e2431a2044d394fb57c5863e59cea266af84ee",
+        "constant/polyMesh/points": "8e077c67bde621ec227b43788400cd0f939ce1800fecc059e19fdda9181dce5e",
+        "constant/polyMesh/faces": "4198924c77f1fd9156fe99a2bbf23e15f2505ecaae3edad26ecdb51095044d16",
+        "constant/polyMesh/owner": "3c799fef6371c3ec251086d9995b1fc1cabae89782164400d3130ff211525c89",
+        "constant/polyMesh/neighbour": "d83950692d47451290ed7c4675caea2840f07a592184b19e1d06d356b5c8a98a",
+        "constant/polyMesh/boundary": "76774d7e7555295441cffbd9c1e081b077516906d1f44e362e5c579fc95990c1"
+      }
+    },
+    {
+      "label": "default-GA-medium",
+      "case_directory": "/Users/zhuang/FlowField/runs/p011-corrected-v8-20261204/default-GA-medium/P011-934174c0699345239f82a0bd7caf1ea1",
+      "iteration": 361,
+      "model_revision": "tapered-pemfc-two-phase-v8",
+      "recorded_config": {
+        "temperature_K": 343.14,
+        "humidity_percent": 100.0,
+        "cathode_stoichiometry": 2.0,
+        "anode_stoichiometry": 2.0,
+        "gdl_porosity": 0.4,
+        "permeability_gdl": 1.76e-11,
+        "electronic_conductivity_gdl": 1250.0,
+        "exchange_current_anode": 10500000000.0,
+        "exchange_current_cathode": 100.0,
+        "reference_concentration": 40.88,
+        "hydrogen_diffusivity": 0.0001111,
+        "nitrogen_water_diffusivity": 3.107e-05,
+        "oxygen_water_diffusivity": 3.405e-05,
+        "oxygen_nitrogen_diffusivity": 2.897e-05,
+        "outlet_pressure": 101325.0,
+        "cell_voltage": 0.4,
+        "objective_scale": 100000.0,
+        "reference_current_density": 10000.0,
+        "open_circuit_voltage": 1.18,
+        "plate_thickness_mm": 0.5,
+        "cl_porosity": 0.3,
+        "ionomer_fraction": 0.3,
+        "permeability_cl": 1e-13,
+        "porous_mobility_model": "darcy_superficial",
+        "electronic_conductivity_cl": 1250.0,
+        "electronic_conductivity_bp": 20000.0,
+        "kinetic_reference_temperature": 343.14,
+        "diffusion_reference_temperature": 343.14,
+        "activation_energy_anode": 0.0,
+        "activation_energy_cathode": 0.0,
+        "transfer_coefficient": 1.0,
+        "anode_oxidation_transfer_coefficient": 1.0,
+        "anode_reduction_transfer_coefficient": 1.0,
+        "cathode_oxidation_transfer_coefficient": 1.0,
+        "cathode_reduction_transfer_coefficient": 1.0,
+        "concentration_exponent": 1.0,
+        "anode_reference_concentration": 40.88,
+        "cathode_reference_concentration": 40.88,
+        "anode_concentration_exponent": 0.5,
+        "cathode_concentration_exponent": 1.0,
+        "air_viscosity": 2e-05,
+        "hydrogen_viscosity": 9.6e-06,
+        "liquid_density": 978.0,
+        "liquid_viscosity": 0.000404,
+        "liquid_conductivity": 0.65,
+        "surface_tension": 0.0644,
+        "contact_angle_deg": 110.0,
+        "channel_liquid_dispersion": 1e-05,
+        "phase_change_rate": 100.0,
+        "sorption_rate": 10.0,
+        "membrane_dry_density": 2000.0,
+        "membrane_equivalent_weight": 1.1,
+        "membrane_diffusivity": 2e-10,
+        "membrane_conductivity_model": "local_hydration",
+        "latent_heat": 2330000.0,
+        "thermoneutral_voltage": 1.48,
+        "mesh": "medium",
+        "linear_solver": "iterative",
+        "iterations": 3000,
+        "minimum_iterations": 60,
+        "processes": 1,
+        "liquid_pseudo_time": 5.0,
+        "velocity_relaxation": 0.5,
+        "momentum_interpolation_model": "physical_diagonal",
+        "scalar_relaxation": 0.3,
+        "field_tolerance": 1e-05,
+        "voltage_ramp_iterations": 80,
+        "write_interval": 100,
+        "balance_tolerance": 0.001
+      },
+      "pressure_field": "Gas mechanical pressure p in Pa, gauge zero at outlets.",
+      "materials": {
+        "cathode_plate": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        },
+        "cathode_channel": {
+          "min_Pa": 0.09092833073927,
+          "volume_mean_Pa": 2.976074742237471,
+          "max_Pa": 6.0510437552545,
+          "range_Pa": 5.96011542451523,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.00031251403922559945,
+            0.000359636674350949,
+            0.001187019313589128
+          ],
+          "min_pressure_location_m": [
+            0.01968748596077441,
+            0.001701636674350949,
+            0.001189624042727272
+          ],
+          "max_speed_m_s": 0.796524003703997,
+          "max_speed_location_m": [
+            0.00843750225979324,
+            0.0010605507818996906,
+            0.0008433005139948498
+          ]
+        },
+        "cathode_gdl": {
+          "min_Pa": 0.1091498071905,
+          "volume_mean_Pa": 3.206360807843149,
+          "max_Pa": 6.9681345716984,
+          "range_Pa": 6.8589847645079,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0003123037277124101,
+            7.108833845619456e-05,
+            0.0015008901436533715
+          ],
+          "min_pressure_location_m": [
+            0.019687654121548794,
+            0.0016852292294384022,
+            0.0012526551321858142
+          ],
+          "max_speed_m_s": 0.0030669492607959523,
+          "max_speed_location_m": [
+            0.0009376667299373641,
+            0.00037218444626725136,
+            0.0012526650383993332
+          ]
+        },
+        "cathode_cl": {
+          "min_Pa": 0.84412448444654,
+          "volume_mean_Pa": 4.4630406641900935,
+          "max_Pa": 9.4435225773066,
+          "range_Pa": 8.59939809286006,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.00031264546538809006,
+            0.0008595728010505977,
+            0.0015275946699245691
+          ],
+          "min_pressure_location_m": [
+            0.01968763387622272,
+            0.0009488008081063224,
+            0.0015189946245335582
+          ],
+          "max_speed_m_s": 0.0019044591472285413,
+          "max_speed_location_m": [
+            0.0003126454162609387,
+            0.0009528752769432939,
+            0.0015189946780177343
+          ]
+        },
+        "membrane": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        },
+        "anode_cl": {
+          "min_Pa": -4.1231730530686,
+          "volume_mean_Pa": -1.9170828198422158,
+          "max_Pa": -0.53035816787688,
+          "range_Pa": 3.5928148851917197,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.005937633167424464,
+            0.0010433682995289587,
+            0.0016484945230013123
+          ],
+          "min_pressure_location_m": [
+            0.0003123569206891942,
+            0.0019187073842334115,
+            0.0016398972695361121
+          ],
+          "max_speed_m_s": 0.0031379204416192917,
+          "max_speed_location_m": [
+            0.00031263629057096484,
+            0.0009576284814755936,
+            0.0016484945433891769
+          ]
+        },
+        "anode_gdl": {
+          "min_Pa": -1.3549899247603,
+          "volume_mean_Pa": -0.5047160719604558,
+          "max_Pa": 0.62261890722122,
+          "range_Pa": 1.97760883198152,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.0003126091841495601,
+            0.001032624226549216,
+            0.0019140570958086037
+          ],
+          "min_pressure_location_m": [
+            0.00031236566727169216,
+            8.326499654695022e-05,
+            0.0016667658832649397
+          ],
+          "max_speed_m_s": 0.013774470390098728,
+          "max_speed_location_m": [
+            0.00031261699928412354,
+            0.000641133498498502,
+            0.0019140570955071207
+          ]
+        },
+        "anode_channel": {
+          "min_Pa": 0.003187077094171,
+          "volume_mean_Pa": 0.3105329029714198,
+          "max_Pa": 0.74064933357048,
+          "range_Pa": 0.737462256476309,
+          "physical_gas_pressure": true,
+          "max_pressure_location_m": [
+            0.00031250606950468444,
+            0.0006559062433235447,
+            0.003227222713625154
+          ],
+          "min_pressure_location_m": [
+            0.019687493930495327,
+            0.000634593756676455,
+            0.0020029119610216694
+          ],
+          "max_speed_m_s": 0.2887104133143667,
+          "max_speed_location_m": [
+            0.0028125045013534353,
+            0.0010315312504501353,
+            0.00255658780804181
+          ]
+        },
+        "anode_plate": {
+          "min_Pa": 0.0,
+          "volume_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "range_Pa": 0.0,
+          "physical_gas_pressure": false
+        }
+      },
+      "ports": {
+        "cathodeInlet": {
+          "min_Pa": 5.6022360937364,
+          "area_mean_Pa": 6.257038362126636,
+          "max_Pa": 8.0421612130549,
+          "area_m2": 9.999999999999991e-07
+        },
+        "cathodeOutlet": {
+          "min_Pa": 0.0,
+          "area_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "area_m2": 9.999999999999978e-07
+        },
+        "anodeInlet": {
+          "min_Pa": 0.65733658919843,
+          "area_mean_Pa": 0.7840718477622745,
+          "max_Pa": 1.1240155652535,
+          "area_m2": 9.99999999999975e-07
+        },
+        "anodeOutlet": {
+          "min_Pa": 0.0,
+          "area_mean_Pa": 0.0,
+          "max_Pa": 0.0,
+          "area_m2": 9.999999999999997e-07
+        }
+      },
+      "physical_gas_aggregates": {
+        "cathode": {
+          "internal_min_Pa": 0.09092833073927,
+          "internal_max_Pa": 9.4435225773066,
+          "internal_range_Pa": 9.35259424656733,
+          "with_port_min_Pa": 0.0,
+          "with_port_max_Pa": 9.4435225773066,
+          "with_port_range_Pa": 9.4435225773066
+        },
+        "anode": {
+          "internal_min_Pa": -4.1231730530686,
+          "internal_max_Pa": 0.74064933357048,
+          "internal_range_Pa": 4.86382238663908,
+          "with_port_min_Pa": -4.1231730530686,
+          "with_port_max_Pa": 1.1240155652535,
+          "with_port_range_Pa": 5.2471886183221
+        },
+        "both": {
+          "internal_min_Pa": -4.1231730530686,
+          "internal_max_Pa": 9.4435225773066,
+          "internal_range_Pa": 13.5666956303752,
+          "with_port_min_Pa": -4.1231730530686,
+          "with_port_max_Pa": 9.4435225773066,
+          "with_port_range_Pa": 13.5666956303752
+        }
+      },
+      "axial_channel_planes_file": "default-GA-medium-pressure-planes.csv",
+      "cathode_port_area_mean_drop_Pa": 6.257038362126636,
+      "final_history": {
+        "iteration": 361.0,
+        "voltage_V": 0.4,
+        "current_anode_A": 0.37645643738705,
+        "current_cathode_A": 0.37645643738771,
+        "net_power_W": 0.15058006566098,
+        "pumping_power_W": 2.5092941005461e-06,
+        "pressure_drop_Pa": 6.2570383621266,
+        "inlet_flow_m3_s": 4.0103543486879e-07,
+        "field_change": 8.4110151479007e-06,
+        "gas_balance": 5.4609718005488e-10,
+        "species_balance": 4.4512623906074e-05,
+        "liquid_balance": 4.4477765406468e-06,
+        "membrane_balance": 2.3176822299997e-05,
+        "charge_residual": 1.6820177132654e-11,
+        "momentum_residual": 2.3418992811409e-08,
+        "energy_balance": 2.0007394720099e-06,
+        "min_T": 343.14000652503,
+        "max_T": 348.28823313729,
+        "min_s": 0.0,
+        "max_s": 0.046229098646562,
+        "min_lambda": 0.0,
+        "max_lambda": 16.709385152106,
+        "min_yr": 0.026166548447193,
+        "min_yw": 0.23114614969869,
+        "max_species_sum": 1.0
+      },
+      "port_drop_matches_history": true,
+      "input_sha256": {
+        "case.json": "46841f062c952bf18d5c9a8b03170ec48a27ceba028c1843717b7d9ac411ae1b",
+        "design.json": "3722295df8d998abec342aff3050c1e9524b16e8e4002e05e229d6d9d68cf140",
+        "361/p": "cb7469b1d647bf3b7fbe0d75fc2efe39777161e602d6742b9a1d519baa1cba79",
+        "361/U": "5fdabf41cecc2f26e8355fec7ff8a93ae8aae72b913f2f77c7dd3ef6067df4de",
+        "postProcessing/p011/status.json": "eb917cdf11cfe28c45a05aad0e32c0299474500adde53a063924a13242ff11dc",
+        "postProcessing/p011/history.csv": "f20d2179707b9b38ea5e6503451338d5fee85265a76e62de7525493567e6fb84",
+        "constant/polyMesh/points": "b8fef8c30d4b39f4e19a315a15c847b246d0461f101988d0151940cf4a20e58e",
+        "constant/polyMesh/faces": "31145fab4ecdc61a8bce4eaaa34fdba274e87d100aed9ec3901df4f5c2f46962",
+        "constant/polyMesh/owner": "22eaaab9e4cfba5d0a62ce7aec40d7f89d335c26cd18fbddfe5c13170e38d7be",
+        "constant/polyMesh/neighbour": "743ab8a0f9409c948587461a4dd459b639e53e538a77aebb77c329d495466208",
+        "constant/polyMesh/boundary": "441e4163511b236185d524bd7f3c0aea7b4de934ef62f72d621a6ab6375c4d81"
+      }
+    }
+  ]
+}

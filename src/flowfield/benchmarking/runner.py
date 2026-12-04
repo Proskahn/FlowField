@@ -90,7 +90,8 @@ def main(argv=None):
     add_dimension_argument(parser)
     parser.add_argument('--backend', choices=('auto', 'native', 'docker'), default='auto')
     parser.add_argument('--image', default=DEFAULT_IMAGE)
-    parser.add_argument('--timeout', type=float, default=1800)
+    parser.add_argument('--timeout', type=float, default=None,
+                        help='Seconds per CFD command (default: P011 14400; other problems 1800)')
     parser.add_argument('--no-ioh', action='store_true', help='Keep JSON traces without IOH export')
     parser.add_argument('--dry-run', action='store_true', help='Validate and print the experiment plan without CFD or files')
     data = parser.add_mutually_exclusive_group()
@@ -113,7 +114,8 @@ def main(argv=None):
         for name in args.problems:
             options[name] = {}
             if problem_config_type(name) is not None:
-                options[name]['runtime'] = Runtime(args.backend, args.image, args.timeout)
+                timeout = args.timeout if args.timeout is not None else (14400 if name == 'P011' else 1800)
+                options[name]['runtime'] = Runtime(args.backend, args.image, timeout)
             if args.config:
                 options[name]['config'] = args.config
             if name == 'P003' and args.dimension is not None:

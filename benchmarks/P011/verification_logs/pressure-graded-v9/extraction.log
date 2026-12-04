@@ -1,0 +1,8 @@
+warm-CFC-coarse static= 4.712161382136811 total= 4.649711212200901 point-max= 5.6478903280325 all-cathode= 9.8782422904335
+warm-CFC-medium static= 4.9205571063295395 total= 4.85150586369594 point-max= 6.4059290713995 all-cathode= 10.626645133207699
+warm-CFC-fine static= 4.989604671308286 total= 4.918239766585091 point-max= 6.8610820456905 all-cathode= 11.0712155611115
+warm-IGA-coarse static= 6.003367092594411 total= 5.950584029847499 point-max= 7.0783721723829 all-cathode= 9.855764306048
+warm-IGA-medium static= 6.271884500394836 total= 6.212180716075799 point-max= 7.9783440939363 all-cathode= 10.144971982124
+warm-IGA-fine static= 6.3649491716043745 total= 6.302578457702935 point-max= 8.51065540573 all-cathode= 10.525308244192
+warm-GA-medium static= 6.31270048490508 total= 6.251021182030621 point-max= 8.1026519479857 all-cathode= 10.134256552569
+/Users/zhuang/FlowField/benchmarks/P011/verification_logs/pressure-graded-v9/pressure-reconstruction.json

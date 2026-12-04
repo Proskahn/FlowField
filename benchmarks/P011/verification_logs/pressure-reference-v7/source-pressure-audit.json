@@ -1,0 +1,80 @@
+{
+  "source": "/Users/zhuang/Desktop/Flow_Field/1-s2.0-S0960148126003563-main.pdf",
+  "source_sha256": "516e4de6b959d90d7621e4f17f6e31c5d17693a3e3cb5d4bc5fa310e1f72af8d",
+  "source_visuals": [
+    "/private/tmp/p011-references/li2026-pressure-page9.png",
+    "/private/tmp/p011-references/li2026-pressure-page8.png",
+    "/private/tmp/p011-references/li2026-pressure-page3.png"
+  ],
+  "verified_source_observations": {
+    "p3_Table1": {
+      "length_mm": 20,
+      "CFC_height_mm": 1,
+      "CFC_width_mm": 1,
+      "rib_width_mm": 1
+    },
+    "p5_Eq17_19": "f=1e5*dp_cathode*Q_cathode/(V*j*A_active)",
+    "p8_Fig7f": {
+      "CFC": {
+        "pressure_drop_Pa": 14.23,
+        "power_density_mW_cm2": 480.84
+      },
+      "GA": {
+        "pressure_drop_Pa": 15.88,
+        "power_density_mW_cm2": 549.16,
+        "fitness": 3.1169
+      },
+      "IGA": {
+        "pressure_drop_Pa": 16.05,
+        "power_density_mW_cm2": 572.28,
+        "fitness": 2.9673
+      }
+    },
+    "p9_text": {
+      "voltage_V": 0.4,
+      "CFC_maximum_cathode_velocity_m_s": 0.824,
+      "IGA_maximum_cathode_velocity_m_s": 0.909,
+      "same_inlet_velocity": true
+    },
+    "momentum_closure": "mu_eff is named effective viscosity with Pa.s units; no numerical value or mixture closure supplied. Xia2021 p4 calls mu dynamic viscosity of liquid-gas mixture but gives no mixing law."
+  },
+  "existing_medium_CFC": {
+    "case_directory": "/Users/zhuang/FlowField/runs/p011-xia-source-validation-20261204/constant-j0-medium/P011-f5ee7dab9d4644b6ab915673b552a3df",
+    "max_internal_channel_velocity_m_s": 0.8276340564582438,
+    "relative_velocity_error": 0.004410262692043476,
+    "pressure_drop_area_mean_Pa": 4.999260153633228,
+    "cathode_inlet_pressure_min_Pa": 4.1952758628688,
+    "cathode_inlet_pressure_max_Pa": 7.0775215183759,
+    "cathode_all_gas_internal_pressure_min_Pa": 0.067005243630659,
+    "cathode_all_gas_internal_pressure_max_Pa": 5.038767928806,
+    "cathode_channel_mean_speed_m_s": 0.4052659895568344,
+    "inlet_flow_m3_s": 4.0103543486879e-07
+  },
+  "pressure_constraint": "Scaling feed by about3 to fit14.23Pa contradicts independently reported0.824m/s maximum velocity and objective-implied Q/A. A constant outlet pressure offset cancels in pressure drop. Whole gas volume max/min does not reveal hidden14Pa in the saved medium case.",
+  "porous_convention_derivation": {
+    "paper_equations": "Li Eq1 div(eps*rho*u)=source; Darcy limit Eq4/5: eps*grad(p)+mu*eps^2*u/K=0. Thus superficial v=eps*u=-K*grad(p)/mu.",
+    "code_evidence": "gasQ=ct*U*faceArea uses total face area and lacks eps, so U is superficial. liquidQ/molLiquid is likewise superficial. Legacy K/(eps^2*mu) is inconsistent.",
+    "correction": "K*k_relative/mu in gas and liquid; preserve explicit legacy mode for old outputs.",
+    "expected_scope": "Corrects porous mobility and material-interface transport, but cannot provide a missing factor3 in a predominantly free-channel hydraulic drop."
+  },
+  "calibration_policy": [
+    "Keep reported geometry/permeability/stoichiometry unchanged; keep feed near verified velocity/objective constraints.",
+    "Fix demonstrated Darcy convention first; rerun CFC plus GA/IGA holdouts using one common physical parameter set.",
+    "Do not fit a3x effective viscosity or add external pressure offset without a source-supported physical closure.",
+    "Predeclare quantitative tolerances for j, area-mean dp, velocity and objective; CFC used for calibration is not validation.",
+    "Pressure max-minus-min is a separate corner-sensitive diagnostic, not silently substituted for port area-mean pressure in the objective."
+  ],
+  "local_rectangular_resistance_diagnostic": {
+    "scope": "Slow-taper fully developed local approximation; not a new CFD run. End effects and porous coupling omitted.",
+    "CFC_dp_Pa": 4.564449572319085,
+    "GA_dp_Pa": 5.821260926289513,
+    "IGA_dp_Pa": 5.796807521494226,
+    "if_CFC_common_multiplicative_calibration_to14p23Pa": {
+      "GA_dp_Pa": 18.148199836286626,
+      "IGA_dp_Pa": 18.071964587167606
+    },
+    "interpretation": "Uniform pressure/viscosity scaling would risk violating the GA/IGA holdouts as well as being unsupported physically."
+  },
+  "paper_validated": false,
+  "production_edits_in_this_report": "Darcy correction is being implemented and separately verified; all quoted CFD observations are immutable v6 snapshots."
+}

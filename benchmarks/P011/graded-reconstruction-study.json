@@ -1,0 +1,86 @@
+{
+  "purpose": "Independent validation of anode-catalyst reaction-layer mesh correction; all physical parameters fixed at v9. No fitting to paper targets.",
+  "primary_variant": "graded-warm",
+  "default": "Graded anode CL toward PEM (ratio 8) and symmetric PEM grading (ratio 8, 3/5/7 cells). Physical default uses ramp80; mesh matrix uses declared warm protocol ramp1.",
+  "initialization_protocol": "Verified converged v9 fields linearly interpolated in z within identical logical i,j and material columns; destination boundaries unchanged; full convergence and independent audit required. Cold-start controls test fixed-point consistency.",
+  "diagnostic_variants": {
+    "graded-cold": "Same physical model and mesh, standard fresh start and ramp80."
+  },
+  "cases": [
+    {
+      "label": "warm-CFC-coarse",
+      "variant": "graded-warm",
+      "design": "CFC",
+      "mesh": "coarse",
+      "directory": "runs/p011-graded-cl-probe-v9-20261204/warm-CFC-coarse"
+    },
+    {
+      "label": "warm-CFC-medium",
+      "variant": "graded-warm",
+      "design": "CFC",
+      "mesh": "medium",
+      "directory": "runs/p011-graded-cl-probe-v9-20261204/warm-CFC-medium"
+    },
+    {
+      "label": "warm-CFC-fine",
+      "variant": "graded-warm",
+      "design": "CFC",
+      "mesh": "fine",
+      "directory": "runs/p011-graded-cl-probe-v9-20261204/warm-CFC-fine"
+    },
+    {
+      "label": "cold-CFC-coarse",
+      "variant": "graded-cold",
+      "design": "CFC",
+      "mesh": "coarse",
+      "directory": "runs/p011-graded-cl-probe-v9-20261204/CFC-coarse"
+    },
+    {
+      "label": "warm-IGA-coarse",
+      "variant": "graded-warm",
+      "design": "IGA",
+      "mesh": "coarse",
+      "directory": "runs/p011-graded-cl-probe-v9-20261204/warm-IGA-coarse"
+    },
+    {
+      "label": "warm-IGA-medium",
+      "variant": "graded-warm",
+      "design": "IGA",
+      "mesh": "medium",
+      "directory": "runs/p011-graded-cl-probe-v9-20261204/warm-IGA-medium"
+    },
+    {
+      "label": "warm-IGA-fine",
+      "variant": "graded-warm",
+      "design": "IGA",
+      "mesh": "fine",
+      "directory": "runs/p011-graded-cl-probe-v9-20261204/warm-IGA-fine"
+    },
+    {
+      "label": "cold-IGA-coarse",
+      "variant": "graded-cold",
+      "design": "IGA",
+      "mesh": "coarse",
+      "directory": "runs/p011-graded-cl-probe-v9-20261204/IGA-coarse"
+    },
+    {
+      "label": "warm-GA-medium",
+      "variant": "graded-warm",
+      "design": "GA",
+      "mesh": "medium",
+      "directory": "runs/p011-graded-cl-probe-v9-20261204/warm-GA-medium"
+    }
+  ],
+  "configurations": {
+    "graded-warm": {
+      "path": "benchmarks/P011/configs/v9/graded-warm-protocol.json",
+      "sha256": "b01a4a7d1214ccbfecb9ca11ed99b2389e168944206be6748ba432add57ded97"
+    },
+    "graded-cold": {
+      "path": "benchmarks/P011/configs/v9/default.json",
+      "sha256": "37ed100c9a1ff6ef9e33e79ab1160b7a5a868c27554f886c378f0700080cf5d0"
+    }
+  },
+  "plot_title": "P011 graded catalyst mesh: refinement and paper comparison",
+  "plot_protocol": "Mesh matrix: verified warm starts, voltage ramp 1 iteration; physical parameters unchanged. Cold-start controls are audited separately."
+}

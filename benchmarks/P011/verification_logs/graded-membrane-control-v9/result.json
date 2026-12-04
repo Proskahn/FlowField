@@ -1,0 +1,426 @@
+{
+  "problem": "P011",
+  "model_revision": "tapered-pemfc-two-phase-v9-graded-probe-uniform-membrane",
+  "paper_doi": "10.1016/j.renene.2026.125531",
+  "paper_validated": false,
+  "design_geometry": {
+    "cathode_inlet_width_mm": 1.0,
+    "cathode_outlet_width_mm": 1.0,
+    "anode_inlet_width_mm": 1.0,
+    "anode_outlet_width_mm": 1.0,
+    "cathode_inlet_height_mm": 1.0,
+    "cathode_outlet_height_mm": 1.0,
+    "anode_inlet_height_mm": 1.0,
+    "anode_outlet_height_mm": 1.0,
+    "normalized_design": [
+      0.3571428571428571,
+      0.3571428571428571,
+      0.3571428571428571,
+      0.3571428571428571
+    ],
+    "length_mm": 20.0,
+    "pitch_mm": 2.0,
+    "active_area_m2": 4e-05,
+    "temperature_K": 343.14,
+    "humidity_percent": 100.0,
+    "cathode_stoichiometry": 2.0,
+    "gdl_porosity": 0.4,
+    "endpoint_area_mm2": 1.0,
+    "constraints": {},
+    "cathode_taper_angle_deg": 0.0,
+    "anode_taper_angle_deg": 0.0
+  },
+  "config": {
+    "temperature_K": 343.14,
+    "humidity_percent": 100.0,
+    "cathode_stoichiometry": 2.0,
+    "anode_stoichiometry": 2.0,
+    "gdl_porosity": 0.4,
+    "permeability_gdl": 1.76e-11,
+    "electronic_conductivity_gdl": 1250.0,
+    "exchange_current_anode": 10500000000.0,
+    "exchange_current_cathode": 100.0,
+    "reference_concentration": 40.88,
+    "hydrogen_diffusivity": 0.0001111,
+    "nitrogen_water_diffusivity": 3.107e-05,
+    "oxygen_water_diffusivity": 3.405e-05,
+    "oxygen_nitrogen_diffusivity": 2.897e-05,
+    "outlet_pressure": 101325.0,
+    "cell_voltage": 0.4,
+    "objective_scale": 100000.0,
+    "reference_current_density": 10000.0,
+    "open_circuit_voltage": 1.18,
+    "plate_thickness_mm": 0.5,
+    "cl_porosity": 0.3,
+    "ionomer_fraction": 0.3,
+    "permeability_cl": 1e-13,
+    "porous_mobility_model": "darcy_superficial",
+    "electronic_conductivity_cl": 1250.0,
+    "electronic_conductivity_bp": 20000.0,
+    "kinetic_reference_temperature": 343.14,
+    "diffusion_reference_temperature": 343.14,
+    "activation_energy_anode": 0.0,
+    "activation_energy_cathode": 0.0,
+    "transfer_coefficient": 1.0,
+    "anode_oxidation_transfer_coefficient": 1.0,
+    "anode_reduction_transfer_coefficient": 1.0,
+    "cathode_oxidation_transfer_coefficient": 1.0,
+    "cathode_reduction_transfer_coefficient": 1.0,
+    "concentration_exponent": 1.0,
+    "anode_reference_concentration": 40.88,
+    "cathode_reference_concentration": 40.88,
+    "anode_concentration_exponent": 0.5,
+    "cathode_concentration_exponent": 1.0,
+    "air_viscosity": 2e-05,
+    "hydrogen_viscosity": 9.6e-06,
+    "liquid_density": 978.0,
+    "liquid_viscosity": 0.000404,
+    "liquid_conductivity": 0.65,
+    "surface_tension": 0.0644,
+    "contact_angle_deg": 110.0,
+    "channel_liquid_dispersion": 1e-05,
+    "phase_change_rate": 100.0,
+    "sorption_rate": 10.0,
+    "membrane_dry_density": 2000.0,
+    "membrane_equivalent_weight": 1.1,
+    "membrane_diffusivity": 2e-10,
+    "membrane_conductivity_model": "saturated_vapor",
+    "water_transport_model": "conservative_multiphase",
+    "net_water_transport_coefficient": 0.2,
+    "latent_heat": 2330000.0,
+    "thermoneutral_voltage": 1.48,
+    "mesh": "coarse",
+    "linear_solver": "iterative",
+    "iterations": 3000,
+    "minimum_iterations": 60,
+    "processes": 1,
+    "liquid_pseudo_time": 5.0,
+    "velocity_relaxation": 0.5,
+    "momentum_interpolation_model": "physical_diagonal",
+    "scalar_relaxation": 0.3,
+    "field_tolerance": 1e-05,
+    "voltage_ramp_iterations": 80,
+    "write_interval": 100,
+    "balance_tolerance": 0.001
+  },
+  "config_sha256": "60d45d9fab7279a5965f2d49732201e9778647079d5bab4977b05ab26cf4762a",
+  "cells": 10800,
+  "kinetic_model": {
+    "law": "j_ref(T)*(c/c_ref)^gamma*(1-s)^1.5*[exp(alpha_oxidation*F*eta/(R*T))-exp(-alpha_reduction*F*eta/(R*T))]",
+    "positive_current": "oxidation",
+    "coefficient_convention": "Effective exponent factors; no additional electron-number multiplier",
+    "coefficients": {
+      "anode": {
+        "oxidation": 1.0,
+        "reduction": 1.0
+      },
+      "cathode": {
+        "oxidation": 1.0,
+        "reduction": 1.0
+      }
+    },
+    "concentration_parameters": {
+      "anode": {
+        "reference_mol_m3": 40.88,
+        "exponent": 0.5
+      },
+      "cathode": {
+        "reference_mol_m3": 40.88,
+        "exponent": 1.0
+      }
+    },
+    "exchange_current_units": "A/m^3; already volumetric, no extra catalyst-area multiplier",
+    "kinetic_reference_temperature_K": 343.14,
+    "activation_energies_J_mol": {
+      "anode": 0.0,
+      "cathode": 0.0
+    },
+    "temperature_law": "j_ref(T)=j_ref*exp[Ea/R*(1/T_ref-1/T)]; Ea=0 means constant reference current",
+    "membrane_conductivity": {
+      "model": "saturated_vapor",
+      "law": "sigma=(0.5139*lambda_sigma-0.326)*exp[1268*(1/303-1/T)] S/m",
+      "saturated_vapor_interpretation": "Constitutive approximation: lambda_sigma=14.003 only in the PEM, at local T; transported lambda and conservative water sources are unchanged. CL conductivity retains local lambda in saturated_vapor mode.",
+      "saturated_vapor_all_ionomer_interpretation": "Constitutive approximation: lambda_sigma=14.003 in PEM and both CL ionomer phases, at local T. The CL ionomer_fraction^1.5 correction is retained. Transported water is unchanged unless a separate water model prescribes it.",
+      "paper_validated": false
+    },
+    "source_status": "Li2026 omits numerical transfer coefficients, orders and kinetic temperature law. Its cited Xia2021 p5 verifies coefficients1 and H2/O2 orders0.5/1 for a different parameter set, but supplies no kinetic reference temperature or activation energies. Configured values remain explicit reconstruction inputs, not verified Li2026 author settings.",
+    "default_policy": "The source-informed default borrows Xia2021 coefficients1, H2/O2 orders0.5/1 and CL porosity0.3 while retaining the target paper exchange currents and reference concentrations. Zero activation energies implement the printed constant-reference-current law; they are not fitted kinetic data. OCV1.18V remains an explicit reconstruction choice. The v9 default evaluates PEM conductivity at unit vapor activity to represent the paper full-wetting material assumption; transported water and CL conductivity remain local. This does not impose a saturated transported water state. All-ionomer and prescribed-wet-vapor modes are separate exploratory assumptions.",
+    "paper_validated": false
+  },
+  "water_model": {
+    "model": "conservative_multiphase",
+    "conductivity_model": "saturated_vapor",
+    "water_state": "conservative transported dissolved water and liquid saturation",
+    "product_phase": "dissolved water with sorption and phase exchange",
+    "net_water_transport_coefficient": null,
+    "net_coefficient_interpretation": "Declared net water molecules per proton, not intrinsic electroosmotic drag; not identified in Li2026. Zero is the no-net-crossover limiting case.",
+    "prescribed_wet_limitations": "Idealized hydrated material; no condensation, dehydration, or water inventory evolution. Supersaturated vapor is allowed. Charge-linked crossover is paired between electrodes, so water is conserved without an external reservoir.",
+    "paper_validated": false
+  },
+  "porous_transport": {
+    "mobility_model": "darcy_superficial",
+    "velocity_convention": "superficial: volumetric face flux equals U dot area",
+    "legacy_warning": "legacy_porosity_squared retains the historical extra 1/porosity^2 mobility for comparison"
+  },
+  "momentum_interpolation": {
+    "model": "physical_diagonal",
+    "physical_diagonal": "Pressure and face interpolation use V/physical momentum diagonal; velocity_relaxation remains in the predictor only.",
+    "legacy_warning": "legacy_relaxed retains numerical relaxation in pressure and channel-liquid mobility"
+  },
+  "mesh_description": "Conformal 3D body-fitted tapered channels with fixed mesh topology at each resolution, reciprocal endpoint heights, and conservative non-orthogonal flux corrections. Mesh convergence remains a separate verification requirement.",
+  "geometry_source_sha256": "b38c9a5877f87dc145c06926528fbc364a1e1b68d31d978cc8738f5e9e6d4128",
+  "inlet_areas_m2": {
+    "cathodeInlet": 9.999999999999987e-07,
+    "anodeInlet": 9.999999999999987e-07
+  },
+  "geometry_diagnostics": {
+    "representation": "conformal body-fitted hexahedra with linear tapered channel walls",
+    "mesh_policy": "body-fitted-fixed-topology-v3-graded-probe-uniform-membrane",
+    "topology": "fixed across all designs at a given mesh level",
+    "endpoint_fitting": "exact channel rectangles at both ends",
+    "geometry_limitations": "mapped porous-stack faces can be nonplanar; corrected nonorthogonal operators and mesh refinement are required",
+    "axial_sampling": "channel walls fitted at every axial vertex plane; no endpoint hold or voxel classification",
+    "cells_per_axis": [
+      20,
+      12,
+      45
+    ],
+    "channel_width_cells": 8,
+    "rib_width_cells": 2,
+    "channel_height_cells": 8,
+    "minimum_spacing_mm": {
+      "x": 1.0,
+      "y": 0.125,
+      "z": 0.0014333333333333975
+    },
+    "maximum_spacing_mm": {
+      "x": 1.0,
+      "y": 0.25,
+      "z": 0.20769230769230784
+    },
+    "maximum_channel_wall_slope": 0.0,
+    "target_port_area_m2": 1e-06,
+    "port_areas_m2": {
+      "cathodeInlet": 9.999999999999987e-07,
+      "cathodeOutlet": 9.999999999999987e-07,
+      "anodeInlet": 9.999999999999987e-07,
+      "anodeOutlet": 9.999999999999987e-07
+    },
+    "port_area_relative_errors": {
+      "cathodeInlet": 1.2212453270876722e-15,
+      "cathodeOutlet": 1.2212453270876722e-15,
+      "anodeInlet": 1.2212453270876722e-15,
+      "anodeOutlet": 1.2212453270876722e-15
+    },
+    "analytical_channel_volume_m3": {
+      "cathode": 2e-08,
+      "anode": 2e-08
+    },
+    "meshed_channel_volume_m3": {
+      "cathode": 2.0000000000000225e-08,
+      "anode": 2.0000000000000225e-08
+    },
+    "channel_volume_relative_errors": {
+      "cathode": 1.1324274851176597e-14,
+      "anode": 1.1324274851176597e-14
+    },
+    "maximum_section_area_relative_errors": {
+      "cathode": 1.2212453270876722e-15,
+      "anode": 1.2212453270876722e-15
+    },
+    "plate_thickness_mm": 0.5,
+    "active_area_m2": 3.9999999999999996e-05
+  },
+  "input_sha256": {
+    "0/T": "cc9bd9a5604eb4a328abc7c4d92f789e7c4ff5df8773b63d9fbac41c625dc94b",
+    "0/U": "3ef360b2d0173ce0ae7433c54534e6051ad52cfe7a82e581e475a469af9db28a",
+    "0/lambda": "871142027fa709d5b58f59bc9142b1d0ec9612f0cfe7a53c43b0b1b52742bd46",
+    "0/material": "75758a6feb9309c75ee258e4a2c2571be6a65d5bf6077dc21a88340608c78fb9",
+    "0/p": "0dd26d242f8460fba29d20d9c4934390437f88b758faf8276dc0b52c87a7f017",
+    "0/phiE": "2730214d8daec2e0fb121f85e67b58e927341190685e65e685abf25f636dff7a",
+    "0/phiS": "b92d92d198b32a37851bf9aa710df7d5708a93213d596ca3c45649f1fe4c0cd1",
+    "0/s": "88a7efb64ce9dcfdf6a7f6b3b5d0a5d226075759f241265f35f43602b3e27c4a",
+    "0/yr": "493394caffdb3bc6a01fcfcca86b5f57d2b19f26909df8dcff1088e4564605a5",
+    "0/yw": "713ca80cb61f20c3e0642c6f8471d93a14148cf13743781048c057b46d9f9d5c",
+    "constant/modelProperties": "2b74cfb33b642417de9b487bdb2a8f9f22f5d27415d4a652752e31c261eb9a87",
+    "constant/polyMesh/boundary": "fb66a61d85ab873085890c0c1facdb868a216906137c368f900e2ae3e4e4c9b3",
+    "constant/polyMesh/cellZones": "ab1001cc706b166782fa78896402eefa57b4016e6e2bec84b37750a7e95d0c37",
+    "constant/polyMesh/faceZones": "f1b52cdf196e1ae8dc581c09ca71bb241b4b8deba0ebd898728cf809de0a7223",
+    "constant/polyMesh/faces": "458afa21eb53c33a073b1fb2fe891531abff1e0e6700198e18e3995e1297ad53",
+    "constant/polyMesh/neighbour": "e8787b7a3b5c3c6477ad48786c26388b157143b624c22684545f6ff9b60d5436",
+    "constant/polyMesh/owner": "209b0bfcc677f6c34e3e3d087bcf6edc29fcc0bc1c69bd1c7b08783ac35fbada",
+    "constant/polyMesh/points": "684c481938ca313a83f439f80de9894e296767d3b6a4b476ec2c06a9420d7918",
+    "design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+    "solver/Charge.H": "fed6519acf5cf684149aec78c07ba3c0eda2e2eb95eaa16d5b6a306274f47f06",
+    "solver/ChargeNewton.H": "13e5fb8ed56bc61c6a2883f75ff6a181b3ebaaca85bc2ec80684ebce4a3662b8",
+    "solver/Common.H": "9738af69422a27080cb39c30c274d503439975598b63a505a729f443b6078e13",
+    "solver/Darcy.H": "61493fc0d82523d9d1df182171b46e8cffc5071ab17048c827a6d982f0aef2ca",
+    "solver/Gas.H": "6ef6027625a27d4593a4ae7433a79104a44f238064b173bd5eb880734232d142",
+    "solver/LiquidFlux.H": "dc117b5e2d9b9b91acd16979157f5331dd8e3a477844abef32c911520112d42e",
+    "solver/Make/files": "ea48732dba2086fe9ecaeab40badf7bf4174c72e76496c5782e7613efb9eaf22",
+    "solver/Make/options": "0e0cf352d95f489a039f0a6eaacb834892a8e363feb909d9f11ebd053cda5091",
+    "solver/NonOrth.H": "c6c85ac2afbe62ee8e456d4775d6e644d36ffdf65b78924bbd5a587234c350bf",
+    "solver/WaterHeat.H": "cde46b77b7b2fc9d551a85db94db96822cc298119d824e98c35b0259d0e4e833",
+    "solver/flowfieldP011Foam.C": "f735f197a807b1d1e49f866c6c9a1166857fd1956093c02026b30d4f1b22b838",
+    "system/controlDict": "45b266c9eb6eee43f7040303a2e96487bc11d20505c4814aa524592503c81585",
+    "system/fvSchemes": "86bc1ec53a6a89117c4e735c1fadfbb2c61019a5a92a12736a2cfbcbb3365708",
+    "system/fvSolution": "79ae71cf2dc95aab810275c8a0e49283c3d7b4dec8a3ee8f19ddd38d76dd7cbe",
+    "system/meshQualityDict": "2b117624fe69d98a9483495833df3e5079eddf3d08316fbadcd76aedfb58b446"
+  },
+  "status": "ok",
+  "case_directory": "/Users/zhuang/FlowField/runs/p011-graded-cl-probe-v9-20261204/CFC-coarse-uniform-PEM/P011-07640b5eeeb04eeb844024185762fe1e",
+  "created_utc": "2026-12-04T18:58:04.298685+00:00",
+  "runtime": {
+    "backend": "docker",
+    "image": "opencfd/openfoam-default:2312",
+    "image_id": "sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2",
+    "repo_digests": [
+      "opencfd/openfoam-default@sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2"
+    ],
+    "architecture": "arm64"
+  },
+  "eigen": {
+    "version": "3.4.1",
+    "headers_sha256": "3117eb9c83bb3a3efd231eaadbd09f513d617fcdeaa728fc5038352d05461b91"
+  },
+  "mesh_validation": {
+    "passed": true
+  },
+  "solver_binary_sha256": "5be6983631dc8e2d32b1389d7e68f6625e2c587fecf0a29bb22106b7958b2076",
+  "objective": 1.134684260889778,
+  "unpenalized_objective": 1.134684260889778,
+  "metrics": {
+    "net_power_W": 0.16651057486284818,
+    "current_cathode_A": 0.4162811606339311,
+    "current_anode_A": 0.41628116063320747,
+    "pressure_drop_Pa": 4.711281248558868,
+    "inlet_flow_m3_s": 4.0103543486879487e-07,
+    "pumping_power_W": 1.8893907243050046e-06,
+    "mean_membrane_water": 8.651975852841977,
+    "mean_cathode_liquid_saturation": 0.041644890238261414,
+    "max_temperature_K": 349.47252603545,
+    "cells": 10800,
+    "iteration": 398,
+    "checks": {
+      "anodeInlet_temperature_bc": 0.0,
+      "anodeInlet_velocity_bc": 1.9774223851822234e-15,
+      "anodeOutlet_temperature_bc": 0.0,
+      "cathodeInlet_temperature_bc": 0.0,
+      "cathodeInlet_velocity_bc": 8.58201315169085e-15,
+      "cathodeOutlet_temperature_bc": 0.0,
+      "anodeTerminal_temperature_bc": 0.0,
+      "anodeTerminal_wall_velocity": 0.0,
+      "anodeTerminal_potential_bc": 0.0,
+      "cathodeTerminal_temperature_bc": 0.0,
+      "cathodeTerminal_wall_velocity": 0.0,
+      "cathodeTerminal_potential_bc": 0.0,
+      "externalWalls_temperature_bc": 0.0,
+      "externalWalls_wall_velocity": 0.0,
+      "saved_gas_balance": 4.2238106976928863e-10,
+      "saved_react_balance": 6.122973828738016e-06,
+      "saved_vapor_balance": 6.806472995860547e-05,
+      "saved_liquid_balance": 5.158207624710783e-06,
+      "saved_water_balance": 4.352166883597589e-05,
+      "saved_heat_balance": 1.1551482518309224e-06,
+      "faraday_reactant": 2.0032768468749065e-15,
+      "total_molar_source": 3.658208569475091e-15,
+      "total_water_source": 2.7369534747907885e-14,
+      "latent_heat_source": 7.04758273219445e-15,
+      "current_continuity": 1.7383524307193757e-12,
+      "anode_composition": 9.992007221626409e-15,
+      "liquid_porous_mobility": 9.992007221626409e-15,
+      "liquid_channel_mobility_momentum": 4.019328359028407e-08,
+      "liquid_constitutive_divergence": 3.06769151048873e-07,
+      "liquid_constitutive_face": 4.841055116096829e-09,
+      "react_constitutive_divergence": 2.7104558367100192e-09,
+      "react_constitutive_face": 2.5769207660280868e-11,
+      "vapor_constitutive_divergence": 4.3870173338768995e-09,
+      "vapor_constitutive_face": 3.4650867924298816e-11,
+      "electronic_charge_balance": 1.13601626152719e-09,
+      "protonic_charge_balance": 2.658229862052948e-06,
+      "reaction_joule_heat": 2.3550747881516673e-08,
+      "global_reaction_heat": 2.577626527340016e-13,
+      "butler_volmer": 1.347748887196312e-06,
+      "sorption_closure": 1.6826064262760706e-05,
+      "phase_change_closure": 1.4759338132125126e-06,
+      "membrane_transport": 6.843297577637953e-06,
+      "heat_transport": 9.289114022182926e-09,
+      "cathodeOutlet_pressure_bc": 0.0,
+      "anodeOutlet_pressure_bc": 0.0,
+      "anodeInlet_flow": 8.881784197001252e-16,
+      "cathodeInlet_flow": 2.0650148258027912e-14,
+      "net_power_W_history": 1.100151141836118e-14,
+      "current_cathode_A_history": 2.667002808713372e-15,
+      "current_anode_A_history": 5.414015701697556e-14,
+      "pressure_drop_Pa_history": 6.786778674906142e-15,
+      "inlet_flow_m3_s_history": 1.214466110284162e-14,
+      "pumping_power_W_history": 2.465705557865648e-15
+    },
+    "audit_scope": "Saved local balances, charge, kinetics, species diffusion/advection, membrane transport, source identities, heat production and objective; momentum and liquid constitutive convergence also require solver histories. No mesh independence or paper validation.",
+    "output_power_W": 0.16651246425357247,
+    "current_density_A_cm2": 1.0407029015848277,
+    "power_density_mW_cm2": 416.2811606339312,
+    "pumping_output_ratio": 1.134684260889778e-05,
+    "paper_objective": 1.134684260889778,
+    "paper_validated": false,
+    "kinetic_model": {
+      "law": "j_ref(T)*(c/c_ref)^gamma*(1-s)^1.5*[exp(alpha_oxidation*F*eta/(R*T))-exp(-alpha_reduction*F*eta/(R*T))]",
+      "positive_current": "oxidation",
+      "coefficient_convention": "Effective exponent factors; no additional electron-number multiplier",
+      "coefficients": {
+        "anode": {
+          "oxidation": 1.0,
+          "reduction": 1.0
+        },
+        "cathode": {
+          "oxidation": 1.0,
+          "reduction": 1.0
+        }
+      },
+      "concentration_parameters": {
+        "anode": {
+          "reference_mol_m3": 40.88,
+          "exponent": 0.5
+        },
+        "cathode": {
+          "reference_mol_m3": 40.88,
+          "exponent": 1.0
+        }
+      },
+      "exchange_current_units": "A/m^3; already volumetric, no extra catalyst-area multiplier",
+      "kinetic_reference_temperature_K": 343.14,
+      "activation_energies_J_mol": {
+        "anode": 0.0,
+        "cathode": 0.0
+      },
+      "temperature_law": "j_ref(T)=j_ref*exp[Ea/R*(1/T_ref-1/T)]; Ea=0 means constant reference current",
+      "membrane_conductivity": {
+        "model": "saturated_vapor",
+        "law": "sigma=(0.5139*lambda_sigma-0.326)*exp[1268*(1/303-1/T)] S/m",
+        "saturated_vapor_interpretation": "Constitutive approximation: lambda_sigma=14.003 only in the PEM, at local T; transported lambda and conservative water sources are unchanged. CL conductivity retains local lambda in saturated_vapor mode.",
+        "saturated_vapor_all_ionomer_interpretation": "Constitutive approximation: lambda_sigma=14.003 in PEM and both CL ionomer phases, at local T. The CL ionomer_fraction^1.5 correction is retained. Transported water is unchanged unless a separate water model prescribes it.",
+        "paper_validated": false
+      },
+      "source_status": "Li2026 omits numerical transfer coefficients, orders and kinetic temperature law. Its cited Xia2021 p5 verifies coefficients1 and H2/O2 orders0.5/1 for a different parameter set, but supplies no kinetic reference temperature or activation energies. Configured values remain explicit reconstruction inputs, not verified Li2026 author settings.",
+      "default_policy": "The source-informed default borrows Xia2021 coefficients1, H2/O2 orders0.5/1 and CL porosity0.3 while retaining the target paper exchange currents and reference concentrations. Zero activation energies implement the printed constant-reference-current law; they are not fitted kinetic data. OCV1.18V remains an explicit reconstruction choice. The v9 default evaluates PEM conductivity at unit vapor activity to represent the paper full-wetting material assumption; transported water and CL conductivity remain local. This does not impose a saturated transported water state. All-ionomer and prescribed-wet-vapor modes are separate exploratory assumptions.",
+      "paper_validated": false
+    },
+    "water_model": {
+      "model": "conservative_multiphase",
+      "conductivity_model": "saturated_vapor",
+      "water_state": "conservative transported dissolved water and liquid saturation",
+      "product_phase": "dissolved water with sorption and phase exchange",
+      "net_water_transport_coefficient": null,
+      "net_coefficient_interpretation": "Declared net water molecules per proton, not intrinsic electroosmotic drag; not identified in Li2026. Zero is the no-net-crossover limiting case.",
+      "prescribed_wet_limitations": "Idealized hydrated material; no condensation, dehydration, or water inventory evolution. Supersaturated vapor is allowed. Charge-linked crossover is paired between electrodes, so water is conserved without an external reservoir.",
+      "paper_validated": false
+    }
+  },
+  "objectives": {
+    "pumping_power_W": 1.8893907243050046e-06,
+    "negative_output_power_W": -0.16651246425357247
+  },
+  "constraints": {},
+  "feasible": true,
+  "wall_time_s": 217.1525960409781
+}

@@ -102,10 +102,137 @@ the eight printed dimensions; reciprocal heights enforce 1 mm² inlet/outlet
 sections. The scalar objective is `100000 * cathode_pumping_power / gross_power`.
 Named raw objectives retain pumping power and negative gross electrical power.
 
+Revision v10 is the current default. It uses effective transfer coefficients 1,
+hydrogen/oxygen orders 0.5/1 and CL porosity 0.3 from the exact cited Xia2021
+model, while retaining the target paper's explicit exchange currents and
+concentration references. The default implements the printed constant-reference
+current law (zero activation energies) and retains OCV 1.18 V. V9 evaluates PEM
+conductivity at saturated-vapor hydration 14.003 while retaining conservative
+water transport and local catalyst-layer hydration. This fixed wet-conductivity
+approximation follows the paper's wetted-PEM assumption; it does not prescribe
+the transported water state. Explicit all-ionomer and vapor-only water modes
+test alternative interpretations. These are declared reconstruction choices, not a recovered
+author model. [The frozen default](../benchmarks/P011/configs/v10/default.json)
+is shared by direct evaluation and both benchmark regimes.
+
+V8 also fixes a demonstrated Darcy convention error: gas and liquid transport
+use superficial velocity, so porous mobility is `K/mu`, with the gas relative
+permeability applied separately. The former extra `1/porosity^2` gave 6.25 times
+too much GDL mobility at porosity 0.4. Five production OpenFOAM slab checks
+and independent unit checks verify the correction; see
+[Darcy verification](../benchmarks/P011/darcy-verification.json).
+V8 additionally uses the physical momentum diagonal in pressure interpolation,
+including inlet/wall pressure gradients, conservative face fluxes and channel
+liquid mobility. Relaxation remains in the momentum predictor only. This removes
+the measured dependence of converged pressure on a numerical solver setting.
+The old discretization is selectable as `legacy_relaxed`; new cases use
+`physical_diagonal`. Source/configuration identities distinguish the revisions.
+
+The legacy inputs are pinned in an
+[explicit compatibility configuration](../benchmarks/P011/configs/legacy-v6-default.json).
+
+V10 also grades the anode catalyst layer toward the PEM and uses symmetric
+3/5/7-cell membrane grading, resolving an independently demonstrated thin
+reaction-layer error. Cells remain fixed across designs at 9,360/33,984/91,008.
+All 103 P011 tests and 25 local CFD cases pass numerical audits. CFC/IGA
+medium-to-fine changes stay below 1.49%, and their orderings are resolved.
+Fine current is 1.079746/1.250173 A/cm² and cathode port pressure is
+4.98960/6.36495 Pa. The IGA scalar is still 10.17% worse than CFC, opposite
+to the paper. These results and the remaining physical assumptions are in
+[the current validation report](../benchmarks/P011/reconstruction-validation.json).
+Paper agreement fails; numerical convergence and the change of defaults do
+not establish readiness to restart the benchmarks.
+Use fresh case/output directories when changing revisions or configurations.
+
+The historical v8 study passed independent field/history checks in all seven
+reference cases. Fine CFC gives **0.914794 A/cm² and 4.96644 Pa**, versus paper
+**1.2021 A/cm² and 14.23 Pa** (errors -23.90% and -65.10%). Fine IGA gives
+**0.962013 A/cm² and 6.31079 Pa**, versus **1.4307 A/cm² and 16.05 Pa**.
+The IGA scalar objective is **20.83% worse than CFC** on fine. Its ordering
+persists on all three grids and the gap exceeds the combined medium-to-fine
+changes; this is a numerically resolved disagreement with the published
+improvement, not validation of that improvement. Absolute current changes by
+2.012%/2.304% from medium to fine (CFC/IGA), exceeding the declared 2% screen;
+pressure changes by 1.424%/1.522%. No mesh-independence claim is made.
+
+All **89 P011 tests** pass. The full coupled relaxation 0.5/0.25 check changes
+current by 2.13e-10 and pressure by 8.41e-8 relative. The saturated-conductivity
+sensitivity still gives only 0.973036 A/cm² and 4.70269 Pa on coarse. Local
+hydration is a supplementary model and does not enforce a permanently saturated
+reading of the paper's membrane assumption. Missing material/boundary settings
+and the pressure sampling convention remain unresolved. **Benchmark restart is
+not recommended.** See [integration evidence](../benchmarks/P011/verification_logs/integration-v8/summary.json),
+[coupled relaxation evidence](../benchmarks/P011/verification_logs/coupled-relaxation-v8/comparison.json),
+and [pressure diagnostics](../benchmarks/P011/verification_logs/pressure-reference-v8/holdout-source-comparison.json).
+
+The following v6 evidence is historical. Revision v6 made the oxidation/reduction transfer coefficients, concentration
+references and reaction orders independent at each electrode. It records the
+effective-coefficient convention explicitly. The retained legacy
+0.5 assumptions predict an ideal isothermal power of only 3.48776 mW/cm²,
+consistent with the old CFD baseline of 3.37403 mW/cm² versus the paper's
+480.84 mW/cm². The target paper omits numerical coefficients and kinetic
+reference temperature. The implementation and historical sensitivity checks are
+recorded in [kinetics-verification.json](../benchmarks/P011/kinetics-verification.json);
+they do not establish a validated replacement parameter set.
+
+The user supplied the full text of the exact cited
+[Xia et al. (2021) model](https://doi.org/10.1016/j.enconman.2021.114707).
+Page 5, Table 2 and Eqs. 14–17 specify effective coefficients 1, hydrogen/oxygen
+orders 0.5/1, OCV 1.1 V and CL porosity 0.3. The exponents use F without a
+separate electron-count factor. Xia reports different exchange currents and
+concentration references; those values do not replace the target's explicit
+inputs. Its kinetic reference temperature and activation energies remain absent.
+
+Two explicit full configurations borrow only those missing closures:
+[constant j0](../benchmarks/P011/configs/li2026-xia2021-constant-j0.json) sets
+both activation energies to zero, following the published constant-jref law;
+[assumed Arrhenius](../benchmarks/P011/configs/li2026-xia2021-assumed-arrhenius.json)
+retains the reconstruction's assumed 20/66 kJ/mol and 343.14 K reference.
+Neither establishes the authors' actual Fluent inputs. Both 9,360-cell CFC
+checks passed: constant j0 gives 275.59147 mW/cm² and 4.76300 Pa after 381
+iterations; assumed Arrhenius gives 280.15290 mW/cm² and 4.76437 Pa after 379.
+The power difference is 1.65514%, with the declared reference temperature fixed
+at 343.14 K; this does not exclude other unreported temperature normalizations.
+The 33,408-cell constant-j0 baseline also passed after 398 iterations, producing
+287.95266 mW/cm² and 4.99926 Pa. Relative to coarse, power changes by 4.48533%,
+pressure by 4.96034% and objective by 0.454618%. Power remains 40.11466% below
+the paper. At that historical stage, 61 P011 tests passed. See
+[the validation record](../benchmarks/P011/xia2021-validation.json) for saved-field
+checks and hashes, and the
+[saved-field loss diagnosis](../benchmarks/P011/verification_logs/xia2021-v6/independent-audit/xia-field-diagnosis.json)
+for the coarse model's activation and resistance losses. At that stage defaults were
+unchanged; those checks did not establish mesh independence, a validated
+replacement default or readiness to restart the benchmark.
+
+The separate [historical coefficient-only comparison](../benchmarks/P011/higher-current-mesh-verification.json)
+is complete for CFC and the supplied CMA-ES design on coarse, medium and fine
+grids. With only cathode reduction coefficient 1 and other legacy inputs,
+the candidate lowers fine-grid objective by 14.2692% and pressure by 13.8882%.
+Both orderings persist on all three grids and their fine gaps exceed the sums
+of absolute medium-to-fine changes. The 0.4445% power gain remains unresolved:
+its 1.6389 mW/cm² gap is below the combined 13.6428 mW/cm² refinement change.
+This empirical pair comparison does not validate the later Xia configuration
+or reproduce the paper. All local CFD runs for this investigation are complete.
+
+The December 4 reference audit also checked the cited model lineage and the
+authors' related patent, CN117669139A. The patent confirms the tabulated
+exchange currents are volumetric; it supplies no missing kinetic coefficients.
+Xia's Eq. 27 confirms the 4F oxygen-feed denominator, but still omits inlet
+reference current. Its printed hydrogen/oxygen references appear transposed,
+and its Springer hydration polynomial prints 17.18 instead of the original
+17.81. These issues and the missing membrane conductivity closure are recorded
+in [the investigation](../benchmarks/P011/kinetics-investigation.md) and
+[source audit](../benchmarks/P011/reference-audit.json).
+The [isolated hydraulic checks](../benchmarks/P011/hydraulics-verification.json)
+verify convergence of the bulk channel resistance, while exposing additional
+mesh sensitivity of pressure at the uniform inlet. Passing conservation checks
+alone does not qualify that pressure objective as mesh independent.
+
 ```bash
 python -m pip install -e '.[p011,optim,ioh]'
 flowfield describe P011
 flowfield p011 reference
+flowfield p011 kinetics
 flowfield p011 generate --design IGA --case runs/p011-iga
 flowfield run runs/p011-iga --backend docker --timeout 14400
 flowfield optimize --problem P011 --optimizer cmaes --population 8 \
@@ -274,19 +401,15 @@ source identity, field-audit, and unresolved-pair records are in
 [body-fitted-verification.json](../benchmarks/P011/body-fitted-verification.json).
 This numerical study does not repair the large paper-power discrepancy.
 
-Use fresh v5 cases and new output directories after updating the execution
-host. Existing benchmark CLI options remain compatible; do not resume or
-pool a v1/v2/v3/v4 campaign with v5 results. Validation uses local OpenCFD
-v2312 on ARM64; native Rivium execution is a separate environment. The isolated
-verification package restores the previously removed P006 dependency from
-its historical source; the actual checkout's P006 deletion remains unchanged.
-The verified runtime bundle includes this dependency. Its `stage.py` launcher
-installs the bundled wheel offline into a fresh directory and selects that
-directory explicitly, preserving the existing virtualenv installation.
-Copying only P011 into this deletion-containing checkout is insufficient:
-P011's runtime and the optimization CLI still import P006 helpers. Bundle
-staging verifies source hashes and import origins; it does not validate the
-target machine's native OpenFOAM installation.
+These are historical v5 mesh results with the legacy kinetic assumptions.
+They do not establish mesh independence for a different kinetic parameter set.
+Keep model revisions and physical configurations in separate output directories;
+do not resume or pool campaigns across them. Validation uses local OpenCFD
+v2312 on ARM64; native Rivium execution is a separate environment. The current
+P011 runtime and optimization entry point no longer import P006 helpers, and
+the startup regression test checks them with P006 imports deliberately blocked.
+The earlier isolated v5 package's dependency workaround is no longer required
+for this checkout.
 
 ## P006 search resolution and reference rechecks
 

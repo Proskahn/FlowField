@@ -1,0 +1,186 @@
+{
+  "files": {
+    "README.md": {
+      "bytes": 5286,
+      "sha256": "e60f129214526d707ef43305decbecadc1c85b09d30d34d3e41a62db3bac8e2c"
+    },
+    "cases/warm-CFC-coarse/case.json": {
+      "bytes": 20711,
+      "sha256": "add5df5c19875d3b807a8c93144f17b6e4b508cc9ba810f18152fa640ca1056e"
+    },
+    "cases/warm-CFC-coarse/result.json": {
+      "bytes": 29230,
+      "sha256": "82e07f9c51bdea2f8de324341ecb5705d4be6821db6b80fce100f4098dd7beef"
+    },
+    "cases/warm-CFC-coarse/status.json": {
+      "bytes": 78,
+      "sha256": "80bbef2556eca8b3545c71bbe725e9dbfa2522ca939c399bf788371f48385a8c"
+    },
+    "cases/warm-CFC-fine/case.json": {
+      "bytes": 20736,
+      "sha256": "81af2c3310902cdd43383f52160de7892a271c90921add2f52d7622cff67f5cc"
+    },
+    "cases/warm-CFC-fine/result.json": {
+      "bytes": 29247,
+      "sha256": "9abee300b821415f4354e1a4f43cb00b2ffa02ef391d2c554970f4fa96cc88bf"
+    },
+    "cases/warm-CFC-fine/status.json": {
+      "bytes": 79,
+      "sha256": "c36bea08441b484ba6dd05169769e0e19832d6d19aef7f532c4c5b54b02c9902"
+    },
+    "cases/warm-CFC-medium/case.json": {
+      "bytes": 20745,
+      "sha256": "1fc8ff1a87b19f1047c80f966bd2a6c3a2c4e11fee7ce52adbe30b3135fcab17"
+    },
+    "cases/warm-CFC-medium/result.json": {
+      "bytes": 29230,
+      "sha256": "cf794ad8b63744ef24fd4db4ac6fb2891d4c07c03441be46ae774a23b9ecdb46"
+    },
+    "cases/warm-CFC-medium/status.json": {
+      "bytes": 79,
+      "sha256": "b6b720140de9bf25f2bd15b79870893ed665d8e2bcb295a7ed3a5fca7e00cf7b"
+    },
+    "cases/warm-GA-medium/case.json": {
+      "bytes": 20832,
+      "sha256": "638d540133fdbc3a4a618ac61c9a5d37ab56bf98b248b1eccf61d15453a36f7c"
+    },
+    "cases/warm-GA-medium/result.json": {
+      "bytes": 29336,
+      "sha256": "78fd8ed59dfe77b8f834bc517315f3087ed31b87ed3b1925010e28650a29c7f7"
+    },
+    "cases/warm-GA-medium/status.json": {
+      "bytes": 79,
+      "sha256": "8084960dda57a363da9df1d79fb84be58d15228a0bc0729b1ab11c4dad4a60f0"
+    },
+    "cases/warm-IGA-coarse/case.json": {
+      "bytes": 20820,
+      "sha256": "0639ca037d8f5d675c640e9229fdf6d5a7f76f98a806368c168073a9b4a42199"
+    },
+    "cases/warm-IGA-coarse/result.json": {
+      "bytes": 29327,
+      "sha256": "e9f62a040537fbd0059f359681293439c3b0c2744b0344d8c0b82bc03643468f"
+    },
+    "cases/warm-IGA-coarse/status.json": {
+      "bytes": 78,
+      "sha256": "e29155ed970761407ee04eff29f16b515a9f39e3186d5212e59ff9a528c64d79"
+    },
+    "cases/warm-IGA-fine/case.json": {
+      "bytes": 20900,
+      "sha256": "0b09a314c3837510f9a2297a9c658134f74d5c8a0b0a0919f037a1ef34a37e9a"
+    },
+    "cases/warm-IGA-fine/result.json": {
+      "bytes": 29409,
+      "sha256": "f5a5952ce82e1383d56f7f48b482c7cef144f02705f935846455060e1a92c4f5"
+    },
+    "cases/warm-IGA-fine/status.json": {
+      "bytes": 79,
+      "sha256": "d87a3be7a1b9bd1e6b5c6458d39e5f5e3c55605d524c0dd3069882942c00a35d"
+    },
+    "cases/warm-IGA-medium/case.json": {
+      "bytes": 20842,
+      "sha256": "67750bcff3b27fc5c2aafb97333ec49397a183932dd73931dbebe47efd4b72e7"
+    },
+    "cases/warm-IGA-medium/result.json": {
+      "bytes": 29355,
+      "sha256": "30dbd2e610b43f0934d2f5c262b3375cd7b300176c04a762bb05d8f9907e7591"
+    },
+    "cases/warm-IGA-medium/status.json": {
+      "bytes": 79,
+      "sha256": "a3d5cc64aa54342e39121e781e157dc6834a2a86d1420469160f605dc226b630"
+    },
+    "cases.json": {
+      "bytes": 2155,
+      "sha256": "610027a4364a688b1facb9e425665b713e1b6b276dccf0803ac0100331848a37"
+    },
+    "extraction.log": {
+      "bytes": 963,
+      "sha256": "6b902ed453590e31fb1c300b7efc6f5ee706d50b1fee813dfe707bb323f41c1c"
+    },
+    "extrema-audit.json": {
+      "bytes": 44178,
+      "sha256": "a187b8dfb93a6d1c08ac9522dc03609cc412b81cbfca58aa144164bc1030af01"
+    },
+    "extrema-audit.log": {
+      "bytes": 1535,
+      "sha256": "dc9f1a7aa8062514cec239739b4a38ed44143ad31f77e886d314c4eeeb51a20f"
+    },
+    "extrema_audit.py": {
+      "bytes": 6468,
+      "sha256": "67dfe276e94444c8c412b4437a7c6839d9499e2cae12242c41956f5b0974ae51"
+    },
+    "pressure-reconstruction.json": {
+      "bytes": 72247,
+      "sha256": "8b57386689008f1a01337ee0b909dd8aaa0d184c08afdee939848220ee1ed6bb"
+    },
+    "protocol-audit.json": {
+      "bytes": 124103,
+      "sha256": "e25b8ac28658c82ac217a44bc91e6bcb655237e0074b9c3c455da7cf2c41f00d"
+    },
+    "reconstruct.py": {
+      "bytes": 23898,
+      "sha256": "6bdd68419090c7d20daf91be10a22fe078e706175c380effa93e85418248ca76"
+    },
+    "run_audit.py": {
+      "bytes": 5948,
+      "sha256": "5790e5c39e447b0bc950633cffba833673d1ec08df4b48b5488a0bc8bf20eb05"
+    },
+    "source/extractor-provenance.json": {
+      "bytes": 585,
+      "sha256": "5ddbab7882b48523a8be9b0cfe65f2db33029ab13554903bd9b58d015cdd009f"
+    },
+    "source/field_tools.py": {
+      "bytes": 4480,
+      "sha256": "d0b0f9cb612e0a64e42cbfa87f7ba06b37008cab74ff508c71f18f6fd97889de"
+    },
+    "source/graded-reconstruction-study.json": {
+      "bytes": 3174,
+      "sha256": "5c29dab971af9a337043351cc3d566147a41b285ae67fac9374c532ebcba0fcd"
+    },
+    "source/graded-warm-protocol.json": {
+      "bytes": 2461,
+      "sha256": "b01a4a7d1214ccbfecb9ca11ed99b2389e168944206be6748ba432add57ded97"
+    },
+    "summarize.py": {
+      "bytes": 10485,
+      "sha256": "45ba20f39294b68a5027f44d63d18dee969381582836099b8c5490e43b139d14"
+    },
+    "summary.json": {
+      "bytes": 21617,
+      "sha256": "2612c83c0561b19a13aa55d1a2ea2630328e4ce37d70641d59872ded43453137"
+    },
+    "summary.log": {
+      "bytes": 952,
+      "sha256": "dc21fcf4447306ef398140c56cb1874bc8f91a906d35a561526233de1be51a73"
+    },
+    "warm-CFC-coarse-axial-flux.csv": {
+      "bytes": 4297,
+      "sha256": "cfce96095b2462e622a7e4c18fac258dbb72a683ddd06420b5ac5516fb7e1789"
+    },
+    "warm-CFC-fine-axial-flux.csv": {
+      "bytes": 11547,
+      "sha256": "3d47b3c09ccbbcae221b965a7533ff73e2290faa3974ea060cb9c8df496dae01"
+    },
+    "warm-CFC-medium-axial-flux.csv": {
+      "bytes": 7397,
+      "sha256": "39d0cc6973b7e0c6add3aa534538175df1e8fc01908432c81edc106d66289602"
+    },
+    "warm-GA-medium-axial-flux.csv": {
+      "bytes": 7382,
+      "sha256": "4bd8ac2cca216ca520640cc73b769bc7e3ebe99d32d79fcbfce7cab169873679"
+    },
+    "warm-IGA-coarse-axial-flux.csv": {
+      "bytes": 4608,
+      "sha256": "834487709b0f548b3a2d58fdadafd43b28347d85d403c408b4091c53f5fc563d"
+    },
+    "warm-IGA-fine-axial-flux.csv": {
+      "bytes": 11555,
+      "sha256": "2a0d9e2dd7e1d6963e72d574141113d1a06eded6bc22ab06ee80e65fe1ab8a3d"
+    },
+    "warm-IGA-medium-axial-flux.csv": {
+      "bytes": 7382,
+      "sha256": "8191c7e32e38fdc21cfc7db4741000fab06dce8eb993288bc6afbee13fd6b874"
+    }
+  },
+  "file_count": 45,
+  "total_bytes": 735974
+}

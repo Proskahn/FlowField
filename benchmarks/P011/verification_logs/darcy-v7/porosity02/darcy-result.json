@@ -1,0 +1,15 @@
+{
+"converged":true,
+"iterations":38,
+"cells":640,
+"velocity_change":9.523396016512336e-10,
+"momentum_residual":1.485701835495954e-10,
+"gas_residual":3.870156910770186e-11,
+"gas_cell_balance":9.788691571964894e-11,
+"inlet_flow_m3_s":4.010354348687865e-09,
+"outlet_flow_m3_s":4.010354348656729e-09,
+"interior_gradient_Pa_m":4557.220850746343,
+"analytic_superficial_gradient_Pa_m":4557.220850781667,
+"gradient_ratio_to_superficial_darcy":0.9999999999922489,
+"interior_mean_velocity_relative_error":7.753686581679631e-12
+}

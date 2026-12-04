@@ -1,0 +1,236 @@
+{
+  "status": "No material contradiction found in the default or per-mode provenance.",
+  "source_confirmed_scope": "The target supports a wet-PEM assumption but does not publish an exact lambda. Unit vapor activity and the numerical14.003 hydration are reconstruction inferences from Springer.",
+  "observations": [
+    "kinetics.default_policy correctly states the v9 saturated-vapor PEM conductivity default and explicitly says transported water is not constrained to saturation.",
+    "water_provenance records conservative transported water for the default and prescribed hydration for ideal-wet cases.",
+    "metrics uses the selected conductivity and water mode for independent audit and exports water/kinetic provenance with paper_validated=false.",
+    "The hardcoded default_policy describes the suite default even when the configured case is an exploratory or legacy mode; actual selected modes and parameters are separately recorded. This is descriptive scope, not a selected-mode claim.",
+    "The saturated_vapor_interpretation says that the conductivity option alone does not alter water transport. A separately selected prescribed-wet water mode does alter the water state; readers should inspect water_model.",
+    "The revision name retains two-phase for suite continuity, but explicit prescribed_wet_vapor metadata identifies a vapor-only transport idealization."
+  ],
+  "recommended_reporting_language": "V9 uses a prescribed wet-PEM conductivity while conserving locally transported water. It does not exactly enforce the paper full-wetting water-state assumption and is not paper-validated unless the separate validation evidence passes.",
+  "production_files_modified": false,
+  "mode_provenance": {
+    "default": {
+      "config_fingerprint": "1cfd2fee5dec8a18ae11322ce7818960d263b4f5116a93c929adeb813004996b",
+      "water_model": {
+        "model": "conservative_multiphase",
+        "conductivity_model": "saturated_vapor",
+        "water_state": "conservative transported dissolved water and liquid saturation",
+        "product_phase": "dissolved water with sorption and phase exchange",
+        "net_water_transport_coefficient": null,
+        "net_coefficient_interpretation": "Declared net water molecules per proton, not intrinsic electroosmotic drag; not identified in Li2026. Zero is the no-net-crossover limiting case.",
+        "prescribed_wet_limitations": "Idealized hydrated material; no condensation, dehydration, or water inventory evolution. Supersaturated vapor is allowed. Charge-linked crossover is paired between electrodes, so water is conserved without an external reservoir.",
+        "paper_validated": false
+      },
+      "kinetic_model": {
+        "law": "j_ref(T)*(c/c_ref)^gamma*(1-s)^1.5*[exp(alpha_oxidation*F*eta/(R*T))-exp(-alpha_reduction*F*eta/(R*T))]",
+        "positive_current": "oxidation",
+        "coefficient_convention": "Effective exponent factors; no additional electron-number multiplier",
+        "coefficients": {
+          "anode": {
+            "oxidation": 1.0,
+            "reduction": 1.0
+          },
+          "cathode": {
+            "oxidation": 1.0,
+            "reduction": 1.0
+          }
+        },
+        "concentration_parameters": {
+          "anode": {
+            "reference_mol_m3": 40.88,
+            "exponent": 0.5
+          },
+          "cathode": {
+            "reference_mol_m3": 40.88,
+            "exponent": 1.0
+          }
+        },
+        "exchange_current_units": "A/m^3; already volumetric, no extra catalyst-area multiplier",
+        "kinetic_reference_temperature_K": 343.14,
+        "activation_energies_J_mol": {
+          "anode": 0.0,
+          "cathode": 0.0
+        },
+        "temperature_law": "j_ref(T)=j_ref*exp[Ea/R*(1/T_ref-1/T)]; Ea=0 means constant reference current",
+        "membrane_conductivity": {
+          "model": "saturated_vapor",
+          "law": "sigma=(0.5139*lambda_sigma-0.326)*exp[1268*(1/303-1/T)] S/m",
+          "saturated_vapor_interpretation": "Constitutive approximation: lambda_sigma=14.003 only in the PEM, at local T; transported lambda and conservative water sources are unchanged. CL conductivity retains local lambda in saturated_vapor mode.",
+          "saturated_vapor_all_ionomer_interpretation": "Constitutive approximation: lambda_sigma=14.003 in PEM and both CL ionomer phases, at local T. The CL ionomer_fraction^1.5 correction is retained. Transported water is unchanged unless a separate water model prescribes it.",
+          "paper_validated": false
+        },
+        "source_status": "Li2026 omits numerical transfer coefficients, orders and kinetic temperature law. Its cited Xia2021 p5 verifies coefficients1 and H2/O2 orders0.5/1 for a different parameter set, but supplies no kinetic reference temperature or activation energies. Configured values remain explicit reconstruction inputs, not verified Li2026 author settings.",
+        "default_policy": "The source-informed default borrows Xia2021 coefficients1, H2/O2 orders0.5/1 and CL porosity0.3 while retaining the target paper exchange currents and reference concentrations. Zero activation energies implement the printed constant-reference-current law; they are not fitted kinetic data. OCV1.18V remains an explicit reconstruction choice. The v9 default evaluates PEM conductivity at unit vapor activity to represent the paper full-wetting material assumption; transported water and CL conductivity remain local. This does not impose a saturated transported water state. All-ionomer and prescribed-wet-vapor modes are separate exploratory assumptions.",
+        "paper_validated": false
+      }
+    },
+    "all_ionomer": {
+      "config_fingerprint": "617b5d3dd6d5e72220a6ac2b6e0d9062262b7684f6de7c9738df072e176012a3",
+      "water_model": {
+        "model": "conservative_multiphase",
+        "conductivity_model": "saturated_vapor_all_ionomer",
+        "water_state": "conservative transported dissolved water and liquid saturation",
+        "product_phase": "dissolved water with sorption and phase exchange",
+        "net_water_transport_coefficient": null,
+        "net_coefficient_interpretation": "Declared net water molecules per proton, not intrinsic electroosmotic drag; not identified in Li2026. Zero is the no-net-crossover limiting case.",
+        "prescribed_wet_limitations": "Idealized hydrated material; no condensation, dehydration, or water inventory evolution. Supersaturated vapor is allowed. Charge-linked crossover is paired between electrodes, so water is conserved without an external reservoir.",
+        "paper_validated": false
+      },
+      "kinetic_model": {
+        "law": "j_ref(T)*(c/c_ref)^gamma*(1-s)^1.5*[exp(alpha_oxidation*F*eta/(R*T))-exp(-alpha_reduction*F*eta/(R*T))]",
+        "positive_current": "oxidation",
+        "coefficient_convention": "Effective exponent factors; no additional electron-number multiplier",
+        "coefficients": {
+          "anode": {
+            "oxidation": 1.0,
+            "reduction": 1.0
+          },
+          "cathode": {
+            "oxidation": 1.0,
+            "reduction": 1.0
+          }
+        },
+        "concentration_parameters": {
+          "anode": {
+            "reference_mol_m3": 40.88,
+            "exponent": 0.5
+          },
+          "cathode": {
+            "reference_mol_m3": 40.88,
+            "exponent": 1.0
+          }
+        },
+        "exchange_current_units": "A/m^3; already volumetric, no extra catalyst-area multiplier",
+        "kinetic_reference_temperature_K": 343.14,
+        "activation_energies_J_mol": {
+          "anode": 0.0,
+          "cathode": 0.0
+        },
+        "temperature_law": "j_ref(T)=j_ref*exp[Ea/R*(1/T_ref-1/T)]; Ea=0 means constant reference current",
+        "membrane_conductivity": {
+          "model": "saturated_vapor_all_ionomer",
+          "law": "sigma=(0.5139*lambda_sigma-0.326)*exp[1268*(1/303-1/T)] S/m",
+          "saturated_vapor_interpretation": "Constitutive approximation: lambda_sigma=14.003 only in the PEM, at local T; transported lambda and conservative water sources are unchanged. CL conductivity retains local lambda in saturated_vapor mode.",
+          "saturated_vapor_all_ionomer_interpretation": "Constitutive approximation: lambda_sigma=14.003 in PEM and both CL ionomer phases, at local T. The CL ionomer_fraction^1.5 correction is retained. Transported water is unchanged unless a separate water model prescribes it.",
+          "paper_validated": false
+        },
+        "source_status": "Li2026 omits numerical transfer coefficients, orders and kinetic temperature law. Its cited Xia2021 p5 verifies coefficients1 and H2/O2 orders0.5/1 for a different parameter set, but supplies no kinetic reference temperature or activation energies. Configured values remain explicit reconstruction inputs, not verified Li2026 author settings.",
+        "default_policy": "The source-informed default borrows Xia2021 coefficients1, H2/O2 orders0.5/1 and CL porosity0.3 while retaining the target paper exchange currents and reference concentrations. Zero activation energies implement the printed constant-reference-current law; they are not fitted kinetic data. OCV1.18V remains an explicit reconstruction choice. The v9 default evaluates PEM conductivity at unit vapor activity to represent the paper full-wetting material assumption; transported water and CL conductivity remain local. This does not impose a saturated transported water state. All-ionomer and prescribed-wet-vapor modes are separate exploratory assumptions.",
+        "paper_validated": false
+      }
+    },
+    "ideal_net0": {
+      "config_fingerprint": "d6cde310c1627c04af11bb9aa4a972717cc77162328686a47155d350548c9939",
+      "water_model": {
+        "model": "prescribed_wet_vapor",
+        "conductivity_model": "saturated_vapor",
+        "water_state": "prescribed lambda=14.003 in PEM and CL ionomer",
+        "product_phase": "vapor",
+        "net_water_transport_coefficient": 0.0,
+        "net_coefficient_interpretation": "Declared net water molecules per proton, not intrinsic electroosmotic drag; not identified in Li2026. Zero is the no-net-crossover limiting case.",
+        "prescribed_wet_limitations": "Idealized hydrated material; no condensation, dehydration, or water inventory evolution. Supersaturated vapor is allowed. Charge-linked crossover is paired between electrodes, so water is conserved without an external reservoir.",
+        "paper_validated": false
+      },
+      "kinetic_model": {
+        "law": "j_ref(T)*(c/c_ref)^gamma*(1-s)^1.5*[exp(alpha_oxidation*F*eta/(R*T))-exp(-alpha_reduction*F*eta/(R*T))]",
+        "positive_current": "oxidation",
+        "coefficient_convention": "Effective exponent factors; no additional electron-number multiplier",
+        "coefficients": {
+          "anode": {
+            "oxidation": 1.0,
+            "reduction": 1.0
+          },
+          "cathode": {
+            "oxidation": 1.0,
+            "reduction": 1.0
+          }
+        },
+        "concentration_parameters": {
+          "anode": {
+            "reference_mol_m3": 40.88,
+            "exponent": 0.5
+          },
+          "cathode": {
+            "reference_mol_m3": 40.88,
+            "exponent": 1.0
+          }
+        },
+        "exchange_current_units": "A/m^3; already volumetric, no extra catalyst-area multiplier",
+        "kinetic_reference_temperature_K": 343.14,
+        "activation_energies_J_mol": {
+          "anode": 0.0,
+          "cathode": 0.0
+        },
+        "temperature_law": "j_ref(T)=j_ref*exp[Ea/R*(1/T_ref-1/T)]; Ea=0 means constant reference current",
+        "membrane_conductivity": {
+          "model": "saturated_vapor",
+          "law": "sigma=(0.5139*lambda_sigma-0.326)*exp[1268*(1/303-1/T)] S/m",
+          "saturated_vapor_interpretation": "Constitutive approximation: lambda_sigma=14.003 only in the PEM, at local T; transported lambda and conservative water sources are unchanged. CL conductivity retains local lambda in saturated_vapor mode.",
+          "saturated_vapor_all_ionomer_interpretation": "Constitutive approximation: lambda_sigma=14.003 in PEM and both CL ionomer phases, at local T. The CL ionomer_fraction^1.5 correction is retained. Transported water is unchanged unless a separate water model prescribes it.",
+          "paper_validated": false
+        },
+        "source_status": "Li2026 omits numerical transfer coefficients, orders and kinetic temperature law. Its cited Xia2021 p5 verifies coefficients1 and H2/O2 orders0.5/1 for a different parameter set, but supplies no kinetic reference temperature or activation energies. Configured values remain explicit reconstruction inputs, not verified Li2026 author settings.",
+        "default_policy": "The source-informed default borrows Xia2021 coefficients1, H2/O2 orders0.5/1 and CL porosity0.3 while retaining the target paper exchange currents and reference concentrations. Zero activation energies implement the printed constant-reference-current law; they are not fitted kinetic data. OCV1.18V remains an explicit reconstruction choice. The v9 default evaluates PEM conductivity at unit vapor activity to represent the paper full-wetting material assumption; transported water and CL conductivity remain local. This does not impose a saturated transported water state. All-ionomer and prescribed-wet-vapor modes are separate exploratory assumptions.",
+        "paper_validated": false
+      }
+    },
+    "ideal_net02": {
+      "config_fingerprint": "efad948d32d8c6af6f0c195a9eacd74e93582c4deac25b696fda4d6c8f2412b4",
+      "water_model": {
+        "model": "prescribed_wet_vapor",
+        "conductivity_model": "saturated_vapor",
+        "water_state": "prescribed lambda=14.003 in PEM and CL ionomer",
+        "product_phase": "vapor",
+        "net_water_transport_coefficient": 0.2,
+        "net_coefficient_interpretation": "Declared net water molecules per proton, not intrinsic electroosmotic drag; not identified in Li2026. Zero is the no-net-crossover limiting case.",
+        "prescribed_wet_limitations": "Idealized hydrated material; no condensation, dehydration, or water inventory evolution. Supersaturated vapor is allowed. Charge-linked crossover is paired between electrodes, so water is conserved without an external reservoir.",
+        "paper_validated": false
+      },
+      "kinetic_model": {
+        "law": "j_ref(T)*(c/c_ref)^gamma*(1-s)^1.5*[exp(alpha_oxidation*F*eta/(R*T))-exp(-alpha_reduction*F*eta/(R*T))]",
+        "positive_current": "oxidation",
+        "coefficient_convention": "Effective exponent factors; no additional electron-number multiplier",
+        "coefficients": {
+          "anode": {
+            "oxidation": 1.0,
+            "reduction": 1.0
+          },
+          "cathode": {
+            "oxidation": 1.0,
+            "reduction": 1.0
+          }
+        },
+        "concentration_parameters": {
+          "anode": {
+            "reference_mol_m3": 40.88,
+            "exponent": 0.5
+          },
+          "cathode": {
+            "reference_mol_m3": 40.88,
+            "exponent": 1.0
+          }
+        },
+        "exchange_current_units": "A/m^3; already volumetric, no extra catalyst-area multiplier",
+        "kinetic_reference_temperature_K": 343.14,
+        "activation_energies_J_mol": {
+          "anode": 0.0,
+          "cathode": 0.0
+        },
+        "temperature_law": "j_ref(T)=j_ref*exp[Ea/R*(1/T_ref-1/T)]; Ea=0 means constant reference current",
+        "membrane_conductivity": {
+          "model": "saturated_vapor",
+          "law": "sigma=(0.5139*lambda_sigma-0.326)*exp[1268*(1/303-1/T)] S/m",
+          "saturated_vapor_interpretation": "Constitutive approximation: lambda_sigma=14.003 only in the PEM, at local T; transported lambda and conservative water sources are unchanged. CL conductivity retains local lambda in saturated_vapor mode.",
+          "saturated_vapor_all_ionomer_interpretation": "Constitutive approximation: lambda_sigma=14.003 in PEM and both CL ionomer phases, at local T. The CL ionomer_fraction^1.5 correction is retained. Transported water is unchanged unless a separate water model prescribes it.",
+          "paper_validated": false
+        },
+        "source_status": "Li2026 omits numerical transfer coefficients, orders and kinetic temperature law. Its cited Xia2021 p5 verifies coefficients1 and H2/O2 orders0.5/1 for a different parameter set, but supplies no kinetic reference temperature or activation energies. Configured values remain explicit reconstruction inputs, not verified Li2026 author settings.",
+        "default_policy": "The source-informed default borrows Xia2021 coefficients1, H2/O2 orders0.5/1 and CL porosity0.3 while retaining the target paper exchange currents and reference concentrations. Zero activation energies implement the printed constant-reference-current law; they are not fitted kinetic data. OCV1.18V remains an explicit reconstruction choice. The v9 default evaluates PEM conductivity at unit vapor activity to represent the paper full-wetting material assumption; transported water and CL conductivity remain local. This does not impose a saturated transported water state. All-ionomer and prescribed-wet-vapor modes are separate exploratory assumptions.",
+        "paper_validated": false
+      }
+    }
+  }
+}

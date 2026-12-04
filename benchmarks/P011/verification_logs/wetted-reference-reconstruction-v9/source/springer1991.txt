@@ -1,0 +1,1196 @@
+PAGE 1
+Journal of The
+Electrochemical Society
+       
+Polymer Electrolyte Fuel Cell Model
+To cite this article: T. E. Springer et al 1991 J. Electrochem. Soc. 138 2334
+ 
+View the article online for updates and enhancements.
+ 
+This content was downloaded from IP address 83.83.69.194 on 04/12/2026 at 14:40
+
+PAGE 2
+2334 J. Electrochem. Soc., Vol. 138, No. 8, August 1991 9 The Electrochemical Society, Inc. 
+5. Union Carbide Corporation, Carbon Products Division 
+(now AMOCO Performance Products), Technical In- 
+formation Bulletins 465-223,465-225, 465-246. 
+6. P. Wagner, J. Am. Ceramic Soc., 55, 214 (1971). 
+7. O. M. Baycura, IEEE Trans. Indust., 5, 208 (1968). 
+8. K. Kinoshita and S. C. Leach, This Journal, 129, 1993 
+(1982). 
+9. "Chemical Engineers Handbook," 5th ed., R. H. Perry 
+and C. H. Chilton, McGraw-Hill, New York (1973). 
+10. W. L. Ingmanson et aI., TAPPI, 42, 840 (1959). 
+Polymer Electrolyte Fuel Cell Model 
+T. E. Springer,* T. A. Zawodzinski,* and S. Gottesfeld* 
+Los Alamos National Laboratory, Los Alamos, New Mexico 87545 
+ABSTRACT 
+We present here an isothermal, one-dimensional, steady-state model for a complete polymer electrolyte fuel cell 
+(PEFC) with a 117 Nation | membrane. In this model we employ water diffusion coefficients electro-osmotic drag coeffi- 
+cients, water sorption isotherms, and membrane conductivities, all measured in our laboratory as functions of membrane 
+water content. The model pre.dicts a net-water-per-proton flux ratio of 0.2 H20/H § under typical operating conditions, 
+which is much less than the measured electro-osmotic drag coefficient for a fully hydrated membrane. It also predicts an 
+increase in membrane resistance with increased current density and demonstrates the great advantage of a thinner mem- 
+brane in alleviating this resistance problem. Both of these predictions were verified experimentally under certain condi- 
+tions. 
+Fuel cells employing hydrated Nation or other hydrated 
+perfluorinated ionomeric materials as the electrolyte are 
+promising candidates for electric vehicle applications (1). 
+The polymer electrolyte provides room temperature start- 
+up, elimination of many corrosion problems, and the po- 
+tential for low resistance losses. Resistive losses within the 
+fuel cell result, in part, from the decrease of membrane 
+protonic conductivity following partial dehydration of the 
+membrane. On the other hand, cathode flooding problems 
+are caused when too much water is in the system. Clearly, 
+water management within the fuel cell involves walking a 
+tightrope between the two extremes. 
+Spatial variations of water content within the polymeric 
+electrolyte of a current~carrying fuel cell result from the 
+electro-osmotic dragging of water with proton transport 
+from anode to cathode, the production of water by the oxy- 
+gen reduction reaction at the cathode, humidification con- 
+ditions of the inlet gas streams, and "back-diffusion" of 
+water from cathode to anode, which lessens the concentra- 
+tion gradient. 
+The water distribution within a polymer electrolyte fuel 
+cell (PEFC) has been modeled at various levels of sophisti- 
+cation by several groups. Verbrugge and Hill (2-4) have 
+carried out extensive modeling of transport properties in 
+perfluorosulfonate ionomers based on dilute solution 
+theory. Fales et al. (5) reported an isothermal water map 
+based on hydraulic permeability and electro-osmotic drag 
+data. Though the model was relatively simple, some broad 
+conclusions concerning membrane humidification condi- 
+tions were reached. Fuller and Newman (6) applied con- 
+centrated solution theory and employed literature data on 
+transport properties to produce a general description of 
+water transport in fuel cell membranes. The last contribu- 
+tion emphasizes water distribution within the membrane. 
+Boundary values were set in these cases rather arbitrarily. 
+A different approach was taken by Bernardi (7). She con- 
+sidered transport through the gas diffusion electrodes, as- 
+suming the membrane to be uniformly hydrated, corre- 
+sponding to an "ultrathin membrane" case. 
+We present an isothermal, one-dimensional, steady-state 
+model for water transport through a complete PEFC. The 
+model includes transport through the porous electrodes, 
+based on calculated diffusivities corrected for porosity, 
+and transport through the membrane electrolyte, based on 
+experimentally determined transport parameters. In this 
+model, we employ water-diffusion coefficients, electro- 
+osmotic drag coefficients, water sorption isotherms, and 
+membrane conductivities, all of which are measured in our 
+laboratory as functions of membrane water content. We 
+deemed it highly desirable to use in our model a complete 
+* Electrochemical Society Active Member. 
+set of experimental data generated under conditions in 
+which the membrane is routinely handled (for example, 
+pretreated) and tested for PEFC work as consistently as 
+possible. Furthermore, we explicitly measured parameters 
+over the fullest possible range of water contents to enable 
+us to include the effects of the variation of water content as 
+a function of position within the membrane during any 
+current flow. 
+General Aspects of the Model 
+The distribution of water in a PEFC at steady state (con- 
+stant current and fluxes) is calculated in this model by con- 
+sidering water flow through the following five regions of 
+unit cross-sectional area within the fuel cell, as schemati- 
+cally illustrated in Fig. 1: the two inlet channels, the two 
+gas diffusion electrodes, and the Nation membrane. Not 
+only does water enter the fuel cell assembly as a com- 
+ponent of the humidified fuel and oxidant streams, but 
+water is also generated at the cathode by the oxygen re- 
+duction reaction. We entered into the model the cell cur- 
+rent, cel] and humidifier temperatures, anode and cathode 
+pressures, inlet gas flow rates, and oxygen/nitrogen ratio in 
+the cathode gas feed. The cell is considered isothermal be- 
+tween the inlet channels. 
+The water flow into the inlet channels is set by the tem- 
+peratures of the external gas humidifiers and the cell. 
+Water vapor is equilibrated at the saturation pressures set 
+by the humidifier temperatures in the inlet flow streams. 
+Entrained droplets may be considered to form and be 
+transported with the flow stream if the cell temperature is 
+less than the humidifier temperature. These droplets will 
+re-evaporate in the inlet flow channels if the condition of 
+the assumed thoroughly mixed fluid there become less 
+than saturation. Under these isothermal, thoroughly 
+mixed or mean conditions, the model can use entrained 
+droplets as a transport mechanism for water without hav- 
+ing to specify the details. We will discuss elsewhere a qual- 
+itative treatment of electrode "flooding" (large excess of 
+liquid water) when it occurs. Water vapor leaves the two 
+inlet flow channels at the mean role fraction of the respec- 
+tive channels. Reactant gases split their flow between the 
+gas-diffusion electrodes and the channel exits, as deter- 
+mined by the current and the respective stoichiometry. Bi- 
+nary diffusion of hydrogen and water vapor occurs 
+through the anode, and ternary diffusion of oxygen, nitro- 
+gen, and water vapor occurs through the cathode. 
+The flow of gas streams through the gas diffusion elec- 
+trode is modeled in a manner similar to that described by 
+Bernardi (7). Interdiffusion of gases through the porous 
+electrode is calculated from tabulated data using the 
+Stefan Maxwell equations with a Bruggemann correction 
+
+
+PAGE 3
+J. Electrochem. Soc., Vol. 138, No. 8, August 1991 9 The Electrochemical Society, Inc. 2335 
+H20, 02, N2 H.O, H. I sat 1 psat/p = PA/PA; = [2] XwA Xwc C C 
+From flow balance, the anode inlet water flow less the exit 
+water flow is the flow crossing interface 1 
+I VHXwhI (VH -- 1)XwlI 
+NIwA -- NLA = NwA;- -- aI [3] 
+1 - XawA 1 - X~l 
+where VH, the stoichiometric coefficient, is the ratio: N~2/ 
+NH2,~. On the cathode side there are three species. The inlet 
+dry gas mole fraction of oxygen, XON, is known. The inlet 
+02 mole fraction of the saturated gas is x~ = (1 - I Xwc)XoN. 
+The three species inlet flow rates and exit flow rates ex- 
+pressed proportional to I are 
+I 
+Niwc X~cVoI voI voI(1 - Xor~) - -- _-Z-7~ -; N~ = ~-; N~- [4] 
+2(1 - Xwc)XoN 2XoN 
+H20, O2, Nz HzO, Hz 
+CATHODE ANODE 
+EXIT EXIT 
+Fig. 1. Schematic diagram of fuel cell model. 
+applied to take account of the electrode porosity. The ef- 
+fect of the presence of water droplets is more difficult to 
+treat rigorously. In this initial attempt at modeling water 
+transport in the fuel cell, we deal with the droplet problem 
+only qualitatively (see below). 
+Equilibrium of water activity is assumed at the elec- 
+trode/membrane interface and determines the local 
+amount of water at the membrane surface. An experimen- 
+tally determined isotherm for water sorption into the 
+membrane is used to convert from water vapor activity to 
+water content in the membrane at the interface. The next 
+flux of water across the membrane is calculated using the 
+electro-osmotic drag and diffusion coefficients of water as 
+functions of membrane water content. 
+When the equations that determine the water balance 
+are solved, the membrane resistance and the O2 concentra- 
+tion at the catalyst interface are known. The cathode over- 
+potential and a V-I curve for the fuel cell can then be deter- 
+mined. Anode catalytic activity is considered so high that 
+anode overpotential is neglected. The onset of cathode 
+flooding will precede any anode flooding. On the other 
+hand, membrane drying near the anode could cause an ex- 
+treme increase in the overall resistance. The active catalyst 
+layer in the cathode is assumed to exist only as a thin plane 
+at the cathode/membrane interface. The rest of the cathode 
+serves only as a gas diffusion region. 
+Mathematical Model 
+Continuity equations in inlet flow channeL--Figure 1 
+shows the five regions and the four interfaces of the model. 
+When the constant cell current is J (A/cm2), the molar flux 
+of H2 through the anode is I = J/2F moYcm2-s. Flows of H2 
+and water are considered to be positive when moving to 
+the left toward increasing interface numbers. The O~ flow 
+is positive in the opposite direction. Under steady-state 
+conditions the N2 flow will always be zero. Fluxes and flow 
+rates, designated N, are numerically identical between in- 
+terfaces 1 and 4, because the cross-sectional area is unity. 
+If c~ is the ratio of the water flux crossing interface 1 (or 2) 
+to the molar flux I, and NwA and Nwc are the anode and 
+cathode water flow rates (or fluxes) through interfaces 1 
+and 4, respectively, then the fluxes are all related by 
+I = J/2F = NHa, 1 : 2No2.4 = NwA/Ot = Nwc/(1 + a) [1] 
+The fluid composition in the anode and cathode flo~w chan- 
+nels is assumed to be uniform. The anode and cathode feed 
+streams are each assumed to be saturated with water vapor 
+at the humidifier temperatures, as 
+- i)!; N~ L _ I _ _ Nwc - Nwc + (1 + a)l; N L (vo pol(l - XoN) [5] 
+2 2XoN 
+The total cathode exhaust flow, obtained by summing the 
+three exit flows in Eq. [5], are 
+N~ot~,c - 2(1 - X~c)XoN ~ ~ + I [0] 
+The mole fraction of water and oxygen at interface 4 and 
+throughout the cathode flow channel is the ratio of the 
+water or oxygen flow to the total flowthrough interface 4. 
+Thus 
+I XwcVo + 2(1 + ~)(1 - I XwC)XON Xw 4 -- 
+Vo + (2a + 1)(1 - X~c)XoN ' 
+(Vo -- 1)(1 -- XIwc)XoN 
+XO4 -- VO + (2a + 1)(1 -- X~c)Xo~ [7] 
+Similarly, throughout the anode flow channel from Eq. [3] 
+we get, for the mole fraction of water at interface 1 
+i ~(1 i PHXwA -- __ XwA ) 
+Xw, - ~wA - ~(1 - X~wA) + ,~ - 1 [8] 
+The continuity conditions have given us Xwl, xw4, and Xo4 
+as the input parameters and the (as yet unknown) ratio ~ of 
+water flux passing through interface 1 to flux I. Next we 
+develop the equations for water transport through the two 
+electrodes and the membrane. The region between inter- 
+faces 1 and 2 has binary diffusion of H~ and water vapor; 
+the region between interfaces 2 and 3 has water drag of 
+protonic current and water diffusion; and the region be- 
+tween interfaces 3 and 4 has ternary gas-phase diffusion. 
+Gas diffusion in the electrodes.--We assume that the 
+anode and cathode gas mixtures with water vapor act as 
+ideal gases. Let z increase in the direction of reactant flow, 
+that is, from interface 1 to 2 and from interface 4 to 3. The 
+Stefan-Maxwell equation for multicomponent diffusion 
+defines the gradient in mole fraction of the components 
+dxi x~N~ - xjNi 
+dz - RT ~ [9] PD~j 
+The binary diffusion coefficients were calculated for mass 
+diffusivity from the Slattery and Bird (8) estimation at low 
+pressures. The pressure-diffusivity product (atm-cm2/s) is 
+estimated from critical temperature, critical pressure, and 
+mass of the respective components A and B 
+p. DAB=a( T ~b(pcAP~B)l/3 
+~3/2 [10] (TcATcB)5/12 + Ms/ 
+
+
+PAGE 4
+2336 J. Electrochem. Soc., Vol. 138, No. 8, August 1991 9 The Electrochemical Society, Inc. 
+where a = 0.0002745, b = 1.832 for H2, O2, and N2, and 
+a = 0.000364 and b = 2.334 for water vapor. The e ~/2 term is 
+a Bruggemann correction of the diffusion coefficients to 
+account for the porosity of the electrode (9). 
+This model assumes only concentration gradients, not 
+total pressure gradients, across the electrodes. (A pressure 
+drop can occur across the membrane if the anode and cath- 
+ode pressures are different). From Eq. [9] we obtain the fol- 
+lowing differential equations for x~A across the anode and 
+for X~c and Xoc across the cathode 
+dXwA RTI 
+dz P ADwn --[X~A(1 + a) -- a] [11] 
+dxo RTI[xo(l+cO+O.5xwc 1- X~c - Xo] - -- - t- [12] 
+dz' Pc Dwo -~ON 
+dx~c 
+dz' 
+RTI [(1 - Xwc - Xo)(1 + ~) 
+L Pc D~N 
+0.5X~c + xo(1 + ~)7 + -J [13] 
+DoN 
+Equation [11] can be integrated across the anode thickness, 
+tA, from the initial condition of Xwh = Xw~ at z = 0 at inter- 
+face 1, which we know from Eq. [8], to obtain Xw2 at z = tA 
+at interface 2 
+o Xw2 = x~, - :~ exp ~P---~w / +-l+a [14] 
+Similarly, Eq. [12] and [13] can be simultaneously inte- 
+grated from the known initial conditions of Eq. [7] at inter- 
+face 4 to obtain Xo3 and Xw3 at interface 3. Although these 
+equations can be integrated analytically, we chose to inte- 
+grate them numerically. We now have the water mole frac- 
+tion in the gas mixture in contact with each side of the 
+membrane in terms of a and the input parameters and gas 
+phase (electrode) transport parameters. 
+In this model we have not considered the possibility of 
+large excesses of liquid water in the flow channels or 
+within the electrode. In solving the continuity equations 
+we did include, however, marginal situations in which a 
+slight volume of liquid water forms within the channels of 
+the electrodes. For the continuity equations, no distinction 
+was made between water gas and water liquid molecules. 
+If Pw exceeded Psat, then the excess water was considered 
+in the continuity equations as if it were finely dispersed 
+droplets (with zero volume), having transport properties 
+identical to those of water vapor. Only where the pressure 
+of the reacting gas (oxygen) had to be considered for the 
+cathode kinetics was the fraction of liquid water, x~,q, sub- 
+tracted and the real mole fraction for gas phase alone was 
+employed. Thus, the partial pressure of oxygen at the cath- 
+ode is PcxoJ(1 - xnq). 
+Water transport in membrane.~Memhrane water con- 
+tent at the interface is determined by the activity of water 
+vapor at the electrode/membrane interface, assuming 
+equilibrium. The activity in the vapor phase is xwP/Psat. 
+The saturation pressure of water, P~t, used here and previ- 
+ously in Eq. [2] was fitted to the following empirical ex- 
+pression according to tabulated values (10) 
+logl0P~t = -2.1794 + 0.02953T 
+- 9.1837 9 10-ST 2 + 1.4454 9 10-TT 3 [15] 
+Membrane water content was measured by Zawodzinski 
+et at., (11) as a function of water activity for the Nation 117 
+membrane by weighing membranes equilibrated above 
+aqueous solutions of various lithium chloride concentra- 
+tions. Figure 2 shows the resulting "isopiestic curve" 
+measured at 30~ Water content, X, is given as the ratio of 
+the number of water molecules to the number of charge 
+14 
+12. [] 
+,~ 10. 
+~. 8. 
+~t 6. 
+r162 
+4. 
+2. 
+O. 
+0.0 o.2 o.4 o.6 o.8 1.0 
+Water Vapor Activity (Pw / P,a, ) 
+Fig. 2. Measured membrane water content vs. water activity for 
+Nation 117 at 30~ and according to Eq. [16]. 
+(SO~H +) sites. A fit of the experimental relationship of X vs. 
+water vapor activity, a, used in the model is 
+X(~0c) = 0.043 + 17.81a - 39.85a z + 36.0a 3 for 0 < a -<- 1 [16] 
+The measured value of h in equilibrium with saturated 
+water vapor at 30~ is 14 H20 per charged site (see Fig. 2). 
+In the absence, at the moment, of isopiestic data at 80~ 
+we are assuming that the 30~ data applies to membrane 
+equilibrium with water vapor at 80~ Our measurements 
+also show that when the membrane, following partial dry- 
+ing, is immersed in liquid water, X can go as high as 22 
+when at Water boiling temperature and to 16.8 when at 
+80~ This apparent anomaly, in which water vapor and liq- 
+uid water (in equilibrium with each other) equilibrate sep- 
+arately to different membrane water contents, is of 
+theoretical and practical interest but will not be further 
+discussed here. For modeling purposes, we allowed X to in- 
+crease linearly from 14 to 16.8 as the mole fraction of water 
+exceeded saturation and increased from xw.s~t to 3Xw,~t, 
+that is, for 
+) <-- Psat ~< 3, h = 14 + . \-~at -- 1 [17] 
+We measured, in Nation 117, the number of water mole- 
+cules dragged per H § ion moved by electric field through 
+the membrane and found it to be 2.5 _+ 0.2 for a fully hy- 
+drated membrane in equilibrium with liquid water at 30 or 
+50~ (12) (the membrane in these last experiments had 
+been pretreated in boiling water). Based on work of La- 
+Conti et al. (13), we assume that the water drag coefficient 
+is linearly proportional to water content. We have recently 
+measured a value of only -0.9 water molecules dragged 
+per H § in partially hydrated Nation with a water content X 
+of 11, which would indicate that this proportionality as- 
+sumption will not underestimate water drag at low mem- 
+brane water content. Thus, for the "complex" H+(H20)~ mi- 
+grating through the membrane at 80~ we will designate 
+the number of water molecules per proton as ndrag, and 
+then 
+~7~drag = 2.5k/22 and Nw,drag = ndrag " (21) [18] 
+(The H § flux (2I) is twice the H2 flux, I.) 
+Using the pulsed-field gradient spin-echo nuclear mag- 
+netic resonance (NMR) technique, Zawodzinski et al. (11) 
+also measured the intradiffusion coefficient of water in 
+Nation 117 membranes equilibrated over aqueous solu- 
+tions of LiC1 to set the water activity in contact with the 
+membrane. We assume here that this intradiffusion coef- 
+ficient, D', relates a water diffusion flux to the gradient in 
+chemical potential or the gradient in the logarithm of ac- 
+tivity. In turn, the gradient, with respect to the laboratory 
+coordinate z' of water content h may be used 
+D'cw D'cw d(ln a) dk Nw,dif = - -- V~ - -- V(RT In a) = -D'Cw-- RT RT dk dz' 
+[19] 
+
+
+PAGE 5
+J. Electrochem. Soc., Vol. 138, No. 8, August 1991 9 The Electrochemical Society, Inc. 2337 
+In order to eliminate tracking the membrane swelling in 
+the model, we convert to the equivalent water concentra- 
+tion in a dry membrane, kpa~y/Mm, and to a new coordinate, 
+z, fixed to the dry membrane. To account for membrane 
+swelling, dry membrane thickness dimensions are ex- 
+panded by the factor (1 + sk). We define the corrected dif- 
+fusion coefficient Dk, which relates flux to gradient with 
+respect to the dry membrane coordinates in water content 
+>, and which is a function of }, 
+Nw,dif = -D'cw-- d(ln a) dk dk dz' 
+= _D,(kpd~y/Mmk da) dk pdry dk 
+\(l+s>,) ~a~ d~= MmDX~zz [20] 
+By differentiating the fit (at 30~ ofk vs. a, from Eq. [16], to 
+substitute for da/dX in Eq. [20], the transformed diffusion 
+coefficient for a coordinate fixed to the dry membrane is 
+. 1 k ) D' [21] 
+D~.a0c = (1 + sk) ~ a(17.81 - 79.70a + 108a ~) 
+From the measured thickness of dry and fully hydrated 
+Nation 117 membranes, we determined s to have a value of 
+0.0126. Given k, Eq. [16] is solved implicitly to determine a 
+and is differentiated to get da/dX for use in Eq. [21]. Fig- 
+ure 3 is a plot of D', D~, and their ratio as a function of Na- 
+tion 117 water content ~. The peak in the correction factor 
+and in D~ around k = 3 (Fig. 3) is very sensitive to the exact 
+form of the strong variation in water activity in this region 
+(see Fig. 2). In the model, Dx was represented by a cubic 
+polynomial for k > 4 and by tabular interpolation for k -< 4. 
+Equation [22] is the fit for k > 4 of D~ vs. ~ at 30~ corrected, 
+by an activation energy term, to the other temperatures we 
+used 
+_ 1 
+D~>4 = 10-6 exp I2416(Z 273 + Tcell) ] 
+(2.563-0.33>, + 0.0264k ~ - 0.000671X a) [22] 
+The activation energy of Eq. [22] was based on meas- 
+urements of Yeo and Eisenberg (14) on water diffusion in 
+acid from Nation of 1155 equivalent weight. 
+The net water flux through the membrane is 
+X Pdry dk 
+Nw = ~I -- ndrag" (2I)" 22 -- M~ D~ d-z [23] 
+dk - . ~ _ ~] IM~ 
+~ZZ- [ 2ndrag ~ pdr~(~) 
+and hence 
+[24] 
+Equation [24] can be integrated numerically from interface 
+2, where ~2 is determined by x~2 and Eq. [14]. This allows us 
+to calculate k3 and x'3. 
+Iterative solution.--The key to solving the water trans- 
+port through the PEFC occurs at this point, where we 
+must apply in iteration to determine the proper value of u. 
+We distinguish x~3, which is obtained following the inte- 
+gration of Eq. [24], from x~3, which is obtained following 
+integration from the cathode end using Eq. [7] and [13]. 
+These two values will be equal when the proper value of 
+is used. This iteration includes Eq. [1]-[24], which were dis- 
+cussed in the three previous sections and which are all 
+functions of ~. 
+Membrane resistance and voltage drop.--When the 
+water profile in the membrane has been determined, we 
+can determine the membrane resistance and the potential 
+drop across it. The conductivity of Nation 117 was meas- 
+ured above water for a range of water activities at 30~ The 
+conductivity was also measured at 30 and 80~ for a fully 
+hydrated membrane from which an activation energy was 
+6 .... i .... , .... 
+D, ,s ~ s ~ 
+ / 
+~ / Z 
+e 
+r~ 
+o , , i i i i i i i r .... 
+0 5 10 5 
+~, (H~O/$O;) 
+Fig. 3. Measured intradiffusion coefficient, D', at 30~ the cor- 
+rected diffusion coefficient, Dx, and the correction factor, DJD', calcu- 
+lated from measured activity and swelling, plotted against water con- 
+tent per charge site for Nation 117. 
+found and assumed to apply at all values of ~. The follow- 
+ing fit of conductivity in (~-cm)-' as a function ofk was ob- 
+tained 
+~30 = 0.005139k - 0.00326 for h > 1 
+or(Tee,) = exp 1268 3 3 273 + Tcel] %0 [25] 
+Below one water per charge site, the membrane conductiv- 
+ity was assumed constant. The membrane resistance in 
+~-cm 2 is obtained using Eq. [24] and [25] by integration 
+over the membrane thickness, tin, as 
+f~ m dz [26] Rm = ~(k) 
+Cathode overpotential.--To generate the complete cell 
+polarization curve, we assume a cathodic overpotential 
+loss in addition to the ohmic loss in the membrane. To cal- 
+culate this cathode loss we used the simple Tafel expres- 
+sion for J vs. ~ given in Eq. [27]. Thus 
+Fo.sF ] J=JoPc Xo3 exp L-~-~J [27] 
+1 -- Xli q 
+where ~ = Voc - Vceii - J" Rm .... The exchange current den- 
+sity Jo is referenced to pure oxygen at 1 arm at the open cell 
+potential Voc. As mentioned earlier, the mole fraction of 02 
+is corrected to a gas-phase fraction. For the sake of sim- 
+plicity, we do not consider in Eq. [27] the rather important 
+effects of excess liquid water on oxygen mass transport 
+rates within the cathode. 
+Because we initially specify the current density to get 
+the water and oxygen concentrations and membrane 
+resistance R .... Eq. [27] is solved implicitly to determine 
+the value of Vceu (only positive voltage allowed) corre- 
+sponding to the specified current density. 
+Results and Discussion 
+The model has 16 input parameters plus specific isopies- 
+tic, diffusion, and electro-osmotic drag data that can vary 
+for different membrane materials and many output vari- 
+ables that could be examined. We only focused on a few of 
+these parameters and variables to illustrate the effects of 
+water transport on the fuel cell system, as predicted by the 
+assumptions of the model, and to observe which aspects of 
+the model support and which fail to support certain exper- 
+imental results. While developing the equations for the 
+model, it was convenient to introduce c~, the ratio of net 
+water flux to water flux produced at the cathode. To evalu- 
+ate the model results, we will now use ~, the net water flux 
+
+
+PAGE 6
+2338 J. Electrochem. Soc., Vol. 
+Table I. The base-case input parameters and some computed 
+variables for a cell with Nation 117 membrane. 
+Input parameters Computed variables 
+J = 0.5 A/cm 2 Vcel] = 0.668 V 
+j = 0.01 A]cm 2 Rm~r, = 0.285 12-cm z 
+v. = 4 ct = 0.4 
+vo = 6 ~ = 0.2 H20 flux/H + flux 
+PA = 3 atm xwi = 0.1015 
+Pc = 3 atm x~a = 0.1013 
+tA = 0.0365 cm x~a = 0.2327 
+tc = 0.0365 cm x~ = 0.2264 
+t~ = 0.0175 cm Xo~ = 0.1329 
+Tr = 80~ Xo4 = 0.1403 
+T~t~ = T~tc = 80~ Rel Hum~ = 0.6515 
+Vo~ = 1.1 V Rel Hum4 = 1.4535 
+X~N = 0.21 (air) X]iq4 = 0.077 
+w~ X~c= 0.1558 
+per proton, which is simply 0.5~. The set of model parame- 
+ters used for our base case is listed in Table I along with 
+some of the computed variables for this case. When cur- 
+rent density is varied, vH and Vo are specified here for the 
+maximum current density of 2 A/cm 2 and inlet flow rates 
+are held constant at this value (i.e., v = ~m~x" J~JJ). Thus, 
+in Table I, although vH is 4 for a current density of 
+0.5 A/cm 2, vH will be 1 when the current density is in- 
+creased to 2 A/cm 2 at the same hydrogen flow rate. 
+For the base case, the anode and cathode gas streams 
+both enter at saturated conditions. The relative humidity 
+drops in the anode flow channel (x~ < X~A) but forms ad- 
+ditional liquid water in the cathode channel (x~4 > X~c). 
+Figure 4 shows the computed water profile as a function of 
+thickness fraction measured from the cathode on the left 
+across the Nation 117 membrane for four current densities. 
+The J = 0.5 A/cm 2 curve, corresponding to the values of 
+Table I, has a net water flux ratio [3 of 0.2 water molecules 
+per H § ion transported through the membrane. The net 
+water flux moves from right to left or in the direction of in- 
+creasing water content. At the higher current density there 
+is more net water flux even though the ratio of net water 
+flux per proton is less; thus, at the cathode, the values of 
+vary from 14.1 to 15 as the current density increases from 
+0.1 to 0.8 A/cm 2. Some excess liquid is present at the cath- 
+ode, so Eq. [17] describes the determination of ;~ at the 
+membrane surface in the presence of excess liquid water 
+at interface 3. The magnitude of the slope of the water pro- 
+files drops from cathode to anode, chiefly because the 
+water drag flux is proportional to water content and, thus, 
+less diffusion flux is required to offset it at steady state 
+nearer the anode. 
+An examination of the water and oxygen mole fractions 
+in Table I gives some insight into gas diffusion and the 
+16 
+14 
+U'J 12 
+N 8 
+o 6 
+2 
+0 
+' 0.2 T=t~ = 80~ 
+9 0.5 Tutc = 80oC * 0.8 
+0.o o'.= o'., 0'., ;., ,.o 
+THICKNESS FRACTION 
+Fig. 4. Computed water profiles in Notion ] ] 7 for the base case for 
+four current densities holding gas flow rates constant, VH = ] at ] 
+A]cm 2. The cathode is on the left, and the net water flux moves from 
+right to left, 
+138, No. 8, August 1991 9 The Electrochemical Society, Inc. 
+transport of water in the electrodes. Fully saturated water 
+vapor enters both anode and cathode flow channels at 
+3 atm pressure, 80~ corresponding to a water mole frac- 
+tion of 0.1558. The membrane water flux leaving the anode 
+flow channel and entering the membrane drops the re- 
+maining water vapor to a mole fraction, x~ of 0.1015. This 
+same membrane water flux, plus the water produced at the 
+cathode, add to the mole fraction of water in the cathode 
+and the cathode flow channel. Through the gas-diffusing 
+anode, the mole fraction of water vapor drops very slightly 
+to Xw2 of 0.1013. These slight variations in anode gas com- 
+position between interfaces 1 and 2 (across the anode) 
+mean that interplay between water and hydrogen gas 
+transport across the anode are not significant for overall 
+cell performance. In fact, considering interface 2 equiva- 
+lent to interface 1 would be of little consequence. Unlike 
+the case of the anode, across the cathode the water vapor 
+flux diffuses counter to the oxygen flux, and the change in 
+mole fraction across the cathode is not so slight. Because 
+the initial cathode inlet stream was already saturated with 
+water, excess liquid is present and is assumed to be thor- 
+oughly dispersed in the cathode and the cathode flow 
+channel where the mole fraction of liquid water, x]~q,4, is 
+0.077. Comparison of Xo3 to Xo4 (Table I) shows that the 02 
+pressure has dropped (at 0.5 A/cm 2) only by about 5% 
+across the cathode. This means that the limiting current 
+set by oxygen diffusion through the cathode is about 
+10 A/cm 2. 
+Under different operating conditions, the model pre- 
+dicts good performance with no significant liquid water 
+present. For example, referring to the previous base case, 
+if the anode humidifier temperature is raised to 105~ 
+while the cathode's is lowered to 20~ (cell temperature 
+80~ and the cathode stoichiometry is raised from 6 to 8.4, 
+then the relative humidity is 0.914 in the anode flow chan- 
+nel and is 0.930 in the cathode flow channel. A very small 
+amount of liquid is present at interface 3 (X~q,3 = 0.0035), 
+but this evaporates during the diffusion path to interface 4. 
+Examples are cited in which the cathode humidifier is at 
+80~ because, in the laboratory, less humidification to the 
+cathode gave poor cell performance, contrary to such 
+model predictions. We believe this is because of the partial 
+drying of the membrane that apparently takes place be- 
+cause of the excessive evaporative loss through the graph- 
+ite collector plates held at 80~ When this "additional" 
+cathode water removal path becomes understood, it will 
+be included in future models. 
+Figures 5-9 display three variables (cell voltage, V~en, 
+membrane resistance, Rm~m, and steady-state water-per- 
+1.0 
+0.8 
+0.6 
+0.4 
+0.2 
+X 
+~. 0.5 
+~" 0.4 
+x 0.3 
+q. 
+0 0.2 
+:~ 0.1 
+0.0 
+0 
+/ ' 
+~ o ~'~ ~,.~ ~ 
+_-8ooc 
+~~x tm,m = 17~ ~tm 
+.cm z) ",,\', 
+"''~'.... ........... "OH = 2. 
+..... ... " ........ ~"---.:" .... t). =4 
+....... :::::::::::::::::::::::: 
+I 
+1 2 
+CURRENT DENSITY A / cm 2 
+Fig. 5. Cell voltage, membrane resistance, and H20/H + flux ratio vs. 
+current density for different anode stoichiometry with anode humidifier 
+at 80~ 
+
+
+PAGE 7
+J. Electrochem. Soc., Vol. 138, No. 8, August 1991 9 The Electrochemical Society, Inc. 2339 
+1.0 
+~. (V) T~tA =105~ 
+0.8 ~ tmem = 175 ~tm 
+0.6 ~"C,~,~ .. _ 
+0.2 ~~, ...~--'~,.:':_ 
+x --~u =1 
+" ::::.:::: 
+1 
+i : ' o 1 2 
+CURRENT DENSITY A / cm ~ 
+Fig. 6. Cell voltage, membrane resistance, and H20/H + flux ratio vs. 
+current density for different anode stoichiometry with anode humidifier 
+at 105~ 
+proton flux ratio, [3) as a function of current density from 0 
+to 2 A/cm 2. Except where indicated, all parameters cor- 
+respond to the base case of Table L 
+Figure 5 shows the effect on the base case of varying the 
+anode stoichiometry. The only effect of variations in VH iS 
+through the role of H2 as a carrier for water vapor in the 
+inlet gas stream because the model assumes that over- 
+potential occurs only at the cathode/membrane interface. 
+Note that the steady-state water flux per H § ratio decreases 
+with increasing current density for a fixed H2 flow, and it 
+increases with increased He stoichiometry when more 
+water vapor is supplied at the anode. A higher water flux 
+results in lower membrane resistance and higher cell volt- 
+age at a given current density. 
+Figure 6 shows the effect of raising the anode humidifier 
+temperature above the cell temperature. The membrane at 
+low currents maintains a water content near 14 water mol- 
+ecules per membrane charge site throughout its thickness, 
+1.0 
+.,,.--'l / / 
+T.,=80~ / 
+,, / i 
+0.6 ,,\ 
+Ir - ~ 9 0.4 
+0.2 ...... \ 
+.--:2 ............. , \ ", 
+7 ) -',_~ 
+.... t 501xm 
+r- .... ............ t .... 1001xm 
+~ _ o.2 . -. -~. "-..~ ......... t .... 140gin 
+o 0.1 
+ff ...... t .... 175gin 
+0.0 0 1 2 
+CURRENT DENSITY A/cm ~ 
+Fig. 8. V~u, R~u, and H~O/H + flux ratio [3 vs. J for four Nation 117 
+membrane thicknesses at T,,~ = 80~ 
+and the resistance approaches 0.13 ~-cm 2. The addition of 
+more water vapor by raising the humidifier temperature 
+has improved cell performance by lowering the membrane 
+resistance considerably. This is clearly seen by comparing 
+the cell resistance and cell polarization curves shown in 
+Fig. 5 and 6. The initial high H20/H + flux ratio [3 of about 
+2.3 at 0.1 A/cm ~ occurs because the 105-80~ difference in 
+anode-to-cathode humidifier temperatures provides a gra- 
+dient in membrane water content. (Remember that we al- 
+lowed (in Eq. [17]) >, to increase with excess liquid water at 
+the interface.) At higher current and lower vH, the flux ratio 
+drops. At VH = 1, we cannot transport much water vapor 
+to the anode, which causes h to drop in the membrane. 
+This drops the electro-osmotic drag but also raises the re- 
+sistance. 
+Figure 7 shows the effect of holding VH at i (defined for 
+2 A/cm ~) and varying the temperature of the anode humidi- 
+fier, T~tA. Here the resistance increase with current is 
+much higher than in Fig. 5, because less water is available 
+from the anode feed stream for the membrane. The flux 
+ratio [3 increases as T~atA increases, principally because the 
+1.0 
+0.8 
+0.6 
+0.4 
+0.2 
+-,t 
+\ // i / / ~ tmem = 175 gm/ i / 
+.... x~:,~,, / .,.,.- ,,,, , 
+,.,%+, ,o.oS ooO,S ~.o 
+,...... ,, 
+R~..-~O'cmZ> , ~',Jj",.. N\. 
+t ) 
+T~tA 
+\ -- 80oc 
+x ............ 88oc 
+9 , .......... 96 C 
+9 ... '.. ",,, ...... 105oc 
+-- "~ ' ~ ' ~ ' -- ' " ' ~" " ~ "--= ?~ ,=~ ,'~ .'~ .=--" .=--= -=--=-=-'- e--" r 
+u I 
+o 1 
+CURRENT DENSITY A / em 2 
+Fig. 7. Cell voltage, membrane resistance, and H20/H + flux ratio vs. 
+current density for different anode humidifier temperatures with anode 
+stoichiometry of 1 at full current density. 
+1.0 
+~u (V) D. = 1 t 
+0.8 
+0.6 
+0.4 
+............ \ -.,. 
+..~ ~ tmem 50p, m 
+k ............ t=. 100gm 
+"~ x "~ .......... t.. 140p.m 
+0 1~" ~ 175~tm 
+-I- 
+r 
+0 
+0 1 2 
+CURRENT DENSITY A / cm 2 
+Fig. 9. Vcell , Re,,, and H20/H + flux ratio [3 vs. J for four Notion 117 
+membrane thicknesses at T~tA = 105~ 
+
+
+PAGE 8
+2340 J. Electrochem. Soc., Vol. 138, No. 8, August 1991 9 The Electrochemical Society, Inc. 
+drag coefficient is proportional to k. The inflections ob- 
+served near ~ = 1.59 occur because the slope of the k vs. 
+water activity curve changes when the water vapor at the 
+interface reaches saturation. (The value of nd~ is 1.59 at 
+k = 14.) In general, the value of ~ is less than ndr~g because 
+backdiffusion ameliorates the effect of the electro-osmotic 
+drag. 
+Figure 8 shows the significant advantage of thinner 
+membranes. At T~tA = 80~ four membrane thicknesses 
+are compared. With the thin 50 ~m membrane, not only is 
+the resistance less than 0.05 t2-cm 2, but the flux ratio ~ is 
+very low compared with the drag coefficient. Thus, the 
+need to continuousl~ replenish the anode with water from 
+the cathode in real stack operation becomes much smaller. 
+The backdiffusion of water is now able to supply the anode 
+need. Figure 9 shows the effect of the same membrane 
+thickness variation but at an anode humidifier tempera- 
+ture of 105~ Now the steady-state gradient of membrane 
+water content keeps the resistance lower for the thicker 
+membranes, but it also causes more water to move to the 
+cathode. 
+We performed several measurements to verify the pre- 
+dictions of the water transport aspects of this model. In the 
+first measurement we collected water from the outlet gas 
+streams of a 50 cm 2 cell with a 117 Nation membrane, using 
+Prototech electrodes, and compared it with the inlet 
+streams. We found at 500 mA/cm 2 that 0.2 H20 was trans- 
+ported per H + at 80~ 
+The second type of measurement was that of high-fre- 
+quency resistance ("ohmic resistance") of a 1 cm 2 Nation 
+117 cell operating on air and hydrogen at 80~ cell and hu- 
+midifier temperatures, and at 3 atm anode pressure and 
+5 atm cathode pressure. The anode-cathode high-fre- 
+quency resistance is measured at 5 kHz, where concentra- 
+tion polarization and faradaic effects are eliminated, leav- 
+ing, presumably, only the membrane resistance and any 
+contact resistance. Figure 10 shows that both the experi- 
+ment and the model indicate an increase in high-frequency 
+resistance (RHF) with cell current. When the anode and 
+cathode humidifier temperatures were raised to 105~ the 
+high-frequency resistance actually decreased slightly with 
+current density. We do not yet understand the observed 
+dependence of RHF on cell current when the cell is well hu- 
+midified (Tsat = 105~ 
+Some general comments about the approach described 
+in this manuscript are in order. We would like to stress 
+again the strong reliance, in this modeling effort, on mem- 
+brane parameters that have been measured in our labora- 
+tory. We believe that in the effort to model a complex sys- 
+tem such as this, where the results depend on so many 
+model parameters, the results of the code are of little value 
+unless they rely to the maximum extent possible on exper- 
+imentally derived parameters. In this context, let us briefly 
+r 
+0.5 t 80~ ANODE STOICH = 3 
+MEASURED HiGH @2 AJcm 
+0.4 FREQUENCY 
+PLUS 0.065 CONTACT 
+RESISTANCE 
+C~ o,3 
+Z 
+~p, 0.2. oo 
+LU 
+rr 0.1. 
+0.0 
+o.o 0:2 0'.4 o:s o.s 
+CURRENT DENSITY A/cm 2 
+Fig. 10. Measured high-frequency resistance of a fuel cell with 
+Nation i17 compared with model membrane resistance plus 
+0.065 ~-cm 2 resistance. The cathode pressure was raised to 5 atm 
+(3 atm on anode) to squeeze the membrane and electrodes. 
+review the experiments performed, to highlight several 
+aspects. The isopiestic technique has been shown here and 
+elsewhere (11) to provide a good basis for establishing a 
+range of well-defined water contents in the ionomeric 
+membrane, allowing us to derive the dependence of mem- 
+brane protonic conductivity and water diffusion coeffi- 
+cient on water content. Water (intra)diffusion coefficients 
+have been derived over a range of membrane water con- 
+tents using the 1H-pulsed gradient spin-echo (PGSE) NMR 
+technique (11). The ~H intradiffusion coefficient was found 
+to vary across a full order of magnitude as the mem- 
+brane water content varies between 2 and 14 water mole- 
+cules per sulfonate group. From arguments of H~O/H + pop- 
+ulation ratio in the membrane at high water contents and 
+from similar apparent values of D derived from NMR and 
+from protonic conductivity at small membrane water con- 
+tents, we conclude that the NMR measured D of 1H is very 
+close to D~20 in the range of water contents probe (11). We 
+do intend, however, to further test the full accuracy of this 
+conclusion in some future 170 NMR experiments. 
+Another subtle aspect needs to be mentioned in the con- 
+text of applying an intradiffusion coefficient, (as derived 
+from NMR or from a radioisotope labeling experiment), as 
+an interdiffusion coefficient, that is, using the intradiffu- 
+sion coefficient in a Fick's first law formalism (see Eq. [t9]). 
+In a strict analysis the intradiffusion coefficient (NMR) and 
+the interdiffusion coefficient (Eq. [19]) are not necessarily 
+identical (15). However, to complete this stage of work on 
+the PEFC model, we felt that the proton diffusion coeffi- 
+cient derived by NMR as a function of membrane water 
+content can yield, upon correction for activity coefficient, 
+a satisfactory approximation for the interdiffusion coeffi- 
+cient of water in the membrane. The values we obtained 
+for the intradiffusion coefficient of water are reasonable; 
+they fall between one order of magnitude smaller (for a 
+fully hydrated membrane) and two orders of magnitude 
+smaller (for a membrane with k = 2) than the intradiffusion 
+coefficient of water in liquid water, and they are in general 
+agreement with other reported values of D(intra) at high 
+(2-4) and very low (16) water contents. In fact, when the 
+water activity gradient is used in a Ficks first law expres- 
+sion (Eq. [19]), the effect D becomes almost independent of 
+water content (Fig. 3), at a level of 1.2 - 10 -6 cm2/s. This, 
+again, is a very reasonable result for the diffusion coeffi- 
+cient of water in a water-absorbing ionomeric membrane 
+like Nation. It is similar in magnitude to that reported by 
+Yeo and Eisenberg (14) for measurements under interdif- 
+fusion conditions. The reasonable order of magnitude of 
+Dwat~r evaluated here is stressed because, in other previous 
+contributions, much higher values of Dwater were men- 
+tioned, In fact, Dwate r higher than the diffusion coefficient 
+of water in liquids at the same temperature was invoked 
+(6). Such large values of Dwater were required to explain ex- 
+perimental observations, because it was assumed (4, 6) 
+that the electro-osmotic drag is not lowered as the mem- 
+brane water content becomes smaller. Our results show 
+clearly that experimental observations can be fully ac- 
+counted for with the apparently very conservative IeveIs of 
+Dw,ter in the membrane. These observations are based on 
+the NMR measurements and their interpretation. The ca- 
+pability to account for observed cell performance with 
+such conservative water diffusion coefficients is, in turn, 
+based on the lowering of the electro-osmotic water drag in 
+the membrane with the lowering in membrane water con- 
+tent (Eq. [18]). It is the interplay between the diffusion 
+coefficient of water and the degree of water drag, including 
+the variations of these two parameters with membrane 
+water content, which, together, determine the water pro- 
+file in the membrane under given humidification condi- 
+tions and cell current density. 
+In the context of the latter point, we would like to stress 
+the difference between the electro-osmotic drag, desig- 
+nated by nd~,g in this paper, and the steady-state flux ratio 
+H20/H + designated by ~ because these two parameters 
+have sometimes been intermixed in previous discussions 
+of this system. It should be clear that nd~g is what one 
+measures for a membrane fully immersed in liquid water, 
+when the electro-osmotic drag is recorded at unit activity 
+
+
+PAGE 9
+J. Electrochem. Soc., Vol. 138, No. 8, August 1991 9 The Electrochemical Society, Inc. 2341 
+of water throughout the system. On the other hand, in a 
+fuel cell operating at steady state at a certain current den- 
+sity, there would be usually a significant gradient of water 
+content (see Fig. 4), and, hence, the measured flux of water 
+from anode compartment to cathode compartment per 
+proton passed through the membrane ~ would be signifi- 
+cantly smaller than ndrag (see Eq. [23]). This distinction be- 
+tween 13 and ndrag has significant practical implications in 
+the context of the extent of"back-pumping" of water from 
+cathode to anode, which would be required during steady- 
+state cell operation. It should be clear that the level of 
+water recirculation required is given by ~, not by nd~g, and 
+thus is significantly lower than would be suggested by 
+naive inspection of only nd~ag. 
+Finally, we should bring up two discrepancies between 
+the real PEFC system with which we have experimented 
+and the validity domain of this model. One noticeable dis- 
+crepancy is that the model does not predict the need to hu- 
+midify the cathode feed stream continuously at any appre- 
+ciable current density. In practice,however, we found that 
+in cells based on the Nation 117 membrane, the highest 
+performance is obtained only with well-humidified cath- 
+ode feed streams. We believe that this is because evapora- 
+tive water losses from the cell are substantial, in practice, 
+at least in our test cell configurations. Unless supplied 
+with an aerosol of water (T,,t = 105~ the membrane loses 
+water at an excessive rate, which cannot be compensated 
+by water production at the cathode. This evaporative loss 
+is not considered in our model at present, and, therefore, 
+the model does not predict the need for extensive cathode 
+humidification. On the other hand, as stressed before, the 
+model does not consider the effect of substantial excess of 
+liquid water in the cathode. One important effect expected 
+is an additional thin film diffusion barrier for reactant gas 
+transport (17). Such an excess of liquid water may be es- 
+sential, however, to achieve the highest degree of mem- 
+brane hydration, and, thus, the highest possible protonic 
+conductivity. How to compromise between these two con- 
+flicting effects of excess liquid water at the cathode is a 
+key to the successful operation of a PEFC. 
+Conclusions 
+We developed a simple, one-dimensional, isothermal 
+model of a complete polymer electrolyte fuel cell that has 
+provided useful insight into the cell's water transport 
+mechanisms and their effect on the cell's performance. We 
+applied equilibrium conditions between membrane water 
+and electrode water vapor at the membrane/electrode in- 
+terfaces and considered the electro-osmotic and diffusion 
+driving forces for water in the membrane and diffusion for 
+water vapor and reactant gases in the electrodes to obtain 
+material balances throughout the cell. The model used 
+data that we measured for 117 Nation membranes, includ- 
+ing water content vs. water activity and water diffusion co- 
+efficient, protonic conductivity, and electro-osmotic water 
+drag as a function of membrane water content. 
+The model was designed for water in the vapor state in 
+the electrodes, but it could accommodate some excess liq- 
+uid water assumed to be very finely dispersed. Experimen- 
+tal verification of some of the model predictions was suc- 
+cessful when the measured cell was operated under 
+conditions in which excess liquid was not present in the 
+cathode. Measured net steady-state water flux per H § in a 
+50 cm 2 cell of 0.2 H20/H + agrees with model predictions at 
+80~ cell and humidifier temperatures. Likewise, the meas- 
+ured high-frequency resistance of a 1 cm 2 cell at an 80~ 
+humidifier temperature increased with current density, as 
+the model predicted. This effect was not observed when a 
+105~ humidifier temperature was used. 
+An important conclusion is that the net water per H § flux 
+ratio in a PEFC can be as little as one-tenth of the electro- 
+osmotic drag coefficient measured for a fully hydrated 
+membrane, thus reducing the problem of water manage- 
+ment for PEFC stacks. 
+Acknowledgments 
+We wish to acknowledge our many fruitful discussions 
+with Mr. Thomas Fuller, who contributed to the develop- 
+ment of the work described herein. This work was sup- 
+ported by the U.S. Department of Energy, Office of Con- 
+servation and Renewable Energy. 
+Manuscript submitted Dec. 10, 1990; revised manuscript 
+received Feb. 11, 1991. 
+Los Alamos National Laboratory assisted in meeting the 
+publication costs of this article. 
+LIST OF SYMBOLS 
+Subscripts 
+1 anode plenum to anode interface 
+2 anode electrode to membrane interface 
+3 membrane to cathode interface 
+4 cathode to cathode plenum interface 
+A anode region, or component A 
+B component B 
+C cathode region 
+H hydrogen, H2 
+N nitrogen, N2 
+O oxygen, O2 
+mem membrane 
+sat saturation 
+w water 
+Superscripts 
+I initial value entering inlet flow channels 
+L final value leaving inlet flow channels 
+Parameters and variables 
+D diffusion coefficient, cm2/s 
+F Faraday constant, 96,484 C/mol 
+I water molar flux produced at cathode J/2F, mol/ 
+cm 2 s 
+J current density, A/cm 2 
+Mm equivalent weight of membrane 
+Mw molecular weight of water 
+ndrag electro-osmotic drag coefficient 
+N molar flux, mol/cm 2 S 
+p~ critical pressure, atm 
+P pressure, atm 
+R molar gas constant 
+Rcell membrane resistance, tl cn~ 2 
+t thickness, cm 
+T temperature, ~ 
+Tc critical temperature, K 
+V cell potential, V 
+x mole fraction 
+z distance variable, cm 
+ratio of net H~O flux in membrane to H20 flux prod- 
+uct at cathode 
+ratio of net H20 flux in membrane to H § flux in mem- 
+brane 
+water content or local ratio H~O/SO~ in the mem- 
+brane 
+p density, g/cm 3 
+stoichiometric coefficient 
+REFERENCES 
+1. R. A. Lemons, J. Power Sources, 29, 251 (1990). 
+2. M. Verbrugge and R. Hill, J. Phys. Chem., 92, 6778 
+(1988). 
+3. M. Verbrugge, This Journal, 136, 417 (1989). 
+4. R. Hill and M. Verbrugge, ibid., 137, 886 (1990). 
+5. J. L. Fales, N. E. Vanderborgh, and P. Stroeve, in "Dia- 
+phragms, Separators, and Ion-Exchange Mem- 
+branes," J.W. van Zee, R. E. White, K. Kinoshita, 
+and H.S. Burney, Editors, PV86-13, p. 179, The 
+Electrochemical Society Softbound Proceedings 
+Series, Pennington, NJ (1986). 
+6. T. Fuller and J. Newman, in "Fuel Cells," R. E. White 
+and A. J. Appleby, Editors, PV 89-14, p. 25, The Elec- 
+trochemical Society Softbound Proceedings Series, 
+Pennington, NJ (1984). 
+7. D. Bernardi, ibid., p. 51. 
+8. J. C. Slattery and R. B. Bird, AtChE J., 4, 137 (1958). 
+9. R. E. De La Rue and C. W. Tobias, This Journal, 106, 
+827 (1959). 
+10. "Handbook of Chemistry and Physics," 62nd ed., CRC 
+Press, Boca Raton, FL (1981). 
+11. T. Zawodzinski, M. Neeman, L. Sillerud, and S. 
+Gottesfeld, J. Phys. Chem., Submitted. 
+12. C. Derouin, J. Pafford, S. Radzinski, T. Springer, and 
+S. Gottesfeld, Abstract 627, p. 903, The Electrochem- 
+ical Society Extended Abstracts, Vol. 89-1, Los 
+Angeles, CA, May 7-12, 1989. 
+
+
+PAGE 10
+2342 J. Electrochem. Soc., Vol. 138, No. 8, August 1991 9 The Electrochemical Society, Inc. 
+13. A. B. LaConti, A.R. Fragala, and J.R. Boyack, in 
+"Electrode Materials and Processes for Energy Con- 
+version and Storage," J. D. E. McIntyre, S. Srini- 
+vasan, and F. G. Will, Editors, PV 77-6, p. 354, The 
+Electrochemical Society Softbound Proceedings 
+Series, Pennington, NJ (1977). 
+14. S. C. Yeo and A. Eisenberg, J. Appl. Polym. Sci., 21, 875 
+(1977). 
+15. J. Crank, "The Mathematics of Diffusion," 2nd ed., 
+Clarendon, Oxford (1975). 
+16. T. Nguyen, J. C. Hedstrom, and N. Vanderborgh, in 
+"Fuel Cells," R. White and A. Appleby, Editors, 
+PV 89-14, p. 39, The Electrochemical Society, Soft- 
+bound Proceedings Series, Pennington, NJ (1989). 
+17. T.E. Springer and I. D. Raistrick, This Journal, 136, 
+1594 (1989). 
+Measurements of Double-Layer Capacitance at the Preoxidized 
+Ni/Fused Na2S04 Interface 
+Yiing-Mei Wu*" 
+Department of Materials Science and Engineering, The Ohio State University, Columbus, Ohio 43210 
+ABSTRACT 
+The double-layer capacitance in a fused Na2SO4 film on a preoxidized Ni electrode at 1200 K was measured by elec- 
+trochemical impedance spectroscopy. The capacitance-potential curve has a maximum at a potential of -0.6 V vs. 
+Ag/Ag2SO4, silica reference electrode, resulting from the additional contribution of a faradaic reaction. 
+Most of the studies of double-layer properties have been 
+conducted on metal electrodes in aqueous solutions (1-5). 
+Only a few researchers investigated the capacitance (C)- 
+potential (E) relation in molten salt electrolytes. Graves 
+and Inman (6) have reviewed the case for a liquid lead elec- 
+trode in KC1-LiC1 melts. The capacitance is thought to 
+comprise both the double layer and faradalc contributions. 
+The shape of the C-E curve is parabolic with a minimum at 
+the Epzc (potential of zero charge). More recently, Painter 
+et al. (7) used a model of charged hard sphere fluid in con- 
+tact with a charged hard electrode wall to explain the fea- 
+tures of the capacitance for the metaYmolten salt (alkali 
+halides) interface. Although the magnitude of the calcu- 
+lated capacitance is comparable with experimental values, 
+the temperature dependence of capacitance at Epzc cannot 
+be reproduced by the hard sphere model. This probably 
+arises from "relaxation" of the structure, especially near 
+the metal/molten salt interface, where the interactions be- 
+tween metal-ion and ion-ion are strongest. 
+In the current study, the capacitance in a fused Na2SO 4 
+film on a preoxidized Ni electrode was measured by elec- 
+trochemical impedance spectroscopy. With an appropriate 
+equivalent circuit, obtaining capacitance values from im- 
+pedance measurements is straightforward and accurate, as 
+compared to other pulse methods (8). This system was 
+chosen because of its relevance to the hot corrosion degra- 
+dation of metals or alloys in gas turbines and other fuel 
+combustion systems. Furthermore, as the development of 
+the molten salt fuel cells and batteries advances, the need 
+for information on the structure of the electrode/molten 
+salt interface has become rather urgent. Double-layer ca- 
+pacitance, among other surface properties, is an important 
+and experimentally accessible parameter in that respect. 
+Experimental Procedure 
+Thin film impedance measurement at 1200 K were car- 
+ried out using the apparatus and procedures reported ear- 
+lier (9). The working electrode (WE) was a 99.9975% pure 
+preoxidized Ni wire wound around the outer surface of an 
+yttria-stabilized zirconia reference electrode (RE). A plati- 
+num foil counterelectrode (CE) encircled the zirconia RE 
+without touching the preoxidized nickel WE. The space 
+between the CE and WE was made small (about 2 mm) so 
+that a thin layer of used salt could be held there during an 
+experiment. A fused silica reference electrode also con- 
+* Electrochemical Society Student Member. 
+Present address: Mobil Research and Development Company, 
+Paulsboro, New Jersey 08066-0486. 
+tacted the nickel WE to act as the second RE. The combi- 
+nation of the zirconia and silica reference electrodes pro- 
+vided measures for both the basicity and oxygen pressure 
+at the WE. The Ni WE was preoxidized in pure oxygen at 
+1200 K for 2 h, resulting in an oxide thickness of 4.3 ~m. 
+After this preoxidation, Ni WE arrangement was im- 
+mersed briefly into fused Na2SO4 contained in a silica cru- 
+cible, and the gas atmosphere was changed to a catalyzed 
+0.1% SO2-O2 gas mixture. Upon withdrawal of the sample 
+from the melt, a thin fused salt film covered the electrodes. 
+The thickness of the fused salt film between the WE and 
+CE was about 2 mm. The previous study (9) had shown 
+that the WE was passive under these conditions, i.e., the 
+salt film did not directly contact the Ni metal substrate. 
+Electrochemical impedance measurements were per- 
+formed with a Princeton Applied Research (PAR) 5208 
+two-phase lock-in analyzer and a PAR 273 potentiostat in- 
+terfaced through an IEEE 488 bus to an IBM PS-2 com- 
+puter. This system generated a sinusoidal voltage which 
+was applied to the WE with a maximum amplitude less 
+than 10 mV for frequencies ranging from 10 -3 to 105 Hz. A 
+fast Fourier transform (FFT) technique was employed for 
+frequencies from 10 -3 to 10 Hz to increase measurement 
+speed and lower the degree of perturbation to the cell. 
+Through use of the potentiostat, polarization of the WE 
+with respect to the silica RE was performed and imped- 
+ance measurements were made after the polarization cur- 
+rent was stabilized (change of less than 10% per 10 min). 
+Impedance data were stored and plotted by the computer. 
+Potentiodynamic polarization was conducted with the 
+same potentiostat in a separate experiment. The scan rate 
+was 1 mV/s. 
+Results and Discussion 
+Figure 1 shows the typical impedance spectrum at the 
+open-circuit potential and the corresponding equivalent 
+circuit, which were reported earlier (9). In Fig. 1, the low- 
+frequency Warburg impedance corresponds to the diffu- 
+sion of oxidant, $2072-, in the thin salt film 
+Wo = ~or - j), j = ~ [1] 
+where % is the Warburg coefficient, as shown in the equiv- 
+alent circuit in Fig. 1, co = 2~rf and f is the frequency. The 
+two semicircles at medium and high frequencies were at- 
+tributed to the impedance for the charge transfer at the ox- 
+ide-salt interface, Ro/s, and the resistance to the movement 

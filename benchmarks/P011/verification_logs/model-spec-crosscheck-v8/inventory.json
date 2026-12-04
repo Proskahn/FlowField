@@ -1,0 +1,16 @@
+{
+  "CFC/case.json": "6fcd8836194cc2bf6c49096d2e604b4e1ddc108ee60449679fcc6043cc755b7c",
+  "CFC/design.json": "b06366b8a92dc51ea89ee1bacc866c857d1fb3b1712219fe15dda8eb53a0426e",
+  "CFC/result.json": "f6d74b4b57fd64d7b011e32994a0f651f8d075f2dd4f36981f256392d612aaf2",
+  "IGA/case.json": "7892a0cc17c3ece35d3ccfc9f92c1bf8558e2e1fbd1a05f9cd4d896f8d967db2",
+  "IGA/design.json": "2115f44a9598df581cc964a8fb780680449ab65666bc07f7dc37c3569c550cfb",
+  "IGA/result.json": "883628de28d5a6869b48f0a2972c0f31664f12a2f65438ee77f92cb99a5849ae",
+  "README.md": "756c1c64dca60a542fd588c452639a980707b9b98621e201e2fb52ba2c97a480",
+  "active-area-hypotheses.json": "d8e3bc2255198b5ab28c181a79048b6db9f971ce8060f84054e227f1e26f445f",
+  "audit_cl_hydration.py": "80e316dab2fa9728bb75e07dcfc5d0fa4b2b7aa39e0a4d30a8dfa8e1ece7e95a",
+  "audit_dependencies/field_parser_p007_metrics.py": "e9e2cd3504cdddb27960d15dff1a8d3adabeafaa7a44c8fa48a78863d2c8e657",
+  "audit_dependencies/geometry.py": "2a631ef3e13c4daf61c8883de7f9644ab8510c9dc8f0d485d88526b12c6a6d8b",
+  "audit_dependencies/metrics.py": "d3279cbbd2ed6d91131ed34a286d5bfa9548063043c9601959e53148816e4677",
+  "hydration-and-charge-losses.json": "8dacf0c99124002d9326cab5bbbabdaa1a0fa52842b18ee3503f8432b4b58a49",
+  "sources.json": "a84576e7aded69d0b343e153cb8603002ea95003f844c6ecfbac7df61e96a3f5"
+}

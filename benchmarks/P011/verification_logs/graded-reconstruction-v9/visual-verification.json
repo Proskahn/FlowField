@@ -1,0 +1,17 @@
+{
+  "inspected_at_utc": "2026-12-04T20:06:59.884883+00:00",
+  "image": "figures/default-mesh-comparison.png",
+  "image_sha256": "8f4531c7ca211d6fdc45447d7a8e6ac3b3f92ec42fb1240a518fe21667594521",
+  "visual_inspection_completed": true,
+  "checks": {
+    "six_warm_CFC_IGA_cases_displayed": true,
+    "figure_values_match_report_to_display_precision": true,
+    "paper_current_and_pressure_reference_lines_correct": true,
+    "axis_units_legends_and_protocol_legible": true,
+    "no_observed_clipping_or_overlap": true,
+    "source_reference_not_rendered_as_uncertainty_band": true,
+    "warm_ramp1_and_separate_cold_controls_explicit": true,
+    "excluded_controls_and_GA_holdout_recorded": true
+  },
+  "scope": "Visual review of generated PNG; PDF shares the same Matplotlib figure. No paper agreement inferred."
+}

@@ -1,0 +1,7 @@
+test_fv_convergence_and_graded_resolution (test_slab_resolution.SlabReferenceTests.test_fv_convergence_and_graded_resolution) ... ok
+test_linear_small_current_limit (test_slab_resolution.SlabReferenceTests.test_linear_small_current_limit) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.115s
+
+OK

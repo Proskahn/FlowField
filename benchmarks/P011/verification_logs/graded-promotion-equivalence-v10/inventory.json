@@ -1,0 +1,9 @@
+{
+  "README.txt": "77bbad3850f593ddd081ec50f6d51b8b60134f87422038526fe85f4bd01b1b75",
+  "config.py.candidate": "019bcffc0394920aeaed89e18ded3991b8dc223ee03accc58863792ff9e2667d",
+  "config.py.proposed.patch": "b5fda962b22d10d12065de8809f2c9b7b6119a038d0e7e50974af89f80138eec",
+  "geometry.py.candidate": "85508e9e1c088eaef1e19997bc16c0305a6e1afdf9444aed8fc50a3b0d9d4dcc",
+  "geometry.py.proposed.patch": "51de8b5c016687fae68393ded244248ea65fe7926f8ec79098a418011e337b71",
+  "prepare_and_compare.py": "2ddde8f0f2a16d5f57f38860c7aa57e329faa3b8e5bff83cd7de0d5e4fbff1a7",
+  "report.json": "dc5b3dbd444cc34a7df74a166dd35febd15ac906d2aa439b87ef211df4d85ac0"
+}

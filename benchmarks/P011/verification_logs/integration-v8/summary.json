@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-04",
+  "model_revision": "tapered-pemfc-two-phase-v8",
+  "p011_tests": {
+    "run": 89,
+    "passed": 89
+  },
+  "framework_multi_tests": {
+    "run": 5,
+    "passed": 5
+  },
+  "framework_optimization_tests": {
+    "run": 28,
+    "passed": 26,
+    "errors": 2,
+    "error": "Missing flowfield.problems.level1_small_continuous.p006 module in all-problem/P006 suite tests; P011 CLI tests pass."
+  },
+  "single_dry_run_count": 25,
+  "multi_dry_run_count": 20,
+  "all_plans_use_frozen_default": true,
+  "benchmark_restart_recommended": false,
+  "qualification": "Integration/test success does not establish paper agreement."
+}

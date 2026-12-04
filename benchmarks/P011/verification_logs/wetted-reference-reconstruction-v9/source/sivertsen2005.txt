@@ -1,0 +1,790 @@
+                                                   Journal of Power Sources 141 (2005) 65–78
+
+
+
+
+           CFD-based modelling of proton exchange membrane fuel cells
+                                                    B.R. Sivertsena,1 , N. Djilalib,∗
+                                            a Norwegian University of Science and Technology, NTNU, Norway
+                                              b Institute for Integrated Energy Systems, University of Victoria,
+
+                                                                Vic., BC, Canada V8W 3P6
+
+                                                     Received 28 July 2004; accepted 31 August 2004
+                                                           Available online 6 November 2004
+
+
+
+Abstract
+   A comprehensive non-isothermal, 3D computational model for proton exchange membrane (PEM) fuel cells has been developed, and
+implemented into a computational fluid dynamic (CFD) code. The model allows parallel computing, thus making it practical to perform
+well-resolved simulations for large computational domains. The model accounts for convective and diffusive transport and allows prediction
+of the concentration of species. Distributed heat generation associated with the electrochemical reaction in the cathode and anode is included
+in the model. The model solves for the electric and ionic potentials in the electrodes and membrane, and the local activation overpotential
+distribution is resolved, rather than assumed uniform, making it possible to predict the local current density distribution more accurately.
+   Maximum current densities are predicted under the land areas as a result of the dominant influence of ohmic losses over concentration
+losses on the activity at the catalyst layer. A parametric analysis shows that substantially different spatial distributions can be obtained by
+varying the asymmetry parameter with no noticeable change in the global current density and polarization curve. Changing the conductivity
+radically alters the current distribution by changing the relative influence of ohmic to activation overpotentials.
+© 2004 Elsevier B.V. All rights reserved.
+
+Keywords: PEM fuel cell; Fuel cell modeling; Overpotential; Simulation; CFD; Parallel computing
+
+
+
+1. Introduction                                                                       The difficult experimental environment of fuel cell
+                                                                                  systems has stimulated efforts to develop model that could
+    Recent years have seen significant increase in power den-                     simulate and predict multi-dimensional coupled transport
+sities, reliability and overall performance of proton exchange                    of reactants, heat and charged species using computational
+membrane (PEM) fuel cells, but the underlying physics of the                      fluid dynamic (CFD) methods. The first applications of
+transport processes in a fuel cell— which involve coupled                         CFD methods to fuel cells focused on two-dimensional
+fluid flow, heat and mass transport with electrochemistry—                        models ([1–4]). More recently, CFD and improved transport
+remain poorly understood. The development of physically                           models have allowed the development of increasingly more
+representative models that allow reliable simulation of the                       realistic computational models, accounting for fluid, thermal
+processes under realistic conditions is essential to the devel-                   and electrochemical transport, complex three-dimensional
+opment and optimization of fuel cells, the introduction of                        geometries including flow and cooling channels, and
+cheaper materials and fabrication techniques, and the design                      two-phase transport (e.g. [5–8]).
+and development of novel architectures.                                               Simulations of 3D PEMFC geometries have required some
+                                                                                  simplifications in order to reduce computational require-
+                                                                                  ments. In particular, it is only very recently that CFD-based
+                                                                                  models have started to include resolved catalyst layers and to
+  ∗ Corresponding author. Tel.: +1 250 721 6034; fax: +1 250 721 6323.
+                                                                                  account for non-uniform distributions of overpotentials at the
+     E-mail addresses: ndjilali@uvic.ca (N. Djilali); brsi@statoil.com
+                                                                                  electrodes [9–11]. A common issue to many computational
+(B.R. Sivertsen)
+   1 Present address: Statoil ASA, Corporate Strategic Technology, Trond-         models is the uncertainties associated with the specification
+heim, Norway.                                                                     of various parameters that impact the transport processes. As-
+
+0378-7753/$ – see front matter © 2004 Elsevier B.V. All rights reserved.
+doi:10.1016/j.jpowsour.2004.08.054
+66                                  B.R. Sivertsen, N. Djilali / Journal of Power Sources 141 (2005) 65–78
+
+sessing the sensitivity of the flow, thermal or electrochemical           • Ohmic heating in the bipolar plates and in the gas diffusion
+response to these uncertainties is essential.                               electrodes is neglected due to high conductivity.
+   In this paper a single-phase, three-dimensional, non-                  • Ohmic heating is neglected in the membrane. Heat trans-
+isothermal model is presented. This model is implemented                    port in the membrane is assumed to take place due to con-
+into the commercial CFD code Fluent 6.1, with custom-                       duction only.
+developed user-subroutines that take account of the physico-              • Electro-neutrality prevails inside the membrane. The pro-
+chemical processes associated with PEM fuel cells. The                      ton concentration in the membrane is assumed to be con-
+model has the capability of resolving the catalyst layer, and,              stant and equal to the concentration of fixed sulfonic acid
+in contrast with most published models, this model accounts                 groups.
+for a distributed overpotential at the cathodic catalyst layer,           • The overpotential at the anode is assumed to be constant.
+and heat sources at each electrode, rather than lumping the               • The gas diffusion layer is assumed to be homogeneous and
+heat sources/sinks at the cathode as is common practice. This               isotropic.
+model also takes into account convection and diffusion of
+different species in the channels as well as in the porous gas            2.2. Model equations in gas ﬂow channels
+diffusion layer, heat transfer in the solids as well as in the
+gases, electrochemical reactions and the transport of liquid                 CFD codes are structured around numerical algorithms
+water through the membrane. Large scale and fine mesh sim-                that solve equations representing physical conservation laws
+ulations for fuel cells remain relatively scarce due to the com-          in order to obtain the velocity field and associated mass, heat
+puter intensive nature of the numerical models. A key feature             and scalar transport quantities. The three-dimensional steady
+of the model implementation presented here is parallel com-               state mass conservation (continuity) equation is given by:
+puting which allows simulations with finer mesh resolution
+                                                                           ∂(ρu) ∂(ρv) ∂(ρw)
+and/or a large number of computational nodes.                                   +     +      =0                                        (1)
+                                                                            ∂x    ∂y     ∂z
+                                                                          where ρ is the density of the mixture, and u, v and w are the
+2. Model description and ﬁeld equations                                   velocities in the x, y and z direction, respectively. The density
+                                                                          of the mixture is calculated using:
+   The model presented here is a full three-dimensional
+                                                                                      1
+model that resolves coupled transport processes in the mem-               ρ=                                                          (2)
+brane, catalyst layer, gas diffusion electrodes and reactant                        i yi /ρi
+flow channels of a PEM fuel cell. The model was imple-                    where yi is the mass fraction of species i. The density of each
+mented via a set of user defined subroutines in a commer-                 species, ρi is obtained from the perfect gas law relation:
+cial CFD code, Fluent 6.1 [12]. The implementation allows
+simulations using parallel processing. The assumptions and                       pop Mi
+                                                                          ρi =                                                         (3)
+governing equations are presented in this section.                                RT
+                                                                          in which pop corresponds to the anode or cathode side pres-
+2.1. Assumptions                                                          sure, Mi is the molecular weight, T is the temperature and R
+                                                                          is the universal gas constant.
+   Under constant load conditions, a fuel cell is assumed to                  The flow field is governed by the steady state Navier–
+operates in steady state. Since the gas streams in the flow               Stokes equations, which express momentum conservation for
+channels are humidified, hydrogen and air at low velocities               a Newtonian fluid. A convenient formulation for CFD is:
+(Reynolds number), laminar flow and ideal gas behaviour are
+assumed. The complex nature of the transport processes in                 ∇ · (ρvv) = −∇p + ∇τ + Smom                                  (4)
+PEM fuel cells precludes systematic modelling of all pro-                 where v and p are the velocity and pressure vectors, τ is the
+cesses in a three-dimensional model, and phenomena that                   viscous stress tensor matrix and Smom is a momentum source.
+are second order under normal operating conditions are ne-
+glected:
+                                                                          2.2.1. Mass transport equations
+• All water produced in the electrochemical reactions is as-                 The steady state mass transport equation can be written in
+  sumed to be in the gas phase, and phase change and two                  the following general form:
+  phase-transport are not considered.
+• Dilute solution theory is used to determine the species                 ∇ · (ρvyi ) = −∇ · ji + Si                                   (5)
+  diffusion.                                                              where yi is the mass fraction of species i, ji is the diffusive
+• The membrane is assumed to be fully humidified and its                  mass flux vector. The source term Si is set to zero in the flow
+  protonic conductivity is taken to be constant.                          channels, where no reaction takes place. Multicomponent ef-
+• The membrane is considered impermeable to gases and                     fects are usually considered to be small in dilute solutions
+  cross-over of reactant gases is neglected [13].                         and in solutions where the species are of similar size and
+                                     B.R. Sivertsen, N. Djilali / Journal of Power Sources 141 (2005) 65–78                             67
+
+nature [14,15]. In order to account for the tortuosity in the
+porous media in the electrodes, the dilute diffusion model had
+to be used. In Fluent 6.1 there is no straight forward way of
+taking into account the tortuosity when the Maxwell–Stefan
+equations are applied.
+   The diffusive mass flux vector ji can be written as [16]:
+         N−1
+         
+ji = −         ρDij ∇yj                                         (6)
+         j=1
+
+where Dij is the binary-diffusion coefficient.
+   The binary diffusion coefficients are dependent on tem-
+perature and pressure. They can be calculated according to                                   Fig. 1. Schematic of the cathode side.
+the empirical relation [14]:
+                                                                           in which γ is the porosity and Sm is a mass source, specified
+             T 1.75 (1/Mi + 1/Mj )1/2            −3                        for the anode and cathode according to Eqs. (16) and (17)
+Dij =              1/3        1/3 2 × 10                (7)
+         p                                                                 presented in Section 2.4.
+                k Vki     +   k Vkj
+                                                                               In Fluent 6.1, a superficial velocity, based on the volumet-
+where Dij is the binary diffusion coefficient, T is the temper-            ric flow rate, is used inside the porous medium. This superfi-
+ature in Kelvin, p is the pressure in atm, Mi is the molecular             cial velocity is also used to ensure continuity of the velocity
+                i, and Vki is the atomic diffusion volume.
+weight of species                                                          vectors across the porous medium interface. More accurate
+The values for Vki is given by Cussler [14].                               simulations of porous media flows would require solution of
+                                                                           the physical velocity throughout the flow-field, rather than
+2.2.2. Energy transport                                                    the superficial velocity. Fluent 6.1 provides the possibility
+   The energy equation, which expresses the first law of ther-             of solving the transport equation in the porous media using
+modynamics, can be expressed as:                                           the physical velocity. However, the inlet mass flow is calcu-
+                                                                         lated from the superficial velocity and therefore the pressure
+                                                                          drop across the porous media would be the same whether the
+∇ · (v(ρE + p)) = ∇ keff ∇T −      hj jj + (τeff · v) +Sh
+                                                                           physical or superficial velocity formulation is used.
+                                      j
+                                                                               The porous media model essentially consists of an extra
+                                                                (8)        momentum sink term added to the standard fluid flow Eq.
+                                                                           (4). This source term consist of two loss terms, viscous and
+where E is the total energy, keff is the effective conductivity,
+                                                                           inertial:
+and jj is the diffusion flux of species j and h is the enthalpy,                                                          
+τeff is the effective stress tensor matrix and Sh is the source                             3              3
+                                                                                                                   1
+term per unit volume per unit time. However, the dissipation               Smom,i = −          Dij µvj +      Cij ρvj vj             (10)
+                                                                                                                   2
+energy will be very low in the fuel cell due to low velocity                                 j=1              j=1
+laminar flow and can be omitted from the energy equation.                  where Smom,i is the source term for the momentum equation
+The first three terms on the right-hand side of Eq. (8) represent          in the x, y or z direction, µ is the dynamic viscosity, C is the
+the energy transfer due to conduction, species diffusion, and              inertial resistance factor matrix and D is a matrix containing
+viscous dissipation, respectively.                                         the inverse of the permeability, α. Note that the inertial loss
+                                                                           term is only significant for high flow velocities, and its con-
+2.3. Model equations in gas diffusion layers                               tribution is negligible in the present model. The momentum
+                                                                           sink generates a pressure gradient in the porous region. The
+    The gas diffusion electrodes consist of carbon cloth or                steady state momentum equation in the porous media using
+carbon fibre paper and can be considered as porous media                   the physical velocity formulation can then be written as:
+through which reactant gases are distributed to the catalyst
+                                                                                                              µ
+layer, while the solid matrix of the layer collects current and            ∇ · (γρvv) = −γ∇p + ∇γτ − v + Smom                          (11)
+connects the reaction zone to the collector plates. Fig. 1 shows                                              α
+a schematic drawing of the cathode side of the fuel cell model,            where γ and α are porosity and permeability respectively, and
+illustrating the transport of reactants, electrons and products.           the other variables are defined as per Eq. (4).
+    The equations that govern gas transport phenomena in the
+diffusion layers are similar to those used in the channels with            2.3.1. Mass transport equation in porous media
+the addition of a porosity parameter. The mass conservation                   The steady state species transport equation in porous me-
+equation is expressed as:                                                  dia takes the form:
+∇ · (ργv) = Sm                                                  (9)        ∇ · (ργvyi ) = ∇ · (ργDieff ∇yi ) + Si                     (12)
+68                                   B.R. Sivertsen, N. Djilali / Journal of Power Sources 141 (2005) 65–78
+
+where the source term is given by Eqs. (16) and (17) for the               source terms need to be included in both mass conservation
+anode and cathode gas diffusion layers, respectively. Dieff is             and the transport equations.
+an effective diffusion coefficient that takes into account the
+effect of additional drag by the irregular shape and the actual            2.4.2. Current calculations
+length of the pores in comparison with a bundle of straight                   The current density at both cathode and anode is calculated
+parallel capillaries with constant diameter, and is given by               using the Butler–Volmer equation [18]:
+[14,17]:                                                                                                                              
+                                                                                                     βnFη               (1 − β)nFη
+            Di                                                             i = i+ + i− = i0 exp               − exp −
+Dieff = γ                                                      (13)                                   RT                    RT
+            µp                                                                                                                         (19)
+where Di is the diffusion coefficient, γ is the gas-phase poros-
+                                                                           where i0 is the exchange current density, n is the number of
+ity and µp is the tortuosity factor. The tortuosity factor can
+                                                                           electrons per mole of reactant, η is the local overpotential and
+be split into a factor that accounts for the actual length of the
+                                                                           R is the universal gas constant. β is the asymmetry parameter,
+channel µL , and a shape factor µF , (µp = µL µ2F ) [17]. It
+                                                                           which is determined empirically to be between 0.4 and 0.6
+should be noted that the alternative Bruggemann correction
+                                                                           [18]. The sensitivity of the model to this parameter will be
+which is frequently used is essentially equivalent for low tor-
+                                                                           discussed subsequently.
+tuosities and porosities in the range 0.4–0.5. In this work, a
+                                                                              The exchange current density is calculated from the fol-
+tortuosity factor of 3 is used [14].
+                                                                           lowing relations [13]:
+                                                                              Cathode:
+2.3.2. Energy transport in porous media
+                                                                                             γO        γ ++
+   Eq. (8) is used to calculate the energy transport in the                       ref+ cO2
+                                                                                                 2
+                                                                                                    c H+ H
+                                                                            +
+porous media with an effective thermal conductivity, keff ,                i0 = i0                                                     (20)
+                                                                                        cOref       cHref
+                                                                                                        +
+calculated as the volume average of the fluid conductivity                                  2
+
+and the solid conductivity (assuming thermodynamic equi-                       Anode:
+librium), i.e.:                                                                                   γH           γ −+
+                                                                                            c H2     2
+                                                                                                           c H+     H
+                                                                           i−
+                                                                                 ref−
+keff = γkf + (1 − γ)ks                                         (14)         0 = i0                                                     (21)
+                                                                                            cH
+                                                                                             ref
+                                                                                               2
+                                                                                                           cH
+                                                                                                            ref
+                                                                                                              +
+where kf is the thermal conductivity in the fluid phase and ks
+is the solid medium thermal conductivity.                                  where ci is the concentration of species i, the superscript “ref”
+                                                                           indicates a reference state, and γ is an empirically determined
+2.3.3. Potential                                                           concentration parameter. For the cathode γO2 = 1/2 and
+   The potential distribution in the gas diffusion layer can be            γH+ = 1/2 [13]; and for the anode γH2 = 1/4 and γH+ = 2
+calculated by applying the generic transport equation without              [13].
+the convective terms.                                                         In this model the concentration of protons at the catalyst
+                                                                           surface of the cathode and anode is assumed constant. Eqs.
+−∇ · (σ∇φ) = Sφ                                                (15)        (20) and (21) can then be simplified:
+                                                                                                         +
+where σ is the electronic conductivity. The source term, Sφ ,              i+
+                                                                            0 = kc (cO2 )
+                                                                                          γO2
+                                                                                              (cH+ )γH+                                (22)
+is equal to the local current production which is given in Eq.
+(19), and φ is the local potential.                                        i−
+                                                                            0 = ka (cH2 )
+                                                                                          γH2
+                                                                                                                                       (23)
+                                                                           where kc and ka are experimentally determined constants that
+2.4. Catalyst layer                                                        are dependent on the geometry of the catalyst layer.
+                                                                               No additional terms are required for mass transport losses,
+2.4.1. Mass sources and sinks                                              since these are accounted for in the exchange current density
+   The local volumetric source and sink terms associated with              through the concentration term. When the overpotential due
+the electrochemical reactions are proportional to the local                to mass transport losses is high, the concentration of reactants
+current density:                                                           in the catalyst layer is low, and this results in a low local
+                      MH2                                                  current density.
+SH2 (kg s−1 m−3 ) = −      i                        (16)
+                       2F                                                      The dependence of the exchange current density on tem-
+                      MO2                                                  perature is accounted for using the relation of Parthasarathy
+SO2 (kg s−1 m−3 ) = −      i                        (17)                   et al. (quoted by Fuller and Newman [19]):
+                       4F                                                                                         
+                      MH2 O                                                                    'E      1      1
+SH2 O (kg s−1 m−3 ) =        i                      (18)                   i0 = i0 (Tref ) exp            −                            (24)
+                       2F                                                                       R Tref        T
+where Mj are the molar masses to be, and F is Faraday’s                    where 'E is the activation energy ('E = 73.2 kJ mol−1 ),
+constant. Product water is assumed in vapour form. These                   and Tref a reference temperature.
+                                     B.R. Sivertsen, N. Djilali / Journal of Power Sources 141 (2005) 65–78                               69
+
+    The activation overpotential stems from losses that are as-               The total cell potential for the fuel cell is calculated in the
+sociated with the kinetics of the reactions taking place on the            post-processing:
+surface of the electrode. Activation losses are the most impor-
+tant irreversibility in low and medium temperature fuel cells              Ecell = Ecathode − Eanode − ηmem − ηcontact                  (28)
+[20]. When the reaction is not sufficiently fast to maintain the           where Ecathode is set equal to Vinput,cat , the input cathode
+system in equilibrium at the surface, an activation overpoten-             half-cell potential, Eanode is the anodic half-cell potential
+tial needs to be taken into account. In many previous studies,             (reversible cell potential minus overpotentials at the anode),
+a constant surface overpotential is assumed in order to lin-               ηmem is the potential loss in the membrane, and ηcontact is the
+earize the Butler–Volmer equation. In this work, the local                 contact resistance.
+activation overpotential at the cathode is obtained from:
+ηact = Er − ir − Vinput,cat                                    (25)        2.4.3. Heat sources and sinks
+                                                                               The heat generated in a fuel cell is due to changes of en-
+where ir represents the ohmic losses. Vinput,cat is the half-cell          thalpy and irreversibilities related to charge transfer. In or-
+potential at the cathode side, which is an input parameter                 der to calculate the heat generation, both charged and non-
+used in the model to specify the operating point of the cell.              charged species need to be considered. Values for the entropy
+The reversible cell potential in Eq. (25), Er , is obtained from           of electrons and protons are required for the computation.
+the Nernst equation:                                                       Lampinen and Fomino [22,23] presented a method of calcu-
+                                                                         lating 'G, 'H and 'S for each half-cell reaction. Imple-
+        ◦    RT             aH2 O
+Er = E −         ln 0.5                                      (26)          menting this approach allows resolution of the heat gener-
+             nF       aO × a2 + × ae2−                                     ation between the cathode and anode, and a more accurate
+                         2     H
+                                                                           prediction of the temperature profile in the fuel cell.
+where E◦ is the open circuit voltage at standard pressure and
+                                                                               The energy balance for a half-cell can be written as [22]:
+a is the activity. It is assumed that the electrons are in their
+standard state and hence the activity is taken as 1.                       Q̇ = r'H + Pel                                               (29)
+    The ohmic losses in Eq. (25) are obtained from solving
+the potential equation in the gas diffusion layer.                         where Q̇ is the heat absorbed, r is the reaction rate of the half-
+    The activity of the protons in the membrane is difficult to            cell reaction, 'H is the half-cell reaction enthalpy and Pel is
+specify. The concentration of protons is assumed to be con-                the electric power. The half-cell heat production/absorption
+stant in the membrane. This implies that the activity of the two           for a real process can be shown to be [22,24]:
+half-cell reactions should be equal, and that the value of the
+                                                                           q̇ = |i/nF |('H + (−'G)) − |i||η| = |i/nF |(T'S) − |i||η|
+proton activity will only influence the local heat production
+in the half-cell reactions. Bernardi and Verbrugge [13] refer                                                                           (30)
+to experimental measurements where the fixed-charge-site
+concentration in the membrane is found to be 1.2 mol dm−3 ,                where n is the number of electrons per mole of reactants,
+which is almost equal to a 1 molar solution. In Ref. [21] the              'H, 'G and 'S are the half-cell changes in enthalpy, Gibbs
+activity of protons in a 1 molar sulfuric acid, H2 SO4 , solu-             free energy and entropy, respectively, i is the local current
+tion at 25 ◦ C is given as 0.1316. Compared to other 1 molar               density, η is the voltage drop (overpotential) due to ohmic
+solutions this is a low value and it is considered to be a worst           losses and reaction resistance, and F is Faraday’s constant.
+case scenario. In this model the activity of protons is assumed            The entropy change at standard state with platinum catalyst
+constant and independent of temperature.                                   is taken as 'S = 0.104 J mol−1 K−1 for the anode side, and
+    The activity of water vapour is given by:                              'S = −326.36 J mol−1 K−1 for the cathode side [22,24].
+          p H2 O
+aH2 O =                                                        (27)        2.5. Membrane
+          pw,sat
+where pH2 O is the partial pressure of water vapour and pw,sat                 The polymer electrolyte membrane acts primarily as a ma-
+is the saturated water pressure.                                           terial barrier between the anode and cathode reactants, and as
+    The anodic activation overpotential is much smaller than               a protonic conductor. Both water and heat are also transported
+the overpotential at the cathode [20]. Its local variation is              through the membrane.
+therefore neglected, and a constant anodic overpotential is
+assumed in the present model. Due to current conservation,                 2.5.1. Potential ﬁeld and heat transfer
+the average current density at the anode and cathode have                     Electro-neutrality is assumed to prevail inside the mem-
+to be equal. Hence the anodic overpotential can be found by                brane. Following Bernardi and Verbrugge [25], proton con-
+applying an algorithm which calculates the Butler–Volmer                   centration within the membrane is assumed to be constant
+equation using a value for the overpotential that provides                 and equal to the concentration of fixed sulfonic acid groups.
+an average current density at the anode equal to that at the               This is a valid assumption for a fully humidified membrane,
+cathode.                                                                   however, in future work, approaches similar to those used for
+70                                  B.R. Sivertsen, N. Djilali / Journal of Power Sources 141 (2005) 65–78
+
+calculating charges in semiconductors should be considered                are given by Janssen [28]. In this model lmem is assumed
+for computing the concentration of protons in the membrane.               to be constant. This is consistent with the fully humidified
+   Heat conduction through the membrane is represented by                 membrane assumption [28].
+Eq. (8), without any convective or source terms.
+   The potential field in the membrane is computed using
+                                                                          3. Boundary conditions
+−∇ · (κ∇φm ) = 0                                              (31)
+where κ is the ionic conductivity, and φm is the ionic potential            Boundary conditions are required at all boundaries of the
+in the membrane. Eq. (31) is solved subject to a constant                 computational domains, as well as at internal interfaces.
+potential at the anode and a distributed flux at the cathode
+(see Section 3.3 for description of boundary conditions).                 3.1. Inlet conditions
+   The ionic conductivity is dependant on water content, λ,
+in the membrane. For a fully humidified membrane values                       At the inlet of both anode and cathode flow channels the
+between 14 and 16.8 are reported [26]. In this model a con-               boundary values are prescribed from the stoichiometric flow
+stant value of 15 is used, and the conductivity is obtained               rate, temperature and mass fractions. The mass flow rate
+using the empirical model of Springer et al. [26], yielding a             at the inlet is prescribed in conjunction with a fully devel-
+conductivity of 13.375 S m−1 .                                            oped laminar flow profile. Exact solutions for such profiles
+                                                                          are available for a variety of cross-sectional areas, but we
+2.5.2. Water transport in the membrane                                    found it computationally more effective to use an approxima-
+   The current model considers only operation under fully                 tion which provides values within 1% of the exact solution
+humidified conditions. It is common to distinguish between                [29]:
+three water transport mechanisms in polymer membranes:                                     y n       z m 
+                                                                          u = umax 1 −                1−                           (37)
+electro-osmosis, diffusion and convection. The model used                                    b             a
+here is based on the approach of Janssen [28], where rather
+                                                                                           m+1           n+1
+than prescribing specific transport mechanisms individually,              umax = um                                                (38)
+fundamental thermodynamic considerations are used to ac-                                    m             n
+count for all the different mechanisms through a chemical                 where umax is the maximum velocity, a is the half-width of a
+potential [28]:                                                           non-circular duct, b is the half-height of a non-circular duct
+                                                                          and um is the average velocity. Relations for the values m and
+j = −L++ ∇φm − L+w ∇µw                                        (32)
+                                                                          n are [29]:
+Nw = −Lw+ ∇φm − Lww ∇µw                                       (33)                            a −1.4
+where j is the current density of protons, φm is the local po-            m = 1.7 + 0.5
+                                                                                               b
+tential, µw is the local chemical potential of water and the L                  
+variables are Onsager coefficients.                                                 2,                   for ba ≤ 13
+    The physical interpretation of L++ is the specific pro-               n=
+                                                                                    2 + 0.3( ba − 13 ), for ba ≥ 13
+ton conductivity, κ [28]. According to Onsager relations
+L+w = Lw+ . It can be shown that Lw+ = ξκ    F [28], in which ξ           The model was implemented to allow the option of having
+is the number of water molecules transported with each pro-
+                                                                          fully humidified inlet reactant flows. The saturation pressure
+ton. Further discussion and physical interpretation of Lww is
+                                                                          for water vapour is given as a quartic equation developed us-
+provided in Sivertsen [24].
+                                                                          ing a regression of tabulated values from Moran and Shapiro
+    In Janssen’s model, Eqs. (32) and (33) are combined in
+                                                                          [30].
+order to express the water flux in terms of the current density
+of protons:                                                               pw,sat (Pa) = (1.268366 × 10−8 × T 4 − 1.498267 × 10−5
+Nw = tw j − lmem ∇µw                                          (34)                         ×T 3 + 0.0067091643 × T 2 − 1.348318703
+in which                                                                                   ×T + 102.5034101) × 105                 (39)
+       Lw+                                                                This equation is valid for temperatures from 323.15 to
+tw =                                                          (35)
+       L++                                                                383.15 K (50–110 ◦ C).
+                L+w L+w
+lmem = Lww −                                                  (36)        3.2. Outlet conditions
+                 L++
+The parameter tw is a measure of the electro-osmotic drag and                The momentum equation solver in Fluent uses a pressure
+the term lmem ∇µw is related to the back transport of water               correction method which does not allow specification of two
+in the membrane. Values for lmem for different membranes                  different reference pressures in the computational domain.
+                                     B.R. Sivertsen, N. Djilali / Journal of Power Sources 141 (2005) 65–78                              71
+
+Since the reactant gas flow channels are separate and gener-               3.4. Land areas
+ally at different pressures, pressure boundary conditions are
+used at the outlets.                                                           In the areas where the gas diffusion electrodes are in con-
+                                                                           tact with the bipolar plates (the land area) a constant reference
+3.3. Boundary conditions at internal interfaces                            voltage equal to zero is applied as a boundary condition both
+                                                                           at the anode and at the cathode. At all other walls, the electron
+3.3.1. Interface between the electrode and the ﬂow                         flux is set to zero.
+channel
+   At the interface between the electrode and the flow chan-               3.5. Walls
+nel, a user defined function (UDF) was implemented to en-
+force a zero flux of electrons. This is done by overwriting the               On all walls the no-slip boundary condition is applied for
+value of the potential in the first cell in the flow-channel side          the momentum equations.
+of the interface with the same value as the adjacent cell on                  Different boundary conditions for the energy equation can
+the electrode side, thereby enforcing a zero potential gradient            be employed: specified heat flux, temperature or convective
+normal to the interface.                                                   heat transfer. The specific boundary condition will be pre-
+                                                                           sented with each of the cases investigated in this paper.
+3.3.2. Interface between the electrode and the membrane
+    Due to the structure of the Fluent CFD code, the inter-                4. Computational procedure
+face between the membrane and the electrodes is defined
+as a wall (impermeable boundary). This is done mainly to                       The governing transport equations are solved subject to
+prevent any crossover of species and electrons through the                 the various boundary conditions presented in the preceding
+membrane, but also to prevent pressure related problems.                   section using the Fluent 6.1 [12] CFD code. Fluent 6.1 is
+The wall has a fluid region on each side, and each side is                 a parallel code using a finite volume method and an itera-
+therefore treated as a distinct wall. This is implemented by               tive segregated implicit solver. Second order discretization
+creating a “shadow” of the wall cell layer. The “walls” are                schemes are utilized for all transport equations (i.e. central
+thermally coupled, such that heat transfer can be directly                 differencing for diffusion terms, and second order upwind for
+computed from the solution in the adjacent cells, and hence                convection terms).
+no additional boundary conditions is required for the energy                   The model equations specific to physico-chemical trans-
+equation. The use of an internal wall is an expedient way                  port in PEM fuel cells presented earlier were implemented
+of implementing our model in Fluent and it is physically                   using a set of UDFs written in C and dynamically linked with
+consistent, but more straightforward alternatives should be                the Fluent source code. These UDFs were developed such as
+explored.                                                                  to maintain the parallel computing capabilities which sig-
+    The potential profile in the membrane is solved by setting             nificantly enhances the useability of the code for problems
+the ionic potential to zero at the anode side interface between            necessitating a large number of computational nodes. An-
+the catalyst and the membrane. This is based on the assump-                other important feature of the model presented here is an
+tion that the potential at the anode side is uniform. At the               iterative voltage–current algorithm also implemented using
+membrane–catalyst interface on the cathode side, a negative                UDFs. This algorithm allows prediction of the cell current
+flux equal to the consumption of protons in the adjacent cell              density based on a target cell operating voltage, and does not
+in the catalyst layer is specified.                                        require the assumption of a specific constant overpotential
+    As described earlier, the gradient of the chemical potential           over the entire cell, but rather allows prediction of the spatial
+is used to calculate the water flux through the membrane. The              variation of the local surface overpotential.
+profile of the chemical potential in the membrane is computed
+using the water transport equation subject to specified values
+at the membrane/electrode interfaces. Local equilibrium is                 5. Test case geometry and parameters
+assumed at the interfaces, i.e. the water in the membrane
+and the water vapour in the electrode are in equilibrium. The                  The geometry, parameters and operating conditions used
+boundary conditions at the anode and cathode interfaces are                in the simulations correspond to the experimental test case
+[28]:                                                                      of Wang et al. [31]. It is common to compare results from
+                       pw                                                  model predictions with polarization curves obtained from
+µmem
+ w   = µ0w + RT ln                                             (40)
+                       p0                                                  experiments or other models. This is not a very satisfactory
+                                                                           way of verifying model performance. Until progress is made
+where µmem
+        w     is the chemical potential of water vapour in the             in the difficult problem of obtaining detailed and reliable in
+membrane at the interface, µ0w is the chemical potential at                situ experimental data, we will continue to use polarization
+standard conditions, pw is the water vapour pressure in the                curves and complement the assessment with an analysis of
+electrode at the interface, and p0 is the standard pressure.               the physical results obtained with the model. Given the state
+72                                 B.R. Sivertsen, N. Djilali / Journal of Power Sources 141 (2005) 65–78
+
+of development of PEM fuel cell modelling, the complexity                Table 1
+of the transport phenomena, and the large range of physical              Physical dimensions for the straight channel fuel cell section
+scales involved, and the uncertainty in determining some of              Parameter                                Value                            Unit
+the physico-chemical parameters, it is any case unrealistic to           Cell width                               2.0 × 10−3                       m
+expect accurate quantitative agreement between experiments               Channel length                           0.07                             m
+and computational model simulations. Simulation based on                 Channel height                           1.0 × 10−3                       m
+                                                                         Channel width                            1.0 × 10−3                       m
+physically representative models should however yield cor-               Land area width                          1.0 × 10−3                       m
+rect relative trends and provide valuable insight and guidance           Electrode thickness                      0.3 × 10−3                       m
+for design and optimization.                                             Catalyst layer thickness                 1.29 × 10−5                      m
+    The geometry of the fuel cell simulated in this work is a            Membrane thickness                       0.108 × 10−3                     m
+straight section consisting of bipolar plates with flow chan-
+nels separated by a membrane–electrode assembly. The di-                 Table 2
+mensions of the fuel cell section are given in Table 1 and               Operation parameters for the straight channel fuel cell section
+correspond to the experimental test case of Ref. [31]. A non-            Parameter                                         Value                   Unit
+uniform grid was used to minimize the computational re-                  Inlet temperature, anode and cathode              80                      ◦C
+
+quirements while allowing proper resolution in high gradient             Anode side pressure                               3                       atm
+regions (near wall regions; porous electrodes). It should be             Cathode side pressure                             3                       atm
+                                                                         Anode stoichiometric flow rate                    3                       –
+noted that though the implementation allows for the resolu-
+                                                                         Cathode stoichiometric flow rate                  3                       –
+tion of the catalyst layer, the simulations presented here use           Relative humidity of inlet gases                  100                     %
+a single computational layer for the catalyst layer.                     Oxygen/nitrogen ratio                             0.79/0.21               –
+    A grid sensitivity study was performed to establish the
+grid resolution requirements. Three meshes with 546,000                  Table 3
+(grid A), 155,925 (grid B) and 66,240 (grid C) computational             Inlet mass fraction (fully humidified flow)
+cells each were generated. At a cell potential of 0.798 V, the           Species                                                   Mass fraction (%)
+coarsest grid C and the medium grid B yield deviations of                H2 O, anode                                               62.253
+about 1.2% and 0.9% for the average current density com-                 H2 , anode                                                37.747
+pared to the fine grid A. All simulations presented here were            H2 O, cathode                                             10.344
+performed using the finest grid in which the anode and the               O2 , cathode                                              20.885
+cathode flow channel are each divided into 20 × 18 × 150                 N2 , cathode                                              68.771
+grid cells; the membrane into 40 × 7 × 150 computational
+cells; and the gas diffusion layers into 40 × 12 × 150 cells.            domain does not include a serpentine flow channel, the mass
+The catalyst layers thickness consists of one computational              flow rate is adjusted to maintain a stoichiometry of 3. The re-
+volume, i.e. a total of 40 × 1 × 150 cell each. It should be             actants are assumed to be fully humidified at the inlets (Table
+noted that the parallel solver allows us to use a large compu-           3).
+tational grid (total of 546,000 cells) that allows much finer                The gas diffusion layer and membrane properties used in
+resolution than those employed in previous work (e.g. [5,6]).            the base case simulations are given in (Tables 4 and 5). In
+    Table 2 provides the basic experimental operating condi-             the literature, the asymmetry parameter β (also referred to
+tions [31] used for the simulations. Since the computational             as the transfer coefficient) is ascribed values ranging from
+Table 4
+Electrode properties
+Parameter                                Symbols                       Value                            Unit                                Reference
+Electrode porosity                       γ                                0.4                           –                                   [31]
+Permeability                             α                                1.76 × 10−11                  m2                                  [31]
+Tortuosity                               µp                               3.0                           –                                   [14]
+Thermal conductivity
+  Solid region                           k                             150.6                            W m−1 K−1                           [6]
+  Electronic conductivity                σ                             100                              S m−1                               [36]
+Asymmetry parameter
+  Anode                                  β                                0.5                           –                                   [18]
+  Cathode                                β                                1.0/0.5                       –                                   [13,18,32]
+Concentration parameter
+  Hydrogen                               γH2                             0.25                           –                                   [13]
+  Oxygen                                 γO2                             0.5                            –                                   [13]
+  Constant, anode                        ka                             17.00 × 107                     –                                   –
+  Constant, cathode β = 1.0              kc                             40.75 × 10−11                   –                                   –
+  Constant, cathode β = 0.5              kc                              0.8093958                      –                                   –
+                                    B.R. Sivertsen, N. Djilali / Journal of Power Sources 141 (2005) 65–78                                  73
+
+Table 5
+Membrane properties
+Parameter                                   Symbols                      Value                       Unit                         References
+Thermal conductivity                        k                               0.67                     W m−1 K−1                    [6]
+Proton conductivity                         κ                              13.375                    S m−1                        [26]
+Permeability in the membrane                lmem                            2.35 × 10−7              mol2 s m−3 kg−1              [28]
+Fixed-charge concentration                  cH+                          1200                        mol m−3                      [13]
+Number of water molecules
+Transported per proton                      ξ                                3                       –                            [28,27]
+
+
+1 to 0 [32]. Because of this variability, a parametric study                  All other properties used for the fluids and solids are taken
+was undertaken to assess the effect of the asymmetry param-                from Mills [34].
+eter at the cathode, where this parameter was varied for 0.5
+to 1.0.
+    It should be noted that the value given by Bernardi and Ver-           6. Results and discussion
+brugge [13] for the transfer coefficients at the anode, is not
+strictly consistent with the Butler–Volmer equation [18,32]                    The results obtained for the straight channel case is pre-
+which requires that the coefficients for the forward and back-             sented and discussed in this section. All computations were
+ward components of should add to unity. The values for trans-              preformed on a Linux computer cluster with dual 2000+
+fer coefficients at the anode given by Bernardi and Verbrugge              AMD Athlon processors on each node. The maximum num-
+[13], which also was used by Wang et al. [31], is therefore                ber of processors used were eight. The number of iterations
+not used in this model. However, since the activation overpo-              required and the computation time was dependent on the ini-
+tential at the anode is much smaller than that at the cathode,             tial conditions specified and the input of the cathode half-cell
+the value of the charge transfer coefficients at the anode is of           voltage.
+less importance.
+    A constant temperature of 80 ◦ C is applied as a boundary              6.1. Polarisation curve and effect of asymmetry
+condition to the outer walls of the fuel cell. The thermal con-            parameter
+ductivity of the bipolar plates is set to 35 W m−1 K−1 and the
+electrical resistance is set to 50 × 10−6 6 m, which are a mid-                Good agreement between measured and computed polari-
+range values for the data presented by Middelman et al. [33].              sation curves is not sufficient to assess the predictive capabil-
+In the experiments of Wang et al. [31] gold-plated copper                  ities of a model, but is a prerequisite. In order to investigate
+plate were used to connect the bipolar-plates with the exter-              the effect of the asymmetry parameter on the polarisation
+nal circuit; the electrical contact resistance is consequently             curve, simulations were performed for β = 1.0 and 0.5. Fig.
+set to zero in the computational model.                                    2 compares the computed and measured polarisation curves.
+
+
+
+
+                                  Fig. 2. Polarisation curve: comparison of simulations and experiments [31].
+74                                  B.R. Sivertsen, N. Djilali / Journal of Power Sources 141 (2005) 65–78
+
+    In the activation and the ohmic region (low and mid-range
+current densities) of the polarisation curve, the results from
+the model are in good agreement with experiments, with de-
+viations of less than 5.0% for β = 1.0 and less than 1.1%
+with β = 0.5. At very low current densities the simulations
+with β = 0.5 appear to follow the experimental results better
+than the simulations with β = 1.0. This suggests the actual
+value of the asymmetry parameter should be closer to 0.5 than
+1.0, which is consistent with the range of values reported by
+Hamann et al. [18].
+    As expected, the model is unable to reproduce the experi-
+mental data at high current densities. The discrepancy in this
+region is attributed in part to the assumption of single phase
+transport. In practice, however, the formation of liquid is ex-
+pected to limit mass transport at higher current densities [8].
+Another effect that may lead to a drop in the cell voltage at
+higher current densities, is the shift of the reaction zone in
+the catalyst layer away from the membrane interface at higher
+currents [9]. The protons need to be transported further out in
+the catalyst layer due to depletion of oxygen in the catalyst,
+and this lead to increased ohmic losses. This effect is not re-
+solved here since the catalyst is modelled as a single layer of
+computational cells.
+    Fig. 3 shows the local current distributions obtained in the
+cathode catalyst layer for two values of asymmetry parameter,
+β = 1.0 and 0.5. The β = 1.0 case exhibits markedly higher
+peaks in the shoulders near the inlet. The relative difference
+between the two case is shown in Fig. 4. The difference in the
+current density profiles can be explained by the fact that for
+any given activation overpotential, the Butler–Volmer equa-
+tion yields a higher current density for a higher value of the
+asymmetry parameter, and hence the current density profile                Fig. 3. Effect of asymmetry parameter on cathodic current density distribu-
+will exhibit larger maxima. Since the average current den-                tion at iavg 0.269 A cm−2 . Top: β = 1.0; bottom: β = 0.5.
+sity is the same in both cases, the total oxygen consumption
+is also the same. Whereas the difference in the local current             dictions obtained with models assuming constant overpoten-
+density is greater than 18% at some locations, the cathode                tial (e.g. [6]), where the current densities are highest in the
+half-cell potential and the cell potential are virtually identi-          centre of the channel and coincide with the highest reactant
+cal (maximum deviation less than 0.2%). This result shows                 concentrations. The present results are also consistent with
+that even though the results obtained for the two asymmetry
+parameters yield identical data on the polarization curve, the
+current distributions are significantly different. The predic-
+tion of physically representative distributions is important in
+practice as non-uniformity can have a significant impact on
+the design and longevity of a fuel cell.
+
+6.2. Relative inﬂuence of activation and ohmic losses
+
+   Figs. 5 and 6 present the current density, activation overpo-
+tential and oxygen mass fraction distributions for two current
+densities, iavg = 0.269 and 0.989 A cm−2 . For the lower load
+case, cathode activation overpotential and the local current
+density are fairly uniform, but both vary much more in the
+higher load case. Both figures show that the current density
+profiles correlate with the activation overpotential, but not
+with the oxygen concentration. These results are radically                Fig. 4. Relative difference between the computed current density profiles
+different from the intuitively expected profiles and from pre-            with β = 1.0 and β = 0.5 (reference β = 0.5).
+                                          B.R. Sivertsen, N. Djilali / Journal of Power Sources 141 (2005) 65–78                               75
+
+                                                                                to the non-uniform local current production and show that
+                                                                                ohmic losses are larger in the area of the catalyst layer under
+                                                                                the flow channels. Note that the potential along the anode side
+                                                                                interface (bottom) is assumed uniform and is the reference
+                                                                                potential (Vmem = 0 V).
+                                                                                   Since the conductivity of the gas diffusion layer is ex-
+                                                                                pected to have a strong influence on the activation overpo-
+                                                                                tential, and hence on the current distribution, parametric sim-
+                                                                                ulations for several conductivities were performed to assess
+                                                                                this effect. Fig. 8a–c shows the changes in the profiles when
+                                                                                the resistance in the gas diffusion layer is reduced. Since the
+                                                                                fuel cell will operate at different loads (fixed cathode half-cell
+                                                                                potential) when the conductivity in the gas diffusion elec-
+                                                                                trode is changed, relative current density profiles are exam-
+                                                                                ined. Results are presented for three conductivity values while
+                                                                                maintaining all other parameter constant: 100 S m−1 [36],
+                                                                                825 S m−1 [9] and 1500 S m−1 . With increasing electronic
+Fig. 5. Isocontours for current density, activation overpotential and oxy-      conductivity (or reduced electrode thickness), ohmic losses
+gen mass fraction at the cathode catalyst layer at V = 0.798 V, iavg =
+                                                                                through the electrode decrease, the concentration losses be-
+0.269 A cm−2 , β = 0.5.
+                                                                                come larger relative to the ohmic losses, and the local current
+                                                                                density maxima shift toward the centre of the channel where
+recent studies where distributed activation potential and com-                  the losses are smallest.
+plete charge transport are accounted for [9,35].
+   The current density maxima under the land areas is as-                       6.3. Further discussion
+sociated with the fact that ohmic losses in the gas diffusion
+layer influence the activity at the catalyst more than the con-                     The potential distribution in the fuel cell has been shown to
+centration losses. The electric current path from the area of                   govern the current density distribution. In this study, effects
+the catalyst layer under the flow channel is longer than the                    associated with two-phase flow have not been considered.
+path from the area of the catalyst layer under the land areas                   These might have a large impact on the actual current profile
+(see Fig. 1). The potential field in the cathodic and the anodic                at higher current densities, and liquid water pockets are more
+gas diffusion electrodes are shown in Fig. 7 at the middle                      likely to form under the land area of the gas diffusion layer
+plane of the cell. The isopotential lines are normal to the flow                [37,8]. This would inhibit the diffusion of the reactant to
+channel and the side walls, while there is a gradient into the                  the catalyst layer and thereby reduce the current density in
+land areas where electrons flow into the bipolar plate. The                     this area, thus counterbalancing some of the trends reported
+distributions exhibit gradients in both x and z direction due                   in this study. For simulations corresponding to intermediate
+                                                                                current densities, where condensation is not expected to play
+                                                                                a significant role, the result reported here are expected to be
+                                                                                physically representative.
+                                                                                    In this work the gas diffusion layer was assumed to be ho-
+                                                                                mogeneous and isotropic, whereas actual carbon paper ma-
+                                                                                terials commonly used to fabricate gas diffusion electrodes
+                                                                                are anisotropic, and the permeability is likely to be lower
+                                                                                in the plane of the carbon paper layer than across it. The
+                                                                                species transport in the in plane directions would thus be
+                                                                                expected to be lower than in the direction perpendicular to
+                                                                                the gas diffusion layer. A potentially more important effect
+                                                                                of the non-isotropic gas diffusion layer is that the tortuos-
+                                                                                ity factor could be different in the two directions, leading
+                                                                                to a lower diffusion into the areas under the land areas. Ac-
+                                                                                counting for the anisotropic properties of the gas diffusion
+                                                                                layer would likely yield lower concentration of reactant gas
+                                                                                under the land area, and hence, lower local current densi-
+                                                                                ties in this area. There are no fundamental difficulties in ac-
+Fig. 6. Isocontours for current density, activation overpotential and oxy-
+                                                                                counting for the anisotropic properties in the CFD model, the
+gen mass fraction at the cathode catalyst layer at Vref = 0.652 V, iavg =       problem is rather in obtaining reliable data in prescribing the
+0.989 A cm−2 , β = 0.5.                                                         properties.
+76                                        B.R. Sivertsen, N. Djilali / Journal of Power Sources 141 (2005) 65–78
+
+
+
+
+                                                                                Fig. 8. Plots of the relative current densities (ilocal / iavg ) for different conduc-
+                                                                                tivities (iavg = 0.269 A cm−2 ; V = 0.798 V; β = 0.5). Electric conductivity:
+                                                                                (a) 100 S m−1 , (b) 825 S m−1 , and (c) 1500 S m−1 .
+
+
+
+                                                                                6.4. Conclusions
+
+                                                                                   A three-dimensional model of a proton exchange mem-
+                                                                                brane fuel cell has been developed and implemented in the
+                                                                                framework of a CFD code. The model implementation takes
+                                                                                advantage of the parallel processing architecture of the Fluent
+                                                                                CFD code, thus allowing fast simulations even with fine grid
+Fig. 7. Cross-section contours of the potentials in the MEA at a midway         resolution and/or large computational domains. The grid res-
+location in the channel (V = 0.652 V, iavg = 0.989 A cm−2 , β = 0.5). (a)       olution used in this study is significantly finer than those re-
+Cathode, (b) membrane, and (c) anode.                                           ported in previous computational work. The model accounts
+                                           B.R. Sivertsen, N. Djilali / Journal of Power Sources 141 (2005) 65–78                                         77
+
+for the fluid transport inside the channels and the gas diffusion                 [7] T. Zhou, H. Liu, A general three-dimensional model for proton ex-
+electrodes as well as heat transfer. The cathodic overpoten-                          change membrane fuel cells, Int. J. Transport Phenomena 3 (2001)
+tial distribution is resolved, rather than assumed uniform and                        177–198.
+                                                                                  [8] T. Berning, N. Djilali, A 3D, multi-phase, multicomponent model of
+constant, allowing more accurate predictions of local current                         the cathode and anode of a pem fuel cell, J. Electrochem. Soc. 150 (12)
+densities.                                                                            (2003) A1589–A1598.
+    Global comparisons show good agreement between the                            [9] M. Bang, S. Yde-Andersen, T.J. Condra, N. Djilali, E. Skou, Modelling
+model and experimental results. The computational anal-                               of potential fields and electrochemical reactions in PEM fuel cells,
+ysis shows that substantially different spatial distributions                         Proceedings of Hydrogen and Fuel Cells 2003 Conference, Vancouver,
+                                                                                      2003, pp. 11–22.
+can be obtained by varying the asymmetry parameter with                          [10] P.T. Nguyen, T. Berning, N. Djilali, Computational model of a pem
+no noticeable change in the polarization curves. This fur-                            fuel cell with serpentine gas flow channels, J. Power Sources 130 (1/2)
+ther highlights that global comparison between experimen-                             (2004) 149–157.
+tal and predicted results is, as pointed out in previous                         [11] H. Meng, C.Y. Wang, Electron transport in pefcs, J. Electrochem. Soc.
+studies, insufficient to validate computational model. De-                            151 (3) (2004) A358–A367.
+                                                                                 [12] Fluent Incorporated, Fluent 6.0 and 6.1 User’s Guide, 2001.
+tailed experimental data providing spatially resolved dis-                       [13] D.M. Bernardi, M.W. Verbrugge, A mathematical model of the solid-
+tributions of key quantities is essential for proper valida-                          polymer-electrolyte fuel cell, J. Electrochem. Soc. 139 (9) (1992)
+tion.                                                                                 2477–2491.
+    The predicted distribution of current densities show pro-                    [14] E.L. Cussler, Diffusion Mass Transfer in Fluid Systems, second ed.,
+files which are fundamentally different from the distribution                         Cambridge University Press, 1997.
+                                                                                 [15] R. Taylor, R. Krishna, Multicomponent Mass Transfer, John Wiley &
+obtained in multi-dimensional models that do not account                              Sons, 1993.
+for distributed overpotentials. The maximum current density                      [16] F.P. Incropera, D.P. DeWitt, Fundamentals of Heat and Mass Transfer,
+occurs under the land areas as a result of the dominant in-                           fourth ed., John Wiley & Sons, 1996.
+fluence of ohmic losses over concentration losses on the ac-                     [17] W. Kast, C.-R. Hohenthanner, Mass transfer within the gas-phase of
+tivity at the catalyst layer. The study shows that changing                           porous media, Int. J. Heat Mass Transfer 43 (2000) 807–823.
+                                                                                 [18] C.H. Hamann, A. Hamnett, W. Vielstich, Electrochemistry, Wiley-
+the conductivity radically alters the current distribution by                         VCH, 1998.
+changing the relative influence of ohmic to activation over-                     [19] T.F. Fuller, J. Newman, Water and thermal management in solid-
+potentials.                                                                           polymer-electrolyte fuel cells, J. Electrochem. Soc. 140 (5) (1993)
+                                                                                      1218–1225.
+                                                                                 [20] J. Larminie, A. Dicks, Fuel Cell Systems Explained, John Wiley &
+                                                                                      Sons, 2000.
+Acknowledgments                                                                  [21] R.C. Weast (Ed.), CRC Handbook of Chemistry and Physics, 70th ed.,
+                                                                                      CRC Press, Inc., 1989.
+                                                                                 [22] M.J. Lampinen, M. Fomino, Analysis of free energy and entropy
+   The support and input of Prof. Ole Melhus at the Norwe-                            changes for half-cell reactions, J. Electrochem. Soc. 140 (12) (1993)
+gian University of Science and Technology, NTNU, is grate-                            3537–3546.
+fully acknowledged. This work was funded by a Discovery                          [23] M.J. Lampinen, M. Fomino, Analysis of different energy scales in
+grant to ND from Science and Engineering Research Canada                              chemical thermodynamics and estimation of free energy and enthalpy
+                                                                                      changes for half cell reactions, Acta Polytech. Scand., 1993 (Chemical
+(NSERC).
+                                                                                      Technology and Metallurgy Series No. 213, Helsinki 1993).
+                                                                                 [24] B.R. Sivertsen, CFD-based modelling of proton exchange membrane
+                                                                                      fuel cells. Master’s thesis, Norwegian University of Science and Tech-
+                                                                                      nology, 2003.
+References                                                                       [25] D.M. Bernardi, M.W. Verbrugge, Mathematical model of gas diffusion
+                                                                                      electrode bonded to a polymer electrolyte, AIChE J. 37 (8) (1991)
+ [1] V. Gurau, H. Liu, S. Kakaç, Two-dimensional model for proton                    1151–1163.
+     exchange membrane fuel cells, AIChE J. 44 (11) (1998) 2410–                 [26] T.E. Springer, T.A. Zawodzinski, S. Gottesfeld, Polymer elec-
+     2422.                                                                            trolyte fuel cell model, J. Electrochem. Soc. 138 (8) (1991) 2334–
+ [2] D. Singh, D.M. Lu, N. Djilali, A two-dimensional analysis of mass                2342.
+     transport in proton exchange membrane fuel cells, Int. J. Eng. Sci. 37      [27] Y. Sone, P. Ekdunge, D. Simonsson, Proton conductiv-
+     (4) (1999) 431–452.                                                              ity of Nafion 117 as measured by a four-electrode AC
+ [3] S. Dutta, S. Shimpalee, J.W. Van Zee, Three-dimensional numerical                impedance method, J. Electrochem. Soc. 143 (4) (1996) 1254–
+     simulation of straight channel PEM fuel cells, J. Appl. Electrochem.             1259.
+     30 (2000) 135–146.                                                          [28] G.J.M. Janssen, A phenomenological model of water transport in a
+ [4] S. Um, C.Y. Wang, C.S. Chen, Computational fluid dynamics modeling               proton exchange membrane fuel cell, J. Electrochem. Soc. 148 (12)
+     of proton exchange membrane fuel cells, J. Electrochem. Soc. 147 (12)            (2001) A1313–A1323.
+     (2000) 4485–4493.                                                           [29] S. Kakaç, R.K. Shah, W. Aung (Eds.), Handbook of Single-Phase Con-
+ [5] S. Dutta, S. Shimpalee, J.W. Van Zee, Numerical prediction of mass-              vective Heat Transfer, John Wiley & Sons, 1987.
+     exchange between cathode and anode channels in a PEM fuel cell, Int.        [30] M.J. Moran, H.N. Shapiro, Fundamentals of Engineering Thermody-
+     J. Heat Mass Transfer 44 (2001) 2029–2042.                                       namics, John Wiley & Sons, 1996.
+ [6] T. Berning, D.M. Lu, N. Djilali, Three-dimensional computational            [31] L. Wang, A. Husar, T. Zhou, H. Liu, A parameteric study of PEM
+     analysis of transport phenomena in a PEM fuel cell, J. Power Sources             fuel cell performances, Int. J. Hydrogen Energy 28 (2003) 1263–
+     106 (2002) 284–294.                                                              1272.
+78                                          B.R. Sivertsen, N. Djilali / Journal of Power Sources 141 (2005) 65–78
+
+[32] A.J. Bard, L.R. Faulkner, Electrochemical Methods, Fundamentals and          [36] A. Fischer, J. Jindra, H. Wendt, Porosity and catalyst utilization of thin
+     Applications, second ed., John Wiley & Sons, 2001.                                layer cathodes in air operated PEM-fuel cells, J. Appl. Electrochem.
+[33] E. Middelman, W. Kout, B. Vogelaar, J. Lenssen, E. de Waal, Bipolar               28 (1998) 277–282.
+     plates for PEM fuel cells. J. Power Sources 118 (2003) 44–46.                [37] D. Natarajan, T.V. Nguyen, Three-dimensional effects of liquid water
+[34] A.F. Mills, Heat Transfer, second ed., Prentice-Hall, 1999.                       flooding in the cathode of a PEM fuel cell, J. Power Sources 115 (2002)
+[35] C.Y. Wang, Transport issues in polymer electrolyte fuel cell, in: Purdue          66–80.
+     Heat Transfer Celebration, 2003.
+

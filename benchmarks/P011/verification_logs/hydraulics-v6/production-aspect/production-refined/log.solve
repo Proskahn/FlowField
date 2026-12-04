@@ -1,0 +1,45 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2312                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _c39a0f64-20231220 OPENFOAM=2312 version=2312
+Arch   : "LSB;label=32;scalar=64"
+Exec   : /work/bin/p011Hydraulics -case /work/production-refined
+Date   : Dec 04 2026
+Time   : 14:50:49
+Host   : be15cb239f9d
+PID    : 222
+I/O    : uncollated
+Case   : /work/production-refined
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+HYDRAULICS iteration=20 change=0.009015388237008976 momentum=0.005930950232178099 gas=1.949836952442586e-12
+HYDRAULICS iteration=40 change=0.002638249113161491 momentum=0.001948829198946533 gas=9.421462508610104e-12
+HYDRAULICS iteration=60 change=0.0009804413379700967 momentum=0.0007552742015649865 gas=3.630957325485576e-11
+HYDRAULICS iteration=80 change=0.0004000296325038251 momentum=0.000322111142585813 gas=1.653124830027446e-11
+HYDRAULICS iteration=100 change=0.0001719797860512328 momentum=0.0001410027083743681 gas=1.504761424589832e-11
+HYDRAULICS iteration=120 change=7.643282631395507e-05 momentum=6.160690968970988e-05 gas=1.191525694799419e-11
+HYDRAULICS iteration=140 change=3.481238553859123e-05 momentum=2.687329151220188e-05 gas=2.364399977177014e-11
+HYDRAULICS iteration=160 change=1.615907208363127e-05 momentum=1.172289762823227e-05 gas=8.765817991796682e-12
+HYDRAULICS iteration=180 change=7.597344721124427e-06 momentum=5.124663908317743e-06 gas=1.294142333329794e-11
+HYDRAULICS iteration=200 change=3.613898930623963e-06 momentum=2.248346783504295e-06 gas=9.409660651454558e-12
+HYDRAULICS iteration=220 change=1.733495569150334e-06 momentum=9.914731245002935e-07 gas=1.406764311268769e-11
+HYDRAULICS iteration=240 change=8.371322357054067e-07 momentum=4.398891558291294e-07 gas=8.93650424140878e-12
+HYDRAULICS iteration=260 change=4.070453370849084e-07 momentum=1.963817036662368e-07 gas=1.107393737373581e-11
+HYDRAULICS iteration=280 change=1.987906300061363e-07 momentum=8.820952029429314e-08 gas=1.208358325335372e-11
+HYDRAULICS iteration=300 change=9.74804151144289e-08 momentum=3.987588923409503e-08 gas=1.712036640274701e-11
+HYDRAULICS iteration=320 change=4.801504947407682e-08 momentum=1.814541626957594e-08 gas=1.110357908877336e-11
+HYDRAULICS iteration=340 change=2.371889126549791e-08 momentum=8.311570869582275e-09 gas=1.064856686366665e-11
+HYDRAULICS iteration=360 change=1.174751695713862e-08 momentum=3.831612808738186e-09 gas=1.086137944693293e-11
+HYDRAULICS result dp=5.175190474284714 interior gradient=226.8739800160658 exact gradient=228.2224786159917 converged=1

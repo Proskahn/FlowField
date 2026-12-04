@@ -2,6 +2,10 @@
 #include "Common.H"
 inline void Model::flow()
 {
+ const word interpolation=props.getOrDefault<word>("momentum_interpolation_model","legacy_relaxed");
+ if(interpolation!="physical_diagonal"&&interpolation!="legacy_relaxed")
+  FatalErrorInFunction<<"Unknown momentum interpolation model: "<<interpolation<<exit(FatalError);
+ const bool physicalInterpolation=interpolation=="physical_diagonal";
  label nc=mesh.nCells(),nch=0,nf=faces.size();labelList node(nc,-1);forAll(mat,c)if(channel(c))node[c]=nch++;
  std::vector<Triplet> trip;Vec diagonal=Vec::Zero(nch);std::array<Vec,3> rhs;
  for(auto& b:rhs)b=Vec::Zero(nch);
@@ -31,8 +35,16 @@ inline void Model::flow()
  LinearBlock momentum(relaxed,direct());H=vector::zero;
  for(int d=0;d<3;d++){Vec b=rhs[d],old(nch);forAll(mat,c)if(channel(c)){label a=node[c];old[a]=U[c][d];b[a]+=(1/relax-1)*diagonal[a]*old[a]-mesh.V()[c]*gradP[c][d];}
   Vec u=momentum.solve(b),off=A*u-diagonal.cwiseProduct(u);
-  forAll(mat,c)if(channel(c)){label a=node[c];rAU[c]=mesh.V()[c]*relax/diagonal[a];H[c][d]=(rhs[d][a]+(1/relax-1)*diagonal[a]*old[a]-off[a])*relax/diagonal[a];}}
- forAll(mat,c)if(gas(c)&&!channel(c))rAU[c]=K[c]*std::pow(max(1-s[c],1e-6),3)/(sqr(eps[c])*mu[c]);
+  forAll(mat,c)if(channel(c)){label a=node[c];
+   if(physicalInterpolation){
+    // Keep relaxation in the momentum predictor only. The physical diagonal
+    // and driving term give face fluxes and pressure boundary gradients an
+    // iteration-independent fixed point, also at channel/porous interfaces.
+    rAU[c]=mesh.V()[c]/diagonal[a];H[c][d]=(rhs[d][a]-off[a])/diagonal[a];
+   }else{
+    rAU[c]=mesh.V()[c]*relax/diagonal[a];H[c][d]=(rhs[d][a]+(1/relax-1)*diagonal[a]*old[a]-off[a])*relax/diagonal[a];
+   }}}
+ forAll(mat,c)if(gas(c)&&!channel(c))rAU[c]=porousMobility(c,mu[c])*std::pow(max(1-s[c],1e-6),3);
  trip.clear();Vec pd=Vec::Zero(ng),baseRhs=Vec::Zero(ng);scalarField coeff(nf,0),hf(nf,0),pressureBC(nf,0),normal(nf,0);boolList pressureFixed(nf,false);
  forAll(mat,c)if(gas(c)){scalar reaction=cl(c)?-mag(iv[c])/((anode(c)?2:4)*FARADAY):0;
   baseRhs[gasNode[c]]=(reaction-phaseRate[c]-sorbRate[c])*mesh.V()[c];}
@@ -94,8 +106,11 @@ inline void Model::species()
   diff[c]=ct[c]*D*std::pow(eps[c]*max(1-s[c],1e-6),1.5);
   scalar sat=psat(T[c])/(RGAS*T[c]),a=ct[c]*yw[c]/sat+2*s[c];
   scalar slope=a<=1?17.81-79.7*a+108*a*a:1.4;
-  sink[c]=par("phase_change_rate")*eps[c]*ct[c]*(ct[c]*yw[c]>sat?1:s[c]/(s[c]+1e-4));
-  if(cl(c))sink[c]+=cap(c)*par("sorption_rate")*slope*ct[c]/sat;
+  if(prescribedWetVapor())sink[c]=max(sorbRate[c],0.)/max(yw[c],1e-12);
+  else{
+   sink[c]=par("phase_change_rate")*eps[c]*ct[c]*(ct[c]*yw[c]>sat?1:s[c]/(s[c]+1e-4));
+   if(cl(c))sink[c]+=cap(c)*par("sorption_rate")*slope*ct[c]/sat;
+  }
   // First-order implicit tangent of local vapor sinks. This term cancels
   // exactly at the steady fixed point; it is not a changed physical rate.
   source[c]=-phaseRate[c]-sorbRate[c]+sink[c]*yw[c];}
