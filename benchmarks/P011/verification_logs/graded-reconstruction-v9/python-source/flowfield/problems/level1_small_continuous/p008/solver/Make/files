@@ -1,3 +1,0 @@
-flowfieldP008Foam.C
-
-EXE = $(FOAM_USER_APPBIN)/flowfieldP008Foam

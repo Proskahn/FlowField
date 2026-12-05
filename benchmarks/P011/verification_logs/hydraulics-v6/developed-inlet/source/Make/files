@@ -1,3 +1,0 @@
-p011_hydraulics.C
-
-EXE = $(FOAM_USER_APPBIN)/p011Hydraulics

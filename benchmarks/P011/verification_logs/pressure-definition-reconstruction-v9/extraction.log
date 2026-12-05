@@ -1,8 +1,0 @@
-default-CFC-coarse static= 4.687368637271687 total= 4.624692842040482 point-max= 5.6208385359304 all-cathode= 8.11021514922507
-default-CFC-medium static= 4.896716033074693 total= 4.827260670003806 point-max= 6.3794767977878 all-cathode= 8.55588535719756
-default-CFC-fine static= 4.96643699201517 total= 4.894578065280064 point-max= 6.8353075868451 all-cathode= 8.94050810800799
-default-IGA-coarse static= 5.945240815605384 total= 5.89230088712503 point-max= 7.0162469934915 all-cathode= 9.1097760179142
-default-IGA-medium static= 6.216189926708832 total= 6.155977332616658 point-max= 7.918164587925 all-cathode= 9.4392789562666
-default-IGA-fine static= 6.3107944514706125 total= 6.247724184866005 point-max= 8.4521358850542 all-cathode= 9.8296204671238
-default-GA-medium static= 6.257038362126636 total= 6.194690862751818 point-max= 8.0421612130549 all-cathode= 9.4435225773066
-/Users/zhuang/FlowField/benchmarks/P011/verification_logs/pressure-definition-reconstruction-v9/pressure-reconstruction.json

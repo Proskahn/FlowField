@@ -1,9 +1,0 @@
-{
-  "source_archive": "/Users/zhuang/FlowField/benchmarks/P011/verification_logs/pressure-closure-coarse-v9",
-  "sha256": {
-    "reconstruct.py": "6bdd68419090c7d20daf91be10a22fe078e706175c380effa93e85418248ca76",
-    "extrema_audit.py": "4317dfa9efe9c23c513be24070d9d98f834e870bf32b4ab6227da036e0a3265b",
-    "source/field_tools.py": "d0b0f9cb612e0a64e42cbfa87f7ba06b37008cab74ff508c71f18f6fd97889de"
-  },
-  "changes": "reconstruct.py and field_tools.py exact copies. extrema_audit.py adds GA paper reference and changes scope description; extraction code unchanged. No current production imports."
-}

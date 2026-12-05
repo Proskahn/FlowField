@@ -1,7 +1,0 @@
-default-CFC-coarse j= 0.9730360852198748 cathode_port= 4.702685167069369 both_range= 12.207466801832899 minimum= anode_CL -3.6757470580568 maximum= cathode_CL 8.5317197437761 error%= -14.213163725699939 anode_ports_delta= 0.0
-default-CFC-medium j= 1.02515241424605 cathode_port= 4.914358563636682 both_range= 13.0054807129703 minimum= anode_CL -4.0081014745172 maximum= cathode_CL 8.9973792384531 error%= -8.605195270763877 anode_ports_delta= 0.0
-default-CFC-fine j= 1.0509084562603 cathode_port= 4.985308194730136 both_range= 13.6144600105765 minimum= anode_CL -4.2558938814475 maximum= cathode_CL 9.358566129129 error%= -4.325649960811662 anode_ports_delta= 0.0
-default-IGA-coarse j= 1.07063571593365 cathode_port= 5.979762320155326 both_range= 14.1685257822353 minimum= anode_CL -4.5380214735393 maximum= cathode_CL 9.630504308696 error%= -11.722580796041749 anode_ports_delta= 0.0
-default-IGA-medium j= 1.1491751412423 cathode_port= 6.2563881691222605 both_range= 15.106890538821599 minimum= anode_CL -5.0612800725356 maximum= cathode_CL 10.045610466286 error%= -5.876071409211225 anode_ports_delta= 0.0
-default-IGA-fine j= 1.1899033544558 cathode_port= 6.354072599678154 both_range= 15.8122221231953 minimum= anode_CL -5.3402533726443 maximum= cathode_CL 10.471968750551 error%= -1.4814820984716537 anode_ports_delta= 0.0
-default-GA-medium j= 1.1493023481645248 cathode_port= 6.297185248238746 both_range= 15.1623116991383 minimum= anode_CL -5.1192164661013 maximum= cathode_CL 10.043095233037 error%= -4.51944773842381 anode_ports_delta= 0.0

@@ -1,9 +1,0 @@
-FoamFile
-{
-    version 2.0;
-    format ascii;
-    class dictionary;
-    object meshQualityDict;
-}
-
-maxNonOrtho 65; maxBoundarySkewness 1; maxInternalSkewness 1; maxConcave 80; minVol 1e-20; minTetQuality 1e-12; minArea 1e-20; minTwist 0.02; minDeterminant 0.0001; minFaceWeight 0.1; minVolRatio 0.01; minTriangleTwist -1; nSmoothScale 4; errorReduction 0.75;

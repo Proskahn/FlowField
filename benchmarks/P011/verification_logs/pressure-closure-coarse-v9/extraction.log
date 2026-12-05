@@ -1,9 +1,0 @@
-all-wet-conductivity-CFC-coarse static= 4.718387264503345 total= 4.655685094388446 point-max= 5.6545888882714 all-cathode= 10.3218284989219
-all-wet-conductivity-IGA-coarse static= 6.01413559943454 total= 5.961051925958799 point-max= 7.0896076059238 all-cathode= 10.067356333817
-default-CFC-coarse static= 4.702685167069369 total= 4.640269941116441 point-max= 5.6378193729931 all-cathode= 9.306195355922888
-default-IGA-coarse static= 5.979762320155326 total= 5.926908634372932 point-max= 7.0533210311394 all-cathode= 9.630504308696
-ideal-wet-net0-CFC-coarse static= 4.838516691205739 total= 4.757888541290319 point-max= 5.7717877548376 all-cathode= 6.7264672287256
-ideal-wet-net0-IGA-coarse static= 6.086932781543599 total= 6.020450027412703 point-max= 7.1568082540899 all-cathode= 7.9496067982315
-ideal-wet-net02-CFC-coarse static= 4.996495720720302 total= 4.901676810314333 point-max= 5.9351584402305 all-cathode= 8.5393889467717
-ideal-wet-net02-IGA-coarse static= 6.317416911685002 total= 6.235621391579404 point-max= 7.3929348284081 all-cathode= 9.8544797322647
-/Users/zhuang/FlowField/benchmarks/P011/verification_logs/pressure-closure-coarse-v9/pressure-reconstruction.json

@@ -1,8 +1,0 @@
-Created graded pressure summary for 7 successful warm cases.
-warm-CFC-coarse static= 4.712161382136811 total= 4.649711212200901 cathode range= 9.8782422904335 both range= 12.7495320188509
-warm-CFC-medium static= 4.9205571063295395 total= 4.85150586369594 cathode range= 10.626645133207699 both range= 13.4554682959945
-warm-CFC-fine static= 4.989604671308286 total= 4.918239766585091 cathode range= 11.0712155611115 both range= 13.9421987911299
-warm-IGA-coarse static= 6.003367092594411 total= 5.950584029847499 cathode range= 9.855764306048 both range= 15.1257051683872
-warm-IGA-medium static= 6.271884500394836 total= 6.212180716075799 cathode range= 10.144971982124 both range= 15.7204272970167
-warm-IGA-fine static= 6.3649491716043745 total= 6.302578457702935 cathode range= 10.525308244192 both range= 16.226757526050502
-warm-GA-medium static= 6.31270048490508 total= 6.251021182030621 cathode range= 10.134256552569 both range= 15.810266185864899

@@ -1,3 +1,0 @@
-p011_darcy_flow.C
-
-EXE = $(FOAM_USER_APPBIN)/p011DarcyFlow

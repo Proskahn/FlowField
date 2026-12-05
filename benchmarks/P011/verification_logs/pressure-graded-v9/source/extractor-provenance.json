@@ -1,9 +1,0 @@
-{
-  "source_archive": "/Users/zhuang/FlowField/benchmarks/P011/verification_logs/pressure-default-v9",
-  "sha256": {
-    "reconstruct.py": "6bdd68419090c7d20daf91be10a22fe078e706175c380effa93e85418248ca76",
-    "extrema_audit.py": "d3252302db07945abaee6898627a296c0e1599dafa7af02688485e6ac4f36423",
-    "source/field_tools.py": "d0b0f9cb612e0a64e42cbfa87f7ba06b37008cab74ff508c71f18f6fd97889de"
-  },
-  "changes": "reconstruct.py and field_tools.py exact copies. extrema_audit.py scope description updated; extraction logic unchanged. New protocol and summary scripts are read-only."
-}
