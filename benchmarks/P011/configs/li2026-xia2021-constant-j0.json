@@ -69,5 +69,8 @@
   "field_tolerance": 1e-05,
   "voltage_ramp_iterations": 80,
   "write_interval": 100,
-  "balance_tolerance": 0.001
+  "balance_tolerance": 0.001,
+  "gas_velocity_frame": "molar_average",
+  "momentum_mass_transfer_model": "zero_velocity",
+  "sensible_heat_model": "legacy_bulk"
 }

@@ -64,6 +64,41 @@ def fixture(root, source_name='source', target_name='target'):
 
 
 class P011InitializerTests(unittest.TestCase):
+    def test_explicit_nearest_material_supports_new_columns_only_within_same_model(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            source,target,a=fixture(Path(tmp));shutil.rmtree(target)
+            config=TaperedConfig(mesh='coarse',voltage_ramp_iterations=1)
+            design=json.loads((source/'design.json').read_text())
+            with patch.dict(geometry.RESOLUTION,{'coarse':(3,3,1,2,1,1,3,3)}):
+                generate_case(target,decode(design['normalized_design'],config),config)
+            b=init.mesh(target,target/'0');self.assertNotEqual((a['nx'],a['ny']),(b['nx'],b['ny']))
+            original={name:(target/'0'/name).read_text() for name in init.FIELDS}
+            source_hashes={str(p.relative_to(source)):init.sha(p) for p in source.rglob('*') if p.is_file()}
+            with self.assertRaisesRegex(ValueError,'nx, ny'):init.initialize(source,target)
+            info=init.initialize(source,target,mapping_method='nearest-material')
+            source_p=init.values((source/'100/p').read_text(),'internalField',a['cells'])
+            actual=init.values((target/'0/p').read_text(),'internalField',b['cells'])
+            for material in range(9):
+                self.assertTrue(set(actual[b['material']==material])<=set(source_p[a['material']==material]))
+            velocity=init.values((target/'0/U').read_text(),'internalField',b['cells'],3)
+            np.testing.assert_allclose(velocity,np.column_stack((actual,2*actual,-actual)))
+            for name in init.FIELDS:
+                self.assertEqual(init.INTERNAL.sub('<internal>',original[name]),init.INTERNAL.sub('<internal>',(target/'0'/name).read_text()))
+            self.assertFalse(info['nearest_mapping']['conservative_transfer'])
+            self.assertFalse(info['qualified_solution']);self.assertTrue(info['requires_full_new_CFD_qualification'])
+            self.assertEqual(source_hashes,{str(p.relative_to(source)):init.sha(p) for p in source.rglob('*') if p.is_file()})
+
+    def test_nearest_material_refuses_cross_revision_and_physical_changes(self):
+        for change in ('revision','physical'):
+            with self.subTest(change=change),tempfile.TemporaryDirectory() as tmp:
+                source,target,_=fixture(Path(tmp));m=json.loads((target/'case.json').read_text())
+                if change=='revision':m['model_revision']='different-model'
+                else:m['config']['phase_change_rate']*=2
+                manifest_write(target,m);before=init.sha(target/'case.json')
+                with self.assertRaises(ValueError):init.initialize(source,target,mapping_method='nearest-material')
+                self.assertEqual(before,init.sha(target/'case.json'))
+
     def test_tapered_mapping_preserves_material_interfaces_bounds_and_boundaries(self):
         with tempfile.TemporaryDirectory() as tmp:
             source,target,a=fixture(Path(tmp));b=init.mesh(target,target/'0')

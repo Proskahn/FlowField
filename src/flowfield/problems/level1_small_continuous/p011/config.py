@@ -9,7 +9,7 @@ import json
 import math
 
 DOI = '10.1016/j.renene.2026.125531'
-MODEL_REVISION = 'tapered-pemfc-two-phase-v10'
+MODEL_REVISION = 'tapered-pemfc-two-phase-v11'
 PARAMETERS = ('cathode_inlet_width_mm', 'cathode_outlet_width_mm',
               'anode_inlet_width_mm', 'anode_outlet_width_mm')
 BOUNDS = ((1/1.8, 1.8),) * 4
@@ -59,6 +59,12 @@ class TaperedConfig:
     # K/mu mobility therefore carries no extra porosity-squared factor.
     # The explicit legacy mode is retained for numerical comparison only.
     porous_mobility_model: str = 'darcy_superficial'
+    # Barycentric momentum and mass continuity; species retain the same base
+    # molar diffusion law with its explicit mass-frame correction. Legacy
+    # choices are controlled comparisons, never implicit historical replay.
+    gas_velocity_frame: str = 'mass_average'
+    momentum_mass_transfer_model: str = 'comoving'
+    sensible_heat_model: str = 'species_total_flux'
     electronic_conductivity_cl: float = 1250.
     electronic_conductivity_bp: float = 20000.
     kinetic_reference_temperature: float = 343.14
@@ -156,9 +162,16 @@ class TaperedConfig:
             raise ValueError('Unknown porous mobility model')
         if self.momentum_interpolation_model not in ('physical_diagonal', 'legacy_relaxed'):
             raise ValueError('Unknown momentum interpolation model')
+        if self.gas_velocity_frame not in ('mass_average', 'molar_average'):
+            raise ValueError('Unknown gas velocity frame')
+        if self.momentum_mass_transfer_model not in ('comoving', 'zero_velocity'):
+            raise ValueError('Unknown momentum mass-transfer model')
+        if self.sensible_heat_model not in ('species_total_flux', 'legacy_bulk'):
+            raise ValueError('Unknown sensible heat model')
         for key, value in asdict(self).items():
             if key in ('mesh', 'linear_solver', 'membrane_conductivity_model', 'porous_mobility_model',
-                       'momentum_interpolation_model', 'water_transport_model'):
+                       'momentum_interpolation_model', 'water_transport_model',
+                       'gas_velocity_frame', 'momentum_mass_transfer_model', 'sensible_heat_model'):
                 continue
             zero_allowed = key in ('activation_energy_anode', 'activation_energy_cathode',
                                    'net_water_transport_coefficient')

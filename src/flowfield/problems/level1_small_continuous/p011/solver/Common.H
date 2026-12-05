@@ -12,6 +12,7 @@
 #include <memory>
 #include "NonOrth.H"
 #include "Darcy.H"
+#include "Mixture.H"
 using namespace Foam;
 using SparseMatrix=Eigen::SparseMatrix<double>;
 using Vec=Eigen::VectorXd;
@@ -72,7 +73,7 @@ public:
  label ng=0,nion=0;std::vector<Face> faces;
  volScalarField &p,&T,&s,&lambda,&yr,&yw,&phiS,&phiE,&iv,&heat;
  volVectorField& U;
- scalarField eps,K,mu,rho,ct,rAU,pc,pcSlope,gasQ,liquidQ,reactQ,vaporQ,waterQ,heatQ,ionicQ,phaseRate,sorbRate;
+ scalarField eps,K,mu,rho,ct,rAU,pc,pcSlope,gasQ,massQ,volumeQ,nitrogenQ,reactDiff,vaporDiff,liquidQ,reactQ,vaporQ,waterQ,heatQ,ionicQ,phaseRate,sorbRate;
  vectorField H,gradP;
  std::map<std::string,std::unique_ptr<p011NonOrth::Stencil>> gradientStencils;
  std::map<std::string,scalarField> gradientDiffusion;
@@ -103,8 +104,11 @@ public:
    forAll(patch,f){scalar a=patch.magSf()[f];label o=patch.faceCells()[f];vector normal=patch.Sf()[f]/a,vo=patch.Cf()[f]-mesh.C()[o];scalar dO=vo&normal;
     if(dO<=0)FatalErrorInFunction<<"Nonpositive boundary-normal distance"<<exit(FatalError);
     faces.push_back({o,-1,b,f,a,dO,0,normal,kind,vo-dO*normal,vector::zero});}}
-  label nf=faces.size();for(auto* v:{&gasQ,&liquidQ,&reactQ,&vaporQ,&waterQ,&heatQ,&ionicQ})v->setSize(nf,0);
-  properties();for(label f=0;f<nf;f++)if(faces[f].kind==1)gasQ[f]=-feed(faces[f].o)*faces[f].area/inletArea(faces[f].patch);
+  label nf=faces.size();for(auto* v:{&gasQ,&massQ,&volumeQ,&nitrogenQ,&reactDiff,&vaporDiff,&liquidQ,&reactQ,&vaporQ,&waterQ,&heatQ,&ionicQ})v->setSize(nf,0);
+  properties();for(label i=0;i<nf;i++)if(faces[i].kind==1){const auto& f=faces[i];
+   gasQ[i]=-feed(f.o)*f.area/inletArea(f.patch);auto x=feedFractions(f.o);
+   massQ[i]=gasQ[i]*p011Mixture::meanMolarMass(x,p011Mixture::molarMasses(anode(f.o)));
+   volumeQ[i]=gasQ[i]/feedC();reactQ[i]=gasQ[i]*x[0];vaporQ[i]=gasQ[i]*x[1];nitrogenQ[i]=gasQ[i]*x[2];}
  }
  scalar par(const word& k)const{return props.get<scalar>(k);}
  scalar porousMobility(label c,scalar viscosity)const{
@@ -117,6 +121,21 @@ public:
  }
  bool gas(label c)const{return mat[c]==1||mat[c]==2||mat[c]==3||mat[c]==5||mat[c]==6||mat[c]==7;}
  bool channel(label c)const{return mat[c]==1||mat[c]==7;}
+ bool massAverage()const{
+  const word mode=props.getOrDefault<word>("gas_velocity_frame","molar_average");
+  if(mode!="mass_average"&&mode!="molar_average")FatalErrorInFunction<<"Unknown gas velocity frame"<<exit(FatalError);
+  return mode=="mass_average";
+ }
+ bool comovingTransfer()const{
+  const word mode=props.getOrDefault<word>("momentum_mass_transfer_model","zero_velocity");
+  if(mode!="comoving"&&mode!="zero_velocity")FatalErrorInFunction<<"Unknown momentum mass-transfer model"<<exit(FatalError);
+  return mode=="comoving";
+ }
+ bool speciesHeat()const{
+  const word mode=props.getOrDefault<word>("sensible_heat_model","legacy_bulk");
+  if(mode!="species_total_flux"&&mode!="legacy_bulk")FatalErrorInFunction<<"Unknown sensible heat model"<<exit(FatalError);
+  return mode=="species_total_flux";
+ }
  bool cl(label c)const{return mat[c]==3||mat[c]==5;}
  bool ionic(label c)const{return mat[c]>=3&&mat[c]<=5;}
  bool prescribedWetVapor()const{
@@ -141,6 +160,22 @@ public:
  scalar feed(label c)const{return par("reference_current_density")*par("reactionArea")*par(anode(c)?"anode_stoichiometry":"cathode_stoichiometry")/((anode(c)?2:4)*FARADAY*inletReact(c));}
  scalar inletArea(label patch)const{return sum(mesh.magSf().boundaryField()[patch]);}
  scalar faceC(const Face& f)const{return f.n<0?ct[f.o]:2/(1/ct[f.o]+1/ct[f.n]);}
+ scalar feedC()const{return par("outlet_pressure")/(RGAS*par("temperature_K"));}
+ p011Mixture::Species feedFractions(label c)const{
+  return p011Mixture::moleFractions(inletReact(c),inletWater(),anode(c));
+ }
+ p011Mixture::Species faceFractions(const Face& f,scalar massFlow)const{
+  if(f.n<0&&(f.kind==1||(f.kind==2&&massFlow<0)))return feedFractions(f.o);
+  label donor=massFlow>=0||f.n<0?f.o:f.n;
+  return p011Mixture::moleFractions(yr[donor],yw[donor],anode(donor));
+ }
+ scalar faceMeanMass(const Face& f,scalar massFlow)const{
+  return p011Mixture::meanMolarMass(faceFractions(f,massFlow),p011Mixture::molarMasses(anode(f.o)));
+ }
+ scalar carrierC(const Face& f,scalar massFlow)const{
+  return f.n<0&&(f.kind==1||(f.kind==2&&massFlow<0))?feedC():faceC(f);
+ }
+ scalar faceDensity(const Face& f,scalar massFlow)const{return carrierC(f,massFlow)*faceMeanMass(f,massFlow);}
  scalar cap(label c)const{return par("membrane_dry_density")/par("membrane_equivalent_weight")*(mat[c]==4?1:par("ionomer_fraction"));}
  void properties(){forAll(mat,c){ct[c]=par("outlet_pressure")/(RGAS*T[c]);
    scalar molar=anode(c)?yr[c]*.002+yw[c]*MW:yr[c]*.032+yw[c]*MW+(1-yr[c]-yw[c])*.028;
@@ -190,7 +225,7 @@ public:
  BlockResult transport(const labelList& node,label count,volScalarField& value,
    const scalarField& diff,const scalarField& adv,const scalarField& source,const scalarField& sink,
    const scalarField& bc,scalar relaxation,bool wallFixed=false,bool outletFixed=false,
-   const scalarField* extra=nullptr)
+   const scalarField* extra=nullptr,const scalarField* faceScale=nullptr)
  {
   std::vector<Triplet> trip;Vec diag=Vec::Zero(count),rhs=Vec::Zero(count);
   boolList fixed(faces.size(),false);for(label i=0;i<label(faces.size());i++)fixed[i]=faces[i].n<0&&((wallFixed&&faces[i].kind==3)||(outletFixed&&faces[i].kind==2));
@@ -200,13 +235,14 @@ public:
   for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];label a=node[f.o],b=f.n>=0?node[f.n]:-1;if(a<0)continue;
    scalar q=adv[i],e=extra?(*extra)[i]:0;
    if(b>=0){scalar k=diff[f.o]>0&&diff[f.n]>0?f.area/(f.dO/diff[f.o]+f.dN/diff[f.n]):0;
+    if(faceScale)k*=(*faceScale)[i];
     correction[i]=k*tangentJump(f,grad);e+=correction[i];
     diag[a]+=k+max(q,0.);diag[b]+=k+max(-q,0.);trip.emplace_back(a,b,-k+min(q,0.));trip.emplace_back(b,a,-k-max(q,0.));rhs[a]-=e;rhs[b]+=e;
    }else if(f.n<0){
     if(f.kind==1){rhs[a]-=q*bc[i];}
     else if(f.kind==2){if(q<0)rhs[a]-=q*bc[i];else diag[a]+=q;}
     if((wallFixed&&f.kind==3)||(outletFixed&&f.kind==2)){
-     scalar k=diff[f.o]*f.area/f.dO;correction[i]=k*(grad[f.o]&f.tO);diag[a]+=k;rhs[a]+=k*bc[i]-correction[i];}
+     scalar k=diff[f.o]*f.area/f.dO*(faceScale?(*faceScale)[i]:1);correction[i]=k*(grad[f.o]&f.tO);diag[a]+=k;rhs[a]+=k*bc[i]-correction[i];}
    }
   }
   for(label i=0;i<count;i++)trip.emplace_back(i,i,diag[i]);SparseMatrix A(count,count);A.setFromTriplets(trip.begin(),trip.end());
@@ -216,11 +252,12 @@ public:
   grad=gradient("transport-"+std::string(value.name()),value.primitiveField(),node,bc,fixed,nullptr,&diff);
   for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];if(node[f.o]<0)continue;scalar q=adv[i];
    if(f.n>=0&&node[f.n]>=0){scalar k=diff[f.o]>0&&diff[f.n]>0?f.area/(f.dO/diff[f.o]+f.dN/diff[f.n]):0;
+    if(faceScale)k*=(*faceScale)[i];
     scalar fresh=k*tangentJump(f,grad);residual[node[f.o]]+=fresh-correction[i];residual[node[f.n]]-=fresh-correction[i];
     flux[i]=q*(q>=0?value[f.o]:value[f.n])+k*(value[f.o]-value[f.n])+fresh+(extra?(*extra)[i]:0);}
    else if(f.n<0){if(f.kind==1)flux[i]=q*bc[i];else if(f.kind==2)flux[i]=q*(q>=0?value[f.o]:bc[i]);
-    if((wallFixed&&f.kind==3)||(outletFixed&&f.kind==2)){scalar fresh=diff[f.o]*f.area/f.dO*(grad[f.o]&f.tO);
-     residual[node[f.o]]+=fresh-correction[i];flux[i]+=diff[f.o]*f.area/f.dO*(value[f.o]-bc[i])+fresh;}}
+    if((wallFixed&&f.kind==3)||(outletFixed&&f.kind==2)){scalar k=diff[f.o]*f.area/f.dO*(faceScale?(*faceScale)[i]:1),fresh=k*(grad[f.o]&f.tO);
+     residual[node[f.o]]+=fresh-correction[i];flux[i]+=k*(value[f.o]-bc[i])+fresh;}}
   }
   scalar norm=residual.lpNorm<1>()/max(rhs.lpNorm<1>(),1e-14);value.correctBoundaryConditions();return {norm,flux};
  }
@@ -228,6 +265,8 @@ public:
  void flow();
  void water();
  void species();
+ void refreshMolarDiffusion();
+ void refreshGasFluxes();
  void thermal();
  void writeFlux(surfaceScalarField& field,const scalarField& flux){for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];
   if(f.patch<0)field[f.index]=flux[i];else field.boundaryFieldRef()[f.patch][f.index]=flux[i];}}

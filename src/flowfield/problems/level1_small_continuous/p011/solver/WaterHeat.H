@@ -34,6 +34,7 @@ inline void Model::water()
  // Liquid Darcy pressure is p+pc in hydrophobic pores; channel water follows
  // the carrier velocity with a declared dispersion coefficient (paper Eq. 13).
  scalar molLiquid=par("liquid_density")/MW;
+ scalarField carrier(volumeQ);if(!massAverage())forAll(carrier,i)carrier[i]=gasQ[i]/faceC(faces[i]);
  scalarField evap(n,0),cond(n,0),baseMobility(n,0),potential(n,0);
  labelList channelNode(n,-1);boolList sealed(faces.size(),false);
  forAll(mat,c)if(gas(c)){
@@ -70,10 +71,10 @@ inline void Model::water()
   evap[c]=rate*max(-excess,0.)/(s[c]+1e-4);scalar storage=eps[c]*molLiquid/par("liquid_pseudo_time");
   diagonal[gasNode[c]]+=(evap[c]+storage)*mesh.V()[c];rhs[gasNode[c]]+=(cond[c]+storage*s[c])*mesh.V()[c];}
  for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];if(!gas(f.o)||(f.n>=0&&!gas(f.n))||f.kind==3||f.kind==1)continue;
-  label a=gasNode[f.o];if(f.n<0){kO[i]=max(gasQ[i],0.)/faceC(f)*molLiquid/(1-s[f.o]);diagonal[a]+=kO[i];continue;}
+  label a=gasNode[f.o];if(f.n<0){kO[i]=max(carrier[i],0.)*molLiquid/(1-s[f.o]);diagonal[a]+=kO[i];continue;}
   label b=gasNode[f.n];
   if(channel(f.o)&&channel(f.n)){
-   scalar q=gasQ[i]/faceC(f)*molLiquid/(1-(gasQ[i]>=0?s[f.o]:s[f.n]));
+   scalar q=carrier[i]*molLiquid/(1-(carrier[i]>=0?s[f.o]:s[f.n]));
    scalar k=par("channel_liquid_dispersion")*molLiquid*f.area/(f.dO+f.dN);
    kO[i]=p011Liquid::dispersionCoefficient(k,s[f.o],gradS[f.o]&f.tO)+max(q,0.);
    kN[i]=p011Liquid::dispersionCoefficient(k,s[f.n],gradS[f.n]&f.tN)+max(-q,0.);
@@ -116,9 +117,9 @@ inline void Model::water()
  scalarField net(n,0);
  for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];liquidQ[i]=0;
   if(!gas(f.o)||(f.n>=0&&!gas(f.n))||f.kind==3||f.kind==1)continue;
-  if(f.n<0)liquidQ[i]=max(gasQ[i],0.)/faceC(f)*molLiquid*s[f.o]/(1-s[f.o]);
+  if(f.n<0)liquidQ[i]=max(carrier[i],0.)*molLiquid*s[f.o]/(1-s[f.o]);
   else if(channel(f.o)&&channel(f.n)){
-   scalar q=gasQ[i]/faceC(f)*molLiquid/(1-(gasQ[i]>=0?s[f.o]:s[f.n]));
+   scalar q=carrier[i]*molLiquid/(1-(carrier[i]>=0?s[f.o]:s[f.n]));
    scalar k=par("channel_liquid_dispersion")*molLiquid*f.area/(f.dO+f.dN);
    liquidQ[i]=q*(q>=0?s[f.o]:s[f.n])
     +p011Liquid::dispersionCoefficient(k,s[f.o],gradS[f.o]&f.tO)*s[f.o]
@@ -144,7 +145,7 @@ inline void Model::thermal()
   k[c]=gas(c)?(1-eps[c])*solidK[mat[c]]+eps[c]*((1-s[c])*kg+s[c]*par("liquid_conductivity")):solidK[mat[c]];
   source[c]=heat[c]+phaseRate[c]*MW*par("latent_heat");}
  for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];label donor=gasQ[i]>=0||f.n<0?f.o:f.n;
-  scalar cp=29.+5*yw[donor];adv[i]=gasQ[i]*cp+liquidQ[i]*MW*4180.;
+  scalar cp=29.+5*yw[donor];adv[i]=speciesHeat()?p011Mixture::heatCapacityFlow(gasQ[i],vaporQ[i],liquidQ[i]):gasQ[i]*cp+liquidQ[i]*MW*4180.;
   // Sensible enthalpy reference at imposed feed/wall temperature.
   source[f.o]+=adv[i]*par("temperature_K")/mesh.V()[f.o];if(f.n>=0)source[f.n]-=adv[i]*par("temperature_K")/mesh.V()[f.n];}
  auto result=transport(node,n,T,k,adv,source,sink,bc,par("scalar_relaxation"),true);
@@ -152,4 +153,6 @@ inline void Model::thermal()
  for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];heatQ[i]-=adv[i]*par("temperature_K");net[f.o]+=heatQ[i];if(f.n>=0)net[f.n]-=heatQ[i];}
  scalar numerator=0,scale=0;forAll(mat,c){scalar q=(heat[c]+phaseRate[c]*MW*par("latent_heat"))*mesh.V()[c];numerator+=mag(net[c]-q);scale+=mag(q);}
  energyResidual=numerator/max(scale,1e-12);
+ if(massAverage())for(label i=0;i<label(faces.size());i++){const auto& f=faces[i];
+  if(f.kind==2&&massQ[i]<0)T.boundaryFieldRef()[f.patch][f.index]=par("temperature_K");}
 }

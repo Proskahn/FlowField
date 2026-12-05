@@ -6,7 +6,7 @@
   "journal": "Renewable Energy 264 (2026) 125531",
   "source_file": "1-s2.0-S0960148126003563-main.pdf",
   "source_sha256": "516e4de6b959d90d7621e4f17f6e31c5d17693a3e3cb5d4bc5fa310e1f72af8d",
-  "status": "Provisional OpenFOAM reconstruction; quantitative agreement and paper optimization are not established.",
+  "status": "Provisional v11 mass-average OpenFOAM reconstruction; numerical audits completed, quantitative paper comparison failed and close GA/IGA current/pressure rankings remain unresolved.",
   "paper_model": {
     "pages": [
       3,
@@ -149,19 +149,21 @@
     },
     "diffusivity_reference_temperature_K": 343.14,
     "reactant_kinetics": "Use local gas concentration ct*yr relative to reported 40.88 mol/m3. Separate (1-s)^1.5 available-reaction factor is a supplementary closure.",
-    "membrane": "Initialize water hydration at 14.003 and solve conservative diffusion, intrinsic electro-osmotic drag, sorption and phase exchange. V9 separately fixes PEM conductive hydration at 14.003; CL conductive hydration stays local.",
+    "membrane": "Initialize transported hydration at 14.003 and solve conservative diffusion, intrinsic electro-osmotic drag, finite-rate CL sorption and phase exchange. The saturated_vapor PEM conductivity closure introduced in v9 is retained in v11: conductive hydration is 14.003 in PEM only, while transported hydration and CL conductive hydration remain local.",
     "liquid": "Supplementary capillary/Darcy transport in GDL/CL, carrier advection/dispersion in channel, and condensation/evaporation. Coefficients are assumptions, not author data.",
-    "species": "Conservative molar-mixture formulation with mixture-averaged diffusivities, rather than literal paper mass-fraction notation.",
+    "species": "Conservative total species molar fluxes with a mass-average carrier velocity. Retain the declared mixture-averaged base molar diffusion law, then transform its flux split to the mass frame; this is not a full Stefan-Maxwell constitutive model. Binary H2/H2O diffusion is complementary, and cathode N2 closes the ternary mixture.",
     "other_unreported_inputs": [
-      "CL porosity/permeability/conductivity",
-      "ionomer content",
-      "membrane transport and proton conductivity law",
-      "activation energies and reversible voltage",
-      "gas/liquid viscosity and thermal properties",
-      "contact angle and capillary closure",
-      "phase-change and sorption rates",
-      "plate backing thickness/conductivity and exact terminal placement",
-      "solver tolerances and detailed mesh distributions"
+      "Target CL permeability/conductivity; CL pore fraction 0.3 is inferred from cited Xia2021 rather than identified in Li2026.",
+      "CL ionomer content, morphology and effective proton-conductivity relation; pore fraction is not ionomer fraction.",
+      "Membrane transport, proton-conductivity law and net crossover; fixed conductive hydration is not a prescribed transported water state.",
+      "Activation energies and reversible voltage; no fitted temperature dependence is introduced.",
+      "Gas/liquid viscosity, heat capacities, thermal conductivities and phase/sorption enthalpy conventions.",
+      "Contact angle and capillary closure.",
+      "Phase-change and volumetric sorption rates, including interfacial area needed to convert surface coefficients.",
+      "Gas mixture diffusion algorithm, diffusivity reference temperature and additional saturation blocking.",
+      "Gas phase-transfer injection/removal velocity convention.",
+      "Plate backing thickness/conductivity and exact terminal placement.",
+      "Solver tolerances and detailed mesh distributions."
     ],
     "open_circuit_voltage_V": 1.18,
     "plate_backing_thickness_mm": 0.5,
@@ -181,7 +183,27 @@
     "momentum_interpolation_model": "physical_diagonal: relax the momentum predictor, then use physical V/diag and H for pressure, conservative face fluxes and channel liquid mobility.",
     "membrane_assumption_limit": "A prescribed wet-PEM conductivity is supported by the fully wetted assumption and reference model lineage. It is not a fixed transported hydration state, and 14.003 is a declared Springer-derived reconstruction rather than a reported Li parameter.",
     "water_transport_model": "conservative_multiphase by default; explicit prescribed_wet_vapor diagnostics use charge-linked conservative net water crossover of 0 or 0.2 with supersaturated vapor allowed. Those coefficients are not recovered target inputs.",
-    "velocity_frame": "Molar bulk momentum is a reduced mixture approximation, not an exact transform of ordinary mass-average momentum. Total mass is conserved by mass-weighted species fluxes; channel frame effects are small, CL effects material. See velocity-frame-v9 audit."
+    "velocity_frame": "mass_average: U is barycentric superficial gas velocity, pressure solves total gas mass continuity, and channel viscous/conservative momentum plus porous Darcy velocity use that same frame. Historical molar_average is an explicit comparison mode; the v9/v10 reduced molar-momentum approximation is no longer the default.",
+    "gas_mass_continuity": "Face F = sum_i(M_i*N_i) in kg/s. Cell source S_mass = M_reactant*R_reactant + 0.018*R_vapor in kg/m3/s, with R_vapor = -phaseRate-sorbRate and Faraday-consistent reactant consumption. The low-Mach ideal-gas EOS uses operating pressure, local temperature and mixture molar mass.",
+    "species_frame_transform": {
+      "notation": "x_i are one face composition selected by the sign of F; M_i are kg/mol. N_i and J_i are face-integrated molar flows in mol/s. Base J_i sum to zero.",
+      "formula": "Mbar=sum_i(M_i*x_i); D=sum_i(M_i*J_i); J_i_mass=J_i-x_i*D/Mbar; N_i=x_i*F/Mbar+J_i_mass; sum_i(M_i*J_i_mass)=0.",
+      "units": "J_i_mass remains a diffusive MOLAR flow relative to the mass-average frame, not a mass flux. F is kg/s, total N=sum_i(N_i) is mol/s, and barycentric carrier volume F/rho_face is m3/s.",
+      "donor": "The same mass-flow donor is retained even when total molar flow has the opposite sign. Boundary inflow uses the specified feed composition.",
+      "binary_and_dependent_species": "H2/H2O share a mutual diffusivity and complementary fractions; cathode inert N2 carries the dependent flux needed for exact mixture closure."
+    },
+    "mass_pressure_coupling": "Use cell Gamma=rho*rAU and B=rho*H with harmonic interface matching and the same coefficients/driving term in non-orthogonal gradient reconstruction. The separately defined mass-donor face EOS converts F to barycentric carrier volume F/rho_face; it is not substituted for the cell pressure coefficient.",
+    "phase_transfer_momentum": "comoving: injected/removed gas mass is assigned the local barycentric gas velocity. Conservative channel convection includes -div(F)*U, equal to -S_mass*U at continuity convergence. This preserves a constant velocity under co-moving transfer; the phase-transfer velocity choice remains an explicit closure, not a recovered author input.",
+    "sensible_heat_transport": "species_total_flux: face sensible capacity flow is 29*N_total + 5*N_water + 0.018*4180*N_liquid in W/K, using gas molar heat capacities 29/34 J/(mol K) and liquid 4180 J/(kg K). Multiply by one face temperature relative to the imposed feed reference, selected by the sign of total capacity flow. Species diffusion therefore transports sensible enthalpy; no additional phase sensible source is double-counted. Existing reaction and latent references are retained; sorption enthalpy remains neglected.",
+    "boundary_conditions_implementation": {
+      "inlet": "Prescribe the fixed-reference stoichiometric total feed, composition and feed EOS. Mass RHS uses exact feed mass; the pressure normal derivative uses the prescribed feed volume velocity. Species use total-feed (Danckwerts) fluxes with zero imposed molecular diffusive inlet flux.",
+      "thermal": "Feed sensible-enthalpy flux is evaluated at 343.14 K; surrounding walls are held at 343.14 K. Outlet conductive continuation is zero normal gradient, not a fixed outlet-temperature condition.",
+      "outlet": "Static gauge pressure is zero relative to 101325 Pa operating pressure. Outflow uses owner continuation; incoming convective momentum uses inward normal F/(rho_feed*A) with zero tangential injection, and incoming species/enthalpy use feed composition/temperature. Pressure boundary coefficients distinguish owner density on outflow from feed density on backflow.",
+      "serialization": "OpenFOAM zeroGradient U/T patches may omit saved value entries: those represent owner continuation for viscous/conductive gradients. The convective backflow reservoir state is a separate operator condition, independently audited through fluxes; the two are not conflated.",
+      "liquid_and_membrane": "Inlet liquid flux is zero; outlet liquid advection permits outflow only. Membrane water and proton transfer remain paired internal conservative fluxes with no external water reservoir."
+    },
+    "pressure_observable": "Cathode area-mean inlet static pressure minus area-mean outlet static pressure, paired with cathode inlet volume flow in pumping power. Total-pressure differences, extrema and ranges mixing anode/cathode domains are different observables and are not substituted to match the paper.",
+    "gas_diffusion_closure": "Target Table2 binary coefficients are retained at declared reference temperature 343.14 K, with the printed temperature/pressure/porosity scaling and an additional reconstruction saturation factor (1-s)^1.5. The latter, the mixture-averaging algorithm and the target reference-temperature convention are not uniquely established by the sources."
   },
   "equation_corrections": [
     {
@@ -197,7 +219,7 @@
     {
       "source": "p5 Eqs13-14",
       "issue": "Both forward/reverse BV exponential signs are printed positive.",
-      "implementation": "Use opposing exponent signs with alpha*F/(R*T); alpha is unreported and explicitly estimated."
+      "implementation": "Use opposing exponential signs with effective alpha*F/(R*T). Default coefficients 1 are inferred from the cited Xia2021 equations; inheritance by Li2026 remains an explicit reconstruction assumption."
     },
     {
       "source": "p5 Eq16",
@@ -213,6 +235,11 @@
       "source": "P011 collocated momentum/pressure implementation, not a paper erratum",
       "issue": "Relaxed momentum diagonal and old cell velocity entered Rhie-Chow flux and inlet pressure reconstruction, causing a converged pressure dependence on velocity_relaxation.",
       "implementation": "Use unrelaxed physical rAU and H consistently for pressure, fluxes, boundaries and final velocity. Keep predictor relaxation for convergence. Explicit legacy_relaxed preserves historical discretization."
+    },
+    {
+      "source": "P011 velocity-frame and sensible-enthalpy implementation, not a paper erratum",
+      "issue": "Historical v9/v10 used a sum-zero diffusive molar split with ordinary bulk momentum applied to the molar velocity, and sensible heat omitted the unequal-capacity species diffusive contribution. Species-weighted mass was conservative, but this was not the barycentric momentum/enthalpy formulation.",
+      "implementation": "v11 solves barycentric mass continuity and momentum, converts the retained base molar diffusion law into mass-frame diffusive molar flows with weighted-zero mass sum, and carries sensible enthalpy with total species flows. Pressure, Darcy, liquid carrier volume, feed/backflow EOS and independent saved-field audits use the corresponding frame consistently."
     }
   ],
   "reference_discrepancies": [
@@ -250,25 +277,37 @@
     },
     "inheritance_status": "Reconstruction inference only; target-reported parameters take precedence."
   },
-  "current_source_informed_verification": "reconstruction-validation.json",
+  "current_source_informed_verification": "mass-frame-validation.json",
   "source_informed_profiles": "configs/README.md",
-  "default_config": "configs/v10/default.json",
+  "default_config": "configs/v11/default.json",
   "legacy_config": "configs/legacy-v6-default.json",
-  "model_revision": "tapered-pemfc-two-phase-v10",
+  "model_revision": "tapered-pemfc-two-phase-v11",
   "benchmark_restart_recommended": false,
   "current_validation": {
-    "status": "numerical_verification_complete_paper_comparison_failed",
+    "status": "numerical_audits_complete_paper_comparison_failed",
+    "model_revision": "tapered-pemfc-two-phase-v11",
     "numerical_qualification_passed": true,
-    "unit_tests_passed": 103,
-    "successful_new_CFD_cases": 25,
+    "unit_tests_passed": 163,
+    "successful_new_CFD_cases": 19,
+    "successful_operator_cases": 12,
+    "primary_mesh_cases": 9,
+    "initialization_and_legacy_controls_passed": 5,
+    "supplemental_atom_audited_cases": 14,
     "refinement_screen_passed": true,
-    "ranking_resolution_screen_passed": true,
+    "ranking_resolution_screen_passed": false,
+    "ranking_resolution_scope": "All three pairwise comparisons and current, pressure, scalar objective. CFC/GA and CFC/IGA pass; GA/IGA current and pressure gaps do not exceed combined medium-to-fine changes. GA/IGA scalar gap does.",
     "expected_published_ranking_screen_passed": false,
     "paper_comparison_passed": false,
     "benchmark_restart_recommended": false,
-    "report": "reconstruction-validation.json",
-    "report_sha256": "946613c48098de689652a08caeee316f662771a9b0e828c030bf724c58d5943f",
-    "study": "graded-reconstruction-study.json"
+    "report": "mass-frame-validation.json",
+    "report_sha256": "09287abc133a2a3bde1c16e47a43f890b1002ad124f943ad032c68939ed818dc",
+    "study": "verification_logs/mass-frame-coupled-v11/study.json",
+    "independent_pressure_report": "verification_logs/pressure-v11/final-matrix/pressure-report.json",
+    "independent_controls_and_atoms": "verification_logs/controls-v11/final-audit/report.json",
+    "execution_and_excluded_trials": "verification_logs/mass-frame-execution-v11/report.json",
+    "mesh_comparison_figure": "verification_logs/mass-frame-coupled-v11-plots/mass-frame-mesh-comparison.pdf",
+    "closure_sensitivity_figure": "verification_logs/mass-frame-coupled-v11-plots/mass-frame-closure-sensitivity.pdf",
+    "scope": "All CFD used local CPU/OpenFOAM2312. No authors COMSOL file, parameter fitting or benchmark execution. 45 framework plans are dry-run checks only. Four excluded trials remain separate: one startup failure and three intentional stops."
   },
   "historical_v8_validation": {
     "numerical_qualification_passed": true,
@@ -285,7 +324,11 @@
     "diagnostics": "All-ionomer wet conductivity; ideal-wet/vapor transport with net crossover0 and0.2; neither diagnostic coefficient identifies the authors settings.",
     "source_audit": "verification_logs/wetted-reference-reconstruction-v9/source-audit.json",
     "pressure_definition_audit": "verification_logs/pressure-definition-reconstruction-v9/primary-source-audit.json",
-    "velocity_frame_audit": "verification_logs/velocity-frame-v9/assessment.txt"
+    "velocity_frame_audit": "verification_logs/mass-frame-audit-v11/README.txt",
+    "historical_velocity_frame_audit": "verification_logs/velocity-frame-v9/assessment.txt",
+    "outlet_boundary_audit": "verification_logs/mass-frame-audit-v11/outlet-continuation-amendment/README.txt",
+    "closure_source_audit": "verification_logs/closure-research-v11/closure-research.json",
+    "current_scope": "v11 retains the declared wet-PEM conductivity and conservative multiphase closures while correcting the velocity/species/enthalpy frame. Remaining phase/sorption and material alternatives require separate qualified sensitivity and holdout checks."
   },
   "historical_v9_validation": {
     "report": "wet-reconstruction-validation.json",
@@ -306,6 +349,93 @@
     ],
     "physical_parameters_fitted": false,
     "quality_thresholds_changed": false,
-    "promotion": "verification_logs/promotion-v10/report.json"
+    "promotion": "verification_logs/promotion-v10/report.json",
+    "introduced_in_model_revision": "tapered-pemfc-two-phase-v10",
+    "retained_by_model_revision": "tapered-pemfc-two-phase-v11",
+    "scope": "The graded geometry and mesh policy were introduced and verified in v10; v11 retains them. The v11 mass-frame correction is a separate model change."
+  },
+  "historical_v10_validation": {
+    "status": "numerical_verification_complete_paper_comparison_failed",
+    "numerical_qualification_passed": true,
+    "unit_tests_passed": 103,
+    "successful_new_CFD_cases": 25,
+    "refinement_screen_passed": true,
+    "ranking_resolution_screen_passed": true,
+    "expected_published_ranking_screen_passed": false,
+    "paper_comparison_passed": false,
+    "benchmark_restart_recommended": false,
+    "report": "reconstruction-validation.json",
+    "report_sha256": "946613c48098de689652a08caeee316f662771a9b0e828c030bf724c58d5943f",
+    "study": "graded-reconstruction-study.json"
+  },
+  "default_config_sha256": "2a53cd49305b1c41544f047f115f1393a10fa18c0b1eac4f3baaf427ecf55983",
+  "unresolved_reconstruction_closures": [
+    {
+      "closure": "Reference feed",
+      "finding": "Li and Xia do not identify the numerical reference current. Keep the declared 10000 A/m2 reference fixed across designs; pressure/velocity agreement cannot identify it uniquely or justify per-design current-dependent feeds.",
+      "source_audit": "verification_logs/closure-research-v11/closure-research.json"
+    },
+    {
+      "closure": "Multicomponent gas diffusion and saturation blocking",
+      "finding": "The printed binary table and porosity law do not identify the complete mixing algorithm or a unique reference temperature. Added gas (1-s)^1.5 blocking and kinetic available-area (1-s)^1.5 are separate supplementary closures, not printed target factors. A frame correction does not establish a Stefan-Maxwell model or authorize tuning these factors.",
+      "source_audit": "verification_logs/closure-research-v11/README.md"
+    },
+    {
+      "closure": "CL ionomer and effective conductivity",
+      "finding": "Xia supplies CL pore fraction 0.3, not ionomer fraction. The chosen ionomer_fraction=0.3 and its Bruggeman correction are structural assumptions. Substituting the entire solid fraction or a unit conductivity factor is not a confirmed correction.",
+      "source_audit": "verification_logs/closure-research-v11/closure-research.json"
+    },
+    {
+      "closure": "Wet PEM, CL sorption and water crossover",
+      "finding": "Fully wetted PEM does not specify CL hydration, net drag or saturated channel gas. Fixed PEM conductive hydration 14.003 coexists with transported water. Surface absorption/desorption coefficients in m/s cannot replace a volumetric 1/s rate without independent interfacial area and compatible driving-force data.",
+      "default": "Conservative transported water, PEM-only saturated-vapor conductivity, finite CL sorption_rate=10/s.",
+      "source_audits": [
+        "verification_logs/wetted-reference-reconstruction-v9/source-audit.json",
+        "verification_logs/closure-research-v11/closure-checks.json"
+      ],
+      "qualified_sensitivity": "Increasing bulk sorption from10 to100/s on coarseCFC changes current by-0.3068% and pressure by+0.1778%, without resolving the paper discrepancy. The successful fresh case uses an extended iteration ceiling; physical acceptance limits are unchanged."
+    },
+    {
+      "closure": "Finite-rate phase change",
+      "finding": "Sources motivate a fast phase-equilibrium limit but do not recover the target rate. Qualified coarse CFC runs at100/300/1000 per second give peak cathode CL RH1.5733/1.3442/1.1647, so no tested rate demonstrates equilibrium. At1000/s current rises3.57% forCFC and1.93% forIGA, while cathode pressure falls3.98%/4.57%; the paper discrepancy remains. No rate is fitted or promoted.",
+      "source_audit": "verification_logs/closure-research-v11/README.md",
+      "qualified_sensitivity_report": "mass-frame-validation.json"
+    },
+    {
+      "closure": "Thermal material and interphase energy",
+      "finding": "The target supplies inlet/wall temperature but not the complete thermal material set. Correcting diffusive sensible enthalpy retains the declared gas/liquid heat capacities, conduction and latent references. Sorption heat is still omitted; its absence is an explicit constitutive limitation, not repaired by changing the velocity frame.",
+      "source_audit": "verification_logs/closure-research-v11/closure-research.json"
+    },
+    {
+      "closure": "Water comparison observable",
+      "finding": "Li calls the plotted water liquid, while the figure does not identify phase/volume normalization. Vapor and liquid concentrations must be reported separately. A vapor-equilibrium inversion of the reported maximum is a conditional discriminant, not a recovered temperature or a confirmed vapor target.",
+      "source_audit": "verification_logs/closure-research-v11/closure-checks.json"
+    },
+    {
+      "closure": "Pressure comparison",
+      "finding": "All nine v11 reference cases were independently audited for static/total port pressures and spatial ranges. Fine cathode port drops are5.00097/6.42246/6.38052Pa forCFC/GA/IGA, versus14.23/15.88/16.05Pa reported. Total-pressure correction does not close the gap. Cross-electrode ranges are not cathode pumping loss; no multiplier, feed adjustment or extrema substitution is used.",
+      "source_audits": [
+        "verification_logs/pressure-definition-reconstruction-v9/primary-source-audit.json",
+        "verification_logs/pressure-graded-v9/README.md",
+        "verification_logs/pressure-v11/final-matrix/pressure-report.json"
+      ]
+    }
+  ],
+  "mass_frame_verification": {
+    "scope": "Numerical verification of the declared v11 reconstruction is separate from mesh/ranking completion and quantitative paper agreement.",
+    "operator_report": "verification_logs/mass-frame-verification-v11/report.json",
+    "independent_saved_field_audit": "verification_logs/mass-frame-audit-v11/verification-summary.json",
+    "boundary_serialization_amendment": "verification_logs/mass-frame-audit-v11/outlet-continuation-amendment/verification.json",
+    "source_and_closure_research": "verification_logs/closure-research-v11/closure-research.json",
+    "source_algebra_checks": "verification_logs/closure-research-v11/closure-checks.json",
+    "initialization_controls_protocol": "verification_logs/controls-v11/README.txt",
+    "initial_guess_migration_protocol": "verification_logs/warm-start-migration-v11/verification-summary.json",
+    "final_coupled_report": "mass-frame-validation.json",
+    "final_coupled_report_status": "numerical_audits_complete_paper_comparison_failed",
+    "historical_review": "verification_logs/scientific-review-v10/review.json",
+    "current_scientific_review": "verification_logs/scientific-review-v11/review.json",
+    "final_pressure_report": "verification_logs/pressure-v11/final-matrix/pressure-report.json",
+    "final_controls_and_atoms": "verification_logs/controls-v11/final-audit/report.json",
+    "execution_archive": "verification_logs/mass-frame-execution-v11/report.json"
   }
 }

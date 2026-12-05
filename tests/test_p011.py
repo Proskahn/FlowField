@@ -138,7 +138,7 @@ class P011Tests(unittest.TestCase):
         (case/'case.json').write_text(json.dumps({'cells': 12}))
         status = dict(converged=True, iteration=5, cells=12, processes=1, voltage_V=.4)
         (output/'status.json').write_text(json.dumps(status))
-        rows = [dict(iteration=i, voltage_V=.4, field_change=1e-7, charge_residual=1e-10,
+        rows = [dict(iteration=i, voltage_V=.4, field_change=1e-7, charge_residual=1e-10,mass_balance=1e-7,
                      **{key: 1e-7 for key in BALANCES}) for i in range(1, 6)]
         self._write_rows(output/'history.csv', rows)
         metrics = dict(current_cathode_A=2., current_anode_A=2., pumping_power_W=.02,
@@ -203,12 +203,13 @@ class P011Tests(unittest.TestCase):
         from flowfield.problems.level1_small_continuous.p011.metrics import extract_metrics
         case, config, _, rows, _ = self._history_fixture()
         bad_rows = []
-        for key, value in (('iteration', 4.), ('field_change', .1), ('gas_balance', .1),
+        for key, value in (('iteration', 4.), ('field_change', .1), ('gas_balance', .1), ('mass_balance', .1),
                            ('voltage_V', .5), ('charge_residual', math.nan)):
             altered = [dict(row) for row in rows]
             altered[-1][key] = value
             bad_rows.append(altered)
         bad_rows.append(rows[:4])
+        bad_rows.append([{k:v for k,v in row.items() if k!='mass_balance'} for row in rows])
         for altered in bad_rows:
             with self.subTest(last=altered[-1]):
                 self._write_rows(case/'postProcessing/p011/history.csv', altered)

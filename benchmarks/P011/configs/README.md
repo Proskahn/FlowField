@@ -1,10 +1,64 @@
 # Source-informed P011 sensitivity configurations
 
-## Current v10 default and wet-membrane reconstruction
+## Current v11 default and explicit legacy comparison
 
-`v10/default.json` is the frozen default shared by direct evaluation,
-optimization and benchmarking. Its physical parameters are byte-identical to
-`v9/default.json`; v10 changes the catalyst/membrane mesh and model identity.
+`v11/default.json` is the configuration shared by fresh direct evaluation,
+optimization and benchmarking. Compared with the frozen `v10/default.json`,
+it adds exactly three explicit closure selections:
+
+| Selection | v11 default | Explicit previous behavior |
+|---|---|---|
+| `gas_velocity_frame` | `mass_average` | `molar_average` |
+| `momentum_mass_transfer_model` | `comoving` | `zero_velocity` |
+| `sensible_heat_model` | `species_total_flux` | `legacy_bulk` |
+
+The first selects mass-average gas velocity, the second accounts for momentum
+carried by transferred mass moving with the gas, and the third transports
+sensible enthalpy with each species' total flux. All other configuration values,
+including kinetics, water closures, material properties, inlet feed and numerical
+controls, remain unchanged from v10. The reference mesh study is described in
+[the P011 notes](../README.md); numerical verification and agreement with the
+paper are separate checks. The corrected default remains a provisional
+reconstruction.
+
+`v11/v10-physics-legacy-frame.json` contains the frozen v10 physical inputs plus
+the three explicit previous selections in the table. Use it for an isolated
+comparison with the v11 default in fresh cases. It has a distinct v11 configuration
+identity; it neither reuses v10 results nor restores an archived v10 executable.
+Each selection changes the configuration fingerprint and benchmark instance name.
+
+The other v11 files are explicit validation or sensitivity configurations:
+
+- `warm-default.json` changes only the voltage ramp from 80 to 1 iterations.
+  It accompanies recorded initial guesses and fresh convergence, with separate
+  cold/warm controls; it is not the production initialization policy.
+- `frame-only.json` selects mass-average velocity while retaining the legacy
+  phase-transfer momentum and sensible-heat selections, isolating their effects.
+- `phase-300-slow.json` and `phase-1000-slow.json` increase the finite phase rate
+  from 100 s⁻¹ to 300 and 1000 s⁻¹. Slower scalar updates and longer voltage
+  ramps stabilize these diagnostic runs; physical acceptance limits are unchanged.
+- `sorption-100-long.json` increases the bulk sorption rate from 10 to 100 s⁻¹
+  and allows 15000 iterations. It preserves the physical settings and tolerances
+  of `sorption-100.json`, whose 3000-iteration ceiling was insufficient for the
+  observed convergence trend. The original trial was deliberately stopped and
+  retained; the replacement starts fresh.
+- `phase-1000.json` preserves the original, unqualified high-rate startup trial.
+  It is not a validated sensitivity result or recommended benchmark setting.
+
+No sensitivity file recovers an otherwise unidentified author parameter. They
+must not be promoted merely because one output moves closer to the paper.
+
+Versioned `v7`–`v10` files remain immutable. They omit the three new selections,
+so loading one directly into the current implementation inherits v11's defaults
+for those missing keys. Use the explicit bridge for the v10-physics comparison,
+and the archived implementation and inputs for historical reproduction. The
+three unversioned historical presets below explicitly pin the previous selections
+to preserve their intended behavior under the current configuration schema.
+
+## Inherited wet-membrane reconstruction
+
+The physical inputs in `v10/default.json` are byte-identical to
+`v9/default.json`; v10 changed the catalyst/membrane mesh and model identity.
 The inherited v9 correction sets PEM conductivity to the
 `saturated_vapor` closure: Springer's conductivity at hydration 14.003 and
 the local temperature. Dissolved-water transport remains conservative and
@@ -31,7 +85,7 @@ water flux; they introduce no hidden water reservoir. All configurations
 retain the same reported kinetics, geometry and fixed inlet feeds. Results
 must be checked against both CFC and IGA observations and mesh refinement.
 Numerical convergence alone does not establish agreement with the paper.
-Historical `v7`, `v8` and `v9` snapshots remain unchanged. A configuration alone
+Historical `v7`, `v8`, `v9` and `v10` snapshots remain unchanged. A configuration alone
 does not restore a historical mesher; historical re-audits use the archived
 implementation and immutable case inputs. `v9/graded-warm-protocol.json` is a
 validation protocol with ramp1 and recorded interpolated initial fields. The

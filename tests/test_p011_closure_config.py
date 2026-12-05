@@ -17,11 +17,19 @@ from flowfield.problems.level1_small_continuous.p011 import P011Problem, Tapered
 from flowfield.problems.level1_small_continuous.p011.config import MODEL_REVISION
 
 
+FRAME_DEFAULTS = dict(gas_velocity_frame='mass_average',
+                      momentum_mass_transfer_model='comoving',
+                      sensible_heat_model='species_total_flux')
+LEGACY_FRAME = dict(gas_velocity_frame='molar_average',
+                   momentum_mass_transfer_model='zero_velocity',
+                   sensible_heat_model='legacy_bulk')
+
+
 class P011ClosureConfigTests(unittest.TestCase):
     def test_source_informed_defaults_match_frozen_snapshot_and_legacy_is_fully_pinned(self):
         root=Path(__file__).resolve().parents[1]
         default=TaperedConfig()
-        path=root/'benchmarks/P011/configs/v10/default.json'
+        path=root/'benchmarks/P011/configs/v11/default.json'
         self.assertEqual(load_config(TaperedConfig,path),default)
         self.assertEqual(create_problem('P011').config,default)
         self.assertEqual(default.transfer_coefficient,1.)
@@ -35,6 +43,8 @@ class P011ClosureConfigTests(unittest.TestCase):
         self.assertEqual(default.membrane_conductivity_model,'saturated_vapor')
         self.assertEqual(default.water_transport_model,'conservative_multiphase')
         self.assertEqual(default.momentum_interpolation_model,'physical_diagonal')
+        for key,value in FRAME_DEFAULTS.items():
+            self.assertEqual(getattr(default,key),value)
         self.assertEqual(default.velocity_relaxation,.5)
         self.assertEqual(TaperedConfig(**default.to_dict()),default)
         legacy_path=root/'benchmarks/P011/configs/legacy-v6-default.json'
@@ -48,6 +58,8 @@ class P011ClosureConfigTests(unittest.TestCase):
         self.assertEqual(legacy.porous_mobility_model,'legacy_porosity_squared')
         self.assertEqual(legacy.membrane_conductivity_model,'local_hydration')
         self.assertEqual(legacy.momentum_interpolation_model,'legacy_relaxed')
+        for key,value in LEGACY_FRAME.items():
+            self.assertEqual(getattr(legacy,key),value)
         self.assertNotEqual(default.fingerprint,legacy.fingerprint)
 
     def test_fresh_problem_cli_optimizer_cli_and_benchmark_share_defaults(self):
@@ -76,7 +88,7 @@ class P011ClosureConfigTests(unittest.TestCase):
 
     def test_corrected_darcy_default_and_explicit_legacy_are_distinct(self):
         default=TaperedConfig()
-        self.assertEqual(MODEL_REVISION,'tapered-pemfc-two-phase-v10')
+        self.assertEqual(MODEL_REVISION,'tapered-pemfc-two-phase-v11')
         self.assertEqual(default.porous_mobility_model,'darcy_superficial')
         legacy=replace(default,porous_mobility_model='legacy_porosity_squared')
         restored=TaperedConfig(**json.loads(json.dumps(legacy.to_dict())))
@@ -94,21 +106,49 @@ class P011ClosureConfigTests(unittest.TestCase):
             case=problem.write_case(problem.initial_design(),Path(tmp)/'case')
             manifest=json.loads((case/'case.json').read_text())
             for revision in ('tapered-pemfc-two-phase-v6', 'tapered-pemfc-two-phase-v9',
-                             'tapered-pemfc-two-phase-v9-graded-probe'):
+                             'tapered-pemfc-two-phase-v9-graded-probe',
+                             'tapered-pemfc-two-phase-v10'):
                 manifest['model_revision']=revision
                 (case/'case.json').write_text(json.dumps(manifest))
                 with self.subTest(revision=revision),self.assertRaisesRegex(ValueError,'Invalid P011 manifest'):
                     CaseEvaluator(problem.case_definition)._load_case(case)
 
-    def test_mesh_promotion_changes_identity_without_changing_physical_defaults(self):
+    def test_frame_correction_changes_only_three_closures_from_frozen_v10(self):
         root=Path(__file__).resolve().parents[1]
-        previous=json.loads((root/'benchmarks/P011/configs/v9/default.json').read_text())
+        configs=root/'benchmarks/P011/configs'
+        previous=json.loads((configs/'v10/default.json').read_text())
+        self.assertEqual(previous,json.loads((configs/'v9/default.json').read_text()))
         current=TaperedConfig()
-        self.assertEqual(current.to_dict(),previous)
+        self.assertEqual(current.to_dict(),dict(previous,**FRAME_DEFAULTS))
+        bridge_path=configs/'v11/v10-physics-legacy-frame.json'
+        bridge_values=json.loads(bridge_path.read_text())
+        self.assertEqual(bridge_values,dict(previous,**LEGACY_FRAME))
+        self.assertEqual({key for key,value in current.to_dict().items()
+                          if bridge_values[key]!=value},set(FRAME_DEFAULTS))
+        bridge=load_config(TaperedConfig,bridge_path)
+        self.assertEqual(bridge,replace(current,**LEGACY_FRAME))
+        self.assertNotEqual(current.fingerprint,bridge.fingerprint)
+        self.assertNotEqual(P011Problem(config=current).ioh_name,P011Problem(config=bridge).ioh_name)
         previous_fingerprint=hashlib.sha256(json.dumps(
-            dict(revision='tapered-pemfc-two-phase-v9',config=previous),
+            dict(revision='tapered-pemfc-two-phase-v10',config=previous),
             sort_keys=True,allow_nan=False).encode()).hexdigest()
         self.assertNotEqual(current.fingerprint,previous_fingerprint)
+        self.assertNotEqual(bridge.fingerprint,previous_fingerprint)
+
+    def test_frame_modes_validate_roundtrip_and_change_instance_identity(self):
+        default=TaperedConfig()
+        error_messages=dict(gas_velocity_frame='gas velocity frame',
+                            momentum_mass_transfer_model='momentum mass-transfer model',
+                            sensible_heat_model='sensible heat model')
+        for key,value in LEGACY_FRAME.items():
+            with self.subTest(field=key):
+                changed=replace(default,**{key:value})
+                self.assertEqual(TaperedConfig(**json.loads(json.dumps(changed.to_dict()))),changed)
+                self.assertNotEqual(default.fingerprint,changed.fingerprint)
+                self.assertNotEqual(P011Problem(config=default).ioh_name,P011Problem(config=changed).ioh_name)
+            for invalid in (None,True,0,'','unknown'):
+                with self.subTest(field=key,value=invalid),self.assertRaisesRegex(ValueError,error_messages[key]):
+                    TaperedConfig(**{key:invalid})
 
     def test_benchmark_json_keeps_explicit_legacy_mode(self):
         from flowfield.benchmarking.runner import main
@@ -123,7 +163,7 @@ class P011ClosureConfigTests(unittest.TestCase):
             self.assertEqual(instance['config']['porous_mobility_model'],'legacy_porosity_squared')
             self.assertEqual(instance['config_sha256'],TaperedConfig(
                 porous_mobility_model='legacy_porosity_squared').fingerprint)
-            self.assertIn('two-phase-v10',instance['instance'])
+            self.assertIn('two-phase-v11',instance['instance'])
             self.assertFalse((root/'unused').exists())
 
     def test_benchmark_timeout_defaults_and_explicit_override(self):
@@ -171,7 +211,11 @@ class P011ClosureConfigTests(unittest.TestCase):
             channel_liquid_base_mobility(1.,1.,1.,1.,SimpleNamespace(momentum_interpolation_model='bad'))
         root=Path(__file__).resolve().parents[1]/'benchmarks/P011/configs'
         for name in ('legacy-v6-default.json','li2026-xia2021-constant-j0.json','li2026-xia2021-assumed-arrhenius.json'):
-            self.assertEqual(load_config(TaperedConfig,root/name).momentum_interpolation_model,'legacy_relaxed')
+            config=load_config(TaperedConfig,root/name)
+            self.assertEqual(set(json.loads((root/name).read_text())),set(default.to_dict()))
+            self.assertEqual(config.momentum_interpolation_model,'legacy_relaxed')
+            for key,value in LEGACY_FRAME.items():
+                self.assertEqual(getattr(config,key),value)
 
 
 if __name__=='__main__':

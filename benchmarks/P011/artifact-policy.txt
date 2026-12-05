@@ -1,0 +1,25 @@
+P011 validation artifacts and Git
+
+Keep production source, tests, reusable scripts, configurations, paper-spec.json
+and the compact validation summaries in Git. Small maintained audit tools under
+verification_logs are explicitly allowed, including the pressure field parser.
+
+Raw validation output under verification_logs is local evidence: duplicated
+Python/solver snapshots, generated cases, histories, compiler products, plots,
+source extracts and their full archive inventories. Ignore these outputs by
+default. Existing tracked historical archives remain tracked; .gitignore does
+not remove files from the index. This policy change deletes no local files and
+does not rewrite any frozen inventory or historical report.
+
+A Git checkout alone does not include every raw validation artifact. Summary
+paths and hashes identify local evidence; replaying archived validation or
+explicit cross-revision initialization requires the COMPLETE referenced archive
+and any original run fields. Restore the complete artifact before checking its
+inventory. Do not remove individual pinned files or weaken hash checks to make
+an incomplete archive pass. The campaign-specific summary-tool tests also need
+their declared study under runs/; ordinary source/tests do not need raw archives.
+
+Source Make/files and Make/options remain versionable. Python/tool caches,
+OpenFOAM Make/linux* build directories and generated lnInclude trees are ignored.
+Do not globally ignore JSON, CSV, PDF or image extensions: they can be deliberate
+reference data, test fixtures or compact reports outside the raw artifact tree.

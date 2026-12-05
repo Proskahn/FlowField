@@ -9,7 +9,7 @@ from .config import DOI,MODEL_REVISION,decode,water_provenance
 from .geometry import build_geometry,mesh,field,write,FLUID,PATCHES
 from .kinetics import kinetic_provenance
 
-SOLVER_INPUTS=('flowfieldP011Foam.C','Common.H','NonOrth.H','LiquidFlux.H','Darcy.H','Charge.H','ChargeNewton.H','Gas.H','WaterHeat.H','Make/files','Make/options')
+SOLVER_INPUTS=('flowfieldP011Foam.C','Common.H','NonOrth.H','LiquidFlux.H','Darcy.H','Mixture.H','Charge.H','ChargeNewton.H','Gas.H','WaterHeat.H','Make/files','Make/options')
 INITIAL=('material','p','T','s','lambda','yr','yw','phiS','phiE','U')
 INPUTS=({'0/'+v for v in INITIAL}|{'solver/'+v for v in SOLVER_INPUTS}
  |{'constant/polyMesh/'+v for v in ('points','faces','owner','neighbour','boundary','cellZones','faceZones')}
@@ -69,8 +69,20 @@ timeFormat general; timePrecision 10; runTimeModifiable false;
         design_geometry=g,config=config.to_dict(),config_sha256=config.fingerprint,cells=len(mat),
         kinetic_model=kinetic_provenance(config),
         water_model=water_provenance(config),
+        gas_model=dict(velocity_frame=config.gas_velocity_frame,
+            mass_transfer_momentum=config.momentum_mass_transfer_model,
+            sensible_heat_model=config.sensible_heat_model,
+            base_diffusion=('Mixture-averaged molar diffusion with zero sum; explicit transformation to the mass frame.'
+                if config.gas_velocity_frame=='mass_average' else 'Historical mixture-averaged molar diffusion; no mass-frame transformation.'),
+            face_composition=('Mass-flow donor for barycentric convection and its diffusion correction; inlet and outlet backflow use the feed state.'
+                if config.gas_velocity_frame=='mass_average' else 'Historical total-molar-flow upwind transport.'),
+            flux_units=dict(phiMass='kg/s',phiGas='mol/s',phiVolume='m3/s',phiReact='mol/s',phiVapor='mol/s',phiNitrogen='mol/s'),
+            phase_momentum_convention='Comoving exchange uses the advective momentum form; zero_velocity retains the historical zero momentum-source assumption.',
+            thermal_convention='Species sensible heat uses a common face temperature selected by signed heat-capacity flow; existing cp values and latent reference retained. Polymer-water sensible transport and sorption heat remain omitted.',
+            outlet_backflow=('Convective reservoir uses feed composition/temperature and inward normal carrier velocity with zero tangential momentum. Saved zeroGradient U/T patches represent viscous/conductive continuation; convective boundary states are independently audited through face fluxes.'
+                if config.gas_velocity_frame=='mass_average' else 'Historical molar-frame outlet treatment; retained only for comparison.')),
         porous_transport=dict(mobility_model=config.porous_mobility_model,
-            velocity_convention='superficial: volumetric face flux equals U dot area',
+            velocity_convention='Superficial cell velocity; conservative face carrier flux is reconstructed with the pressure/mobility operator and declared face density.',
             legacy_warning='legacy_porosity_squared retains the historical extra 1/porosity^2 mobility for comparison'),
         momentum_interpolation=dict(model=config.momentum_interpolation_model,
             physical_diagonal='Pressure and face interpolation use V/physical momentum diagonal; '
