@@ -491,6 +491,153 @@ class PlottingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'problem_name'):
             plot_convergence([self.a, longer])
 
+    def test_running_2347_evaluation_run_can_be_compared_at_200_read_only(self):
+        short = self.make_run('BO', 42, [(300-i, True, True) for i in range(200)])
+        running = self.make_run('TuRBO', 42, [(400-i, True, True) for i in range(2347)])
+        for folder, budget in ((short, 200), (running, 5000)):
+            path = folder/'experiment.json'
+            path.write_text(json.dumps(json.loads(path.read_text()) | {'budget': budget}))
+        # The summary can lag behind the append-only journal of a live run.
+        (running/'summary.json').write_text(json.dumps(dict(status='running', attempts=2346)))
+        with (running/'events.jsonl').open('a') as stream:
+            stream.write(json.dumps(dict(event='started', evaluation=2348, x=[0.5],
+                                         phase='candidate', generation=None))+'\n')
+        before = {p: p.read_bytes() for folder in (short, running) for p in folder.iterdir()}
+        with self.assertRaisesRegex(ValueError, 'Incomplete run'):
+            plot_convergence([short, running], max_evaluations=200)
+        with patch('flowfield.runtime.Runtime.resolve', side_effect=AssertionError('No CFD')):
+            ax = plot_convergence([short, running], allow_incomplete=True, max_evaluations=200)
+            self.assertEqual(list(ax.lines[0].get_ydata()), list(range(300, 100, -1)))
+            self.assertEqual(list(ax.lines[1].get_ydata()), list(range(400, 200, -1)))
+            self.assertEqual(ax.get_xlim(), (.5, 200.5))
+            self.assertIn('unfinished (snapshot)', ax.lines[1].get_label())
+            self.assertIn('first 200', ax.get_title())
+            full = plot_convergence([short, running], allow_incomplete=True)
+            self.assertEqual(len(full.lines[1].get_xdata()), 2347)
+            self.assertEqual(full.get_xlim(), (.5, 2347.5))
+            output = self.root/'first-200.png'
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main([str(short), str(running), '--kind', 'convergence',
+                                       '--allow-incomplete', '--max-evaluations', '200',
+                                       '--output', str(output)]), 0)
+            self.assertTrue(output.read_bytes().startswith(b'\x89PNG'))
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+
+    def test_live_snapshot_omits_pending_attempt_without_recovering_it(self):
+        from flowfield.optimization.state import load_history, ResumeError
+        (self.a/'summary.json').write_text(json.dumps(dict(status='running', attempts=4)))
+        path = self.a/'evaluations.jsonl'
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        path.write_text(''.join(json.dumps(row)+'\n' for row in rows[:2]))
+        for penalty in (None, -100):
+            with self.subTest(penalty=penalty):
+                manifest = self.a/'experiment.json'
+                manifest.write_text(json.dumps(json.loads(manifest.read_text()) | {'failure_penalty': penalty}))
+                history, pending = load_history(self.a, 4, penalty, completed_only=True)
+                self.assertEqual(len(history), 2)
+                self.assertEqual(pending, [])
+                ax = plot_convergence(self.a, allow_incomplete=True)
+                self.assertEqual(list(ax.lines[0].get_ydata()), [10, 10])
+                self.assertFalse((self.a/'recoveries.jsonl').exists())
+        # Strict resume still detects/synthesizes interrupted attempts as before.
+        with self.assertRaises(ResumeError):
+            load_history(self.a, 4, None)
+        _, pending = load_history(self.a, 4, -100)
+        self.assertEqual(len(pending), 2)
+
+    def test_live_snapshot_partial_tail_is_ignored_but_corrupt_committed_rows_fail(self):
+        from flowfield.optimization.state import ResumeError, load_history
+        (self.a/'summary.json').write_text(json.dumps(dict(status='running', attempts=4)))
+        path = self.a/'evaluations.jsonl'
+        lines = path.read_text().splitlines(keepends=True)
+        path.write_text(''.join(lines[:3])+lines[3][:20])
+        with (self.a/'events.jsonl').open('a') as stream:
+            stream.write('{"event": "star')
+        ax = plot_convergence(self.a, allow_incomplete=True)
+        self.assertEqual(list(ax.lines[0].get_ydata()), [10, 10, 10])
+        with self.assertRaisesRegex(ResumeError, 'Truncated journal'):
+            load_history(self.a, 4, -100)
+        with path.open('a') as stream:
+            stream.write('\n')
+        with self.assertRaisesRegex(ResumeError, 'Invalid journal'):
+            plot_convergence(self.a, allow_incomplete=True)
+
+    def test_live_snapshot_reads_started_events_after_observations(self):
+        from flowfield.optimization.state import read_jsonl
+        (self.a/'summary.json').write_text(json.dumps(dict(status='running', attempts=3)))
+        events_path = self.a/'events.jsonl'
+        observations_path = self.a/'evaluations.jsonl'
+        events = events_path.read_text().splitlines(keepends=True)
+        observations = observations_path.read_text().splitlines(keepends=True)
+        events_path.write_text(''.join(events[:3]))
+        observations_path.write_text(''.join(observations[:3]))
+
+        def during_write(path, **kwargs):
+            if Path(path) == observations_path:
+                # Simulate the optimizer finishing an evaluation between reads.
+                events_path.write_text(''.join(events))
+                observations_path.write_text(''.join(observations))
+            return read_jsonl(path, **kwargs)
+
+        with patch('flowfield.optimization.state.read_jsonl', side_effect=during_write):
+            ax = plot_convergence(self.a, allow_incomplete=True)
+        self.assertEqual(list(ax.lines[0].get_ydata()), [10, 10, 10, 4])
+
+    def test_live_snapshot_recovery_is_used_once_and_keeps_failure_in_budget(self):
+        (self.a/'summary.json').write_text(json.dumps(dict(status='interrupted', attempts=4)))
+        path = self.a/'evaluations.jsonl'
+        rows = [json.loads(line) for line in path.read_text().splitlines()]
+        recovered = rows[1].copy()
+        rows[1]['objective'] = None
+        path.write_text(''.join(json.dumps(row)+'\n' for row in rows))
+        (self.a/'recoveries.jsonl').write_text(json.dumps(recovered)+'\n')
+        ax = plot_convergence(self.a, allow_incomplete=True, max_evaluations=3)
+        self.assertEqual(list(ax.lines[0].get_xdata()), [1, 2, 3])
+        self.assertEqual(list(ax.lines[0].get_ydata()), [10, 10, 10])
+
+    def test_mean_live_snapshot_caps_before_aggregation_and_keeps_short_seeds(self):
+        (self.b/'summary.json').write_text(json.dumps(dict(status='running', attempts=2)))
+        path = self.b/'evaluations.jsonl'
+        path.write_text('\n'.join(path.read_text().splitlines()[:2])+'\n')
+        ax = plot_mean_convergence([self.a, self.b], allow_incomplete=True, max_evaluations=3)
+        self.assertEqual(list(ax.lines[0].get_xdata()), [1, 2])
+        self.assertEqual(list(ax.lines[0].get_ydata()), [11, 9.5])
+        self.assertIn('unfinished (snapshot)', ax.lines[0].get_label())
+        self.assertEqual(max(ax.collections[0].get_paths()[0].vertices[:, 0]), 2)
+        output = self.root/'mean-snapshot.png'
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main([str(self.a), str(self.b), '--kind', 'mean-convergence',
+                                   '--allow-incomplete', '--max-evaluations', '3',
+                                   '--output', str(output)]), 0)
+
+    def test_snapshot_keeps_empty_runs_visible_and_checks_configuration(self):
+        empty = self.make_run('Empty', 1, [])
+        (empty/'summary.json').unlink()
+        ax = plot_convergence([self.a, empty], allow_incomplete=True, max_evaluations=2)
+        self.assertEqual(len(ax.lines[1].get_xdata()), 0)
+        self.assertIn('unfinished', ax.lines[1].get_label())
+        path = empty/'experiment.json'
+        path.write_text(json.dumps(json.loads(path.read_text()) | {'problem_name': 'Different'}))
+        with self.assertRaisesRegex(ValueError, 'problem_name'):
+            plot_convergence([self.a, empty], allow_incomplete=True, max_evaluations=2)
+
+    def test_snapshot_options_are_trace_only_and_cap_must_be_positive(self):
+        for value in (0, -1, True, 1.5):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'positive integer'):
+                plot_convergence(self.a, max_evaluations=value)
+        with self.assertRaisesRegex(ValueError, 'convergence only'):
+            compare_runs([self.a], max_evaluations=2)
+        with self.assertRaisesRegex(ValueError, 'convergence only'):
+            compare_runs([self.a], targets=[5], allow_incomplete=True)
+        for options in (['--kind', 'fixed-budget', '--allow-incomplete'],
+                        ['--kind', 'objectives', '--max-evaluations', '2'],
+                        ['--kind', 'convergence', '--max-evaluations', '0'],
+                        ['--kind', 'convergence', '--max-evaluations', '2', '--targets', '5']):
+            with self.subTest(options=options), contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as caught:
+                    main([str(self.a), '--output', str(self.root/'invalid.png'), *options])
+                self.assertEqual(caught.exception.code, 2)
+
     def test_convergence_labels_failure_policies_and_keeps_model_identity(self):
         base = 'P003_depth-averaged-cathode-v1_98a7221a4e37_failure_raise'
         for folder, penalty, suffix in ((self.a, None, 'raise'), (self.b, 1000000, '1000000')):

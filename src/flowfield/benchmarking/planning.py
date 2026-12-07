@@ -2,23 +2,25 @@
 
 from ..problem import CFDProblem
 from ..registry import create_problem, list_problems, problem_info
+from ..optimization.mobo import MOBO_METHODS, mobo_settings
 
 
 _OPTIMIZER_OPTIONS = {
     'population', 'sigma', 'failure_penalty', 'max_seconds',
     'bo_initial_points', 'bo_candidates', 'turbo_initial_points', 'turbo_candidates',
+    'mobo_mc_samples', 'mobo_reference_point',
 }
 
 
 def plan_benchmark(*, problems, optimizers, seeds, budget, problem_options=None,
-                   optimizer_options=None, with_ioh=True):
+                   optimizer_options=None, with_ioh=True, regime=None):
     """Return a JSON-ready plan; no files, preflight, adapters or CFD calls.
 
     All combinations must be compatible. Problem-owned setup requirements such
     as frozen objective calibration must hold; unavailable problems are never
     silently omitted. Runtime/package availability is checked during execution.
     """
-    from ..optimization.registry import list_optimizers, resolve_optimizer
+    from ..optimization.registry import list_optimizers, resolve_optimizer, resolve_regime
     from ..optimization.runner import _validate_options
     from ..optimization.bo import bo_settings
     from ..optimization.turbo import turbo_settings
@@ -38,19 +40,23 @@ def plan_benchmark(*, problems, optimizers, seeds, budget, problem_options=None,
         raise ValueError('budget must be a positive integer')
     if set(problems) - set(list_problems()) or set(optimizers) - set(list_optimizers()):
         raise ValueError('Select registered problem and optimizer IDs')
+    regimes = {method: resolve_regime(method, regime) for method in optimizers}
     problem_options = problem_options or {}
     optimizer_options = optimizer_options or {}
     if set(problem_options) - set(problems):
         raise ValueError('problem_options contains unselected problem IDs')
     if set(optimizer_options) - set(optimizers):
         raise ValueError('optimizer_options contains unselected optimizer IDs')
-    for options in optimizer_options.values():
+    for optimizer, options in optimizer_options.items():
         if set(options) - _OPTIMIZER_OPTIONS:
             raise ValueError('Optimizer options may only set ' + ', '.join(sorted(_OPTIMIZER_OPTIONS)))
         _validate_options(budget, seeds[0], options.get('population', 4), options.get('sigma', .1),
                           options.get('failure_penalty'), options.get('max_seconds'))
         bo_settings(options.get('bo_initial_points', 5), options.get('bo_candidates', 2048))
         turbo_settings(1, options.get('turbo_initial_points', 5), options.get('turbo_candidates', 512))
+        if optimizer in MOBO_METHODS:
+            mobo_settings(optimizer,options.get('bo_initial_points',5),options.get('bo_candidates',2048),
+                          options.get('mobo_mc_samples',128),options.get('mobo_reference_point'))
     instances = []
     for identifier in problems:
         problem = create_problem(identifier, **problem_options.get(identifier, {}))
@@ -67,12 +73,17 @@ def plan_benchmark(*, problems, optimizers, seeds, budget, problem_options=None,
         config = getattr(problem, 'config', None)
         if config is not None:
             instance.update(config=config.to_dict(), config_sha256=config.fingerprint)
+        if identifier == 'P003':
+            from ..problems.level4_high_dimensional_topology.p003.scalability import grid_summary
+            instance.update(grid_summary(config))
         if isinstance(problem, CFDProblem):
             instance['runtime'] = dict(backend=problem.runtime.backend, image=problem.runtime.image,
                                        timeout_s=problem.runtime.timeout_s)
         instances.append(instance)
     count = len(problems) * len(optimizers) * len(seeds)
-    return dict(schema_version=2, problems=problems, optimizers=optimizers, seeds=seeds,
+    return dict(schema_version=3, problems=problems, optimizers=optimizers, seeds=seeds,
+                regime=regime or (next(iter(regimes.values())) if len(set(regimes.values())) == 1 else 'mixed'),
+                optimizer_regimes=regimes,
                 budget=budget, ioh_enabled=with_ioh, instances=instances,
                 optimizer_options=optimizer_options, run_count=count, maximum_attempts=count * budget,
                 objective_direction='minimize', constraint_convention='g(x) <= 0',

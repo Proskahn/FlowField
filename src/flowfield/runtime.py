@@ -6,12 +6,40 @@ import math
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import uuid
 
 DEFAULT_IMAGE = "opencfd/openfoam-default:2312"
 DEFAULT_COMMANDS = {"blockMesh", "checkMesh", "simpleFoam"}
 COMMANDS = DEFAULT_COMMANDS | {"gmshToFoam", "interFoam"}
+
+
+def _run_command(argv, *, cwd, env, stdout, timeout):
+    """Bound a command and clean up its private process group on failure."""
+    process = subprocess.Popen(argv, cwd=cwd, env=env, stdout=stdout,
+                               stderr=subprocess.STDOUT, start_new_session=True)
+    try:
+        code = process.wait(timeout=timeout)
+        if code:
+            raise subprocess.CalledProcessError(code, argv)
+    except BaseException:
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            pass
+        # The wrapper can exit before its children; clean the whole group even
+        # when waiting for the wrapper has already returned.
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        process.wait()
+        raise
 
 
 class SimulationError(RuntimeError):

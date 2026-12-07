@@ -10,20 +10,25 @@ import sys
 from ..config import load_config
 from ..problem import CFDProblem
 from ..problems.p000.config import MESHES
-from ..problems.level1_small_continuous.p006.config import DEFAULT_TIMEOUT_S as P006_TIMEOUT_S, MESH_LEVELS as P006_MESH_LEVELS
+from ..problems.level4_high_dimensional_topology.p003.scalability import (
+    add_dimension_argument, config_from_dimension, grid_summary)
 from ..registry import create_problem, list_problems, problem_config_type
 from ..runtime import DEFAULT_IMAGE, Runtime
 from .bo import bo_settings
 from .turbo import turbo_settings
 from .random import random_settings
 from .repair import evaluation_repair_settings
-from .registry import create_sampler, list_optimizers, optimizer_label, optimizer_revision
+from .mobo import MOBO_METHODS, mobo_settings
+from .registry import create_sampler, list_optimizers, optimizer_label, optimizer_revision, resolve_regime
 from .runner import optimize, _experiment, _initial, _method, _validate_options, _verify_history
 from .state import (ResumeError, check_legacy_pid, load_history, next_session,
                     pristine_initialization, restore_options, run_lock, save_json,
                     validate_experiment, extend_budget_metadata)
 
 _save = save_json
+# CLI choices/defaults must not require an unrelated problem package to import.
+MESH_LEVELS = ('screening-coarse', 'screening', 'coarse', 'medium', 'fine')
+LONG_COMMAND_TIMEOUT_S = 14400
 
 
 def _command_timeout(identifier, args):
@@ -31,7 +36,7 @@ def _command_timeout(identifier, args):
         return args.timeout
     # A resumed run keeps the effective limits recorded in its plan.
     saved = getattr(args, 'command_timeouts', {})
-    return saved.get(identifier, P006_TIMEOUT_S if identifier in ('P006','P010') else 1800)
+    return saved.get(identifier, LONG_COMMAND_TIMEOUT_S if identifier in ('P006','P010','P011') else 1800)
 
 
 def _make_problem(identifier, args):
@@ -43,6 +48,8 @@ def _make_problem(identifier, args):
             if source is not None:
                 raise ValueError('Use --config or --p005-config, not both')
             source = args.p005_config
+        if identifier == 'P003' and args.dimension is not None:
+            source = config_from_dimension(args.dimension,source=source,mesh=args.mesh)
         overrides = {}
         if args.mesh is not None:
             if args.mesh.startswith('screening') and identifier != 'P006':
@@ -69,12 +76,18 @@ def main(argv=None):
     budgets.add_argument('--extend-budget', type=int, metavar='TOTAL',
                         help='With --resume, increase the total budget while reusing all saved evaluations')
     parser.add_argument('--seed', type=int, default=42)
+    parser.add_argument('--regime', choices=('single', 'multi'),
+                        help='Objective regime; omitted: infer from optimizer. Random supports both.')
     parser.add_argument('--population', type=int, default=4, help='Population size; NSGA-II includes the baseline in its initial population')
     parser.add_argument('--sigma', type=float, default=.1, help='CMA-ES initial step size in normalized coordinates')
     parser.add_argument('--bo-initial-points', type=int, default=5,
                         help='BO initialization attempts including the baseline (default 5)')
     parser.add_argument('--bo-candidates', type=int, default=2048,
                         help='BO random acquisition candidates per step (default 2048)')
+    parser.add_argument('--mobo-mc-samples', type=int, default=128,
+                        help='BoTorch acquisition samples; a power of two >= 16 (default 128)')
+    parser.add_argument('--mobo-reference-point', type=json.loads,
+                        help='qLogNEHVI fixed acquisition reference point: JSON mapping objective names to minimized values')
     parser.add_argument('--turbo-initial-points', type=int, default=5,
                         help='TuRBO initialization attempts per region, including the first baseline (default 5)')
     parser.add_argument('--turbo-candidates', type=int, default=512,
@@ -84,13 +97,14 @@ def main(argv=None):
     parser.add_argument('--p003-sigma', type=float, default=.005, help='P003 step size near its sharply projected feasible baseline')
     parser.add_argument('--optimizer', '--method', dest='method', choices=('auto',)+list_optimizers(), default='auto')
     parser.add_argument('--config', type=Path, help='Problem configuration JSON; --mesh overrides its mesh setting')
+    add_dimension_argument(parser)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--mesh', choices=P006_MESH_LEVELS, default=None,
+    parser.add_argument('--mesh', choices=MESH_LEVELS, default=None,
                         help='Mesh override; screening and screening-coarse are P006-only')
     parser.add_argument('--backend', choices=('auto','native','docker'), default='auto')
     parser.add_argument('--image', default=DEFAULT_IMAGE)
     parser.add_argument('--timeout', type=float, default=None,
-                        help='Seconds per mesh/build/solver command (default: P006/P010 14400; other problems 1800)')
+                        help='Seconds per mesh/build/solver command (default: P006/P010/P011 14400; other problems 1800)')
     parser.add_argument('--ioh', action='store_true')
     parser.add_argument('--failure-penalty', type=float, help='Explicit finite penalty for SimulationError; otherwise stop that problem')
     parser.add_argument('--max-seconds-per-problem', type=float, help='Soft cap; finish an in-flight evaluation before stopping')
@@ -136,7 +150,9 @@ def _suite_history(problem, args, folder):
             with_ioh=args.ioh, failure_penalty=args.failure_penalty,
             max_seconds=args.max_seconds_per_problem,
             bo_initial_points=args.bo_initial_points, bo_candidates=args.bo_candidates,
-            turbo_initial_points=args.turbo_initial_points, turbo_candidates=args.turbo_candidates)
+            turbo_initial_points=args.turbo_initial_points, turbo_candidates=args.turbo_candidates,
+            mobo_mc_samples=args.mobo_mc_samples, mobo_reference_point=args.mobo_reference_point,
+            regime=args.regime)
         validate_experiment(saved_experiment,current,allow_budget_extension=extending)
         history, pending = load_history(folder,saved_experiment['budget'],args.failure_penalty)
         args._replay_inputs[problem.name] = (saved_experiment, current, history)
@@ -174,7 +190,8 @@ def _prepare_suite_replays(args, active):
                 args.population,args.p003_sigma if problem.name=='P003' else args.sigma,args.seed,history,
                 saved=saved,current=current,progress=_replay_progress,
                 budget=args.budget, bo_initial_points=args.bo_initial_points, bo_candidates=args.bo_candidates,
-                turbo_initial_points=args.turbo_initial_points, turbo_candidates=args.turbo_candidates)
+                turbo_initial_points=args.turbo_initial_points, turbo_candidates=args.turbo_candidates,
+                mobo_mc_samples=args.mobo_mc_samples, mobo_reference_point=args.mobo_reference_point)
             args._replay_resources.callback(replay.close)
             args._verified_replays[problem.name] = replay
 
@@ -187,6 +204,10 @@ def _run_suite_impl(args):
     if 'all' in args.problems and len(args.problems) != 1:
         raise ValueError('Use all alone or list individual problem IDs')
     identifiers = list(list_problems()) if args.problems == ['all'] else args.problems
+    if args.dimension is not None and 'P003' not in identifiers:
+        raise ValueError('--dimension is supported by P003 only; include --problem P003')
+    if args.dimension is not None and args.config is not None:
+        raise ValueError('Use --dimension or --config, not both')
     if len(set(identifiers)) != len(identifiers):
         raise ValueError('Duplicate problem IDs would obscure the per-problem budget')
     args.output = args.output.resolve()
@@ -207,25 +228,37 @@ def _run_suite_impl(args):
                 entries.append(dict(problem=identifier, status='skipped', reason=str(exc)))
                 continue
         method = _method(problem,args.method)
+        selected_regime = resolve_regime(method, args.regime)
+        if args.mobo_reference_point is not None and method != 'qlognehvi':
+            raise ValueError('--mobo-reference-point is only used by qlognehvi')
         problems.append(problem)
         entries.append(dict(problem=identifier,status='ready',dimension=problem.dimension,
+            regime=selected_regime,
             algorithm=optimizer_label(method, problem),
             maximum_attempts=args.budget, evaluation_kind='current_lookup_or_surrogate' if identifier=='P004' else 'CFD',
             sigma_normalized=(args.p003_sigma if identifier=='P003' else args.sigma) if method in ('cmaes','lqcmaes') else None,
             initial_design_length=len(_initial(problem))))
         if isinstance(problem, CFDProblem):
             entries[-1]['command_timeout_s'] = problem.runtime.timeout_s
+        if identifier == 'P003':
+            entries[-1].update(grid_summary(problem.config))
         if identifier == 'P006':
             entries[-1].update(fidelity=problem.config.fidelity,config_sha256=problem.config.fingerprint)
         if method == 'random':
             entries[-1]['optimizer_settings'] = random_settings(problem)
+        if method in MOBO_METHODS:
+            entries[-1].update(optimization_mode='multi_objective',
+                optimizer_settings=mobo_settings(method,args.bo_initial_points,args.bo_candidates,
+                                                   args.mobo_mc_samples,args.mobo_reference_point),
+                optimizer_revision=optimizer_revision(method,problem))
+            entries[-1]['optimizer_settings']['candidate_repair'] = getattr(problem,'candidate_repair',None)
         repair_settings = evaluation_repair_settings(problem, method)
         if repair_settings:
             entries[-1]['optimizer_settings'] = repair_settings
             entries[-1]['optimizer_revision'] = optimizer_revision(method, problem)
-        if method in ('random', 'bo', 'turbo') or repair_settings:
+        if method in ('random', 'bo', 'turbo', *MOBO_METHODS) or repair_settings:
             entries[-1]['candidate_repair'] = getattr(problem, 'candidate_repair', None)
-    mesh_label = args.mesh or (problems[0].config.mesh if len(problems)==1 and problems[0].name=='P006' else 'coarse')
+    mesh_label = args.mesh or (problems[0].config.mesh if len(problems)==1 and problems[0].name in ('P003','P006') else 'coarse')
     plan = dict(budget_per_problem=args.budget,maximum_attempts=len(problems)*args.budget,
                 maximum_cfd_attempts=sum(p.name!='P004' for p in problems)*args.budget,
                 mesh=mesh_label, seed=args.seed, problems=entries)
@@ -272,6 +305,9 @@ def _run_suite_impl(args):
                  if _method(problem,args.method) == 'bo' else {})
         if _method(problem,args.method) == 'turbo':
             extra = dict(turbo_initial_points=args.turbo_initial_points, turbo_candidates=args.turbo_candidates)
+        if _method(problem,args.method) in MOBO_METHODS:
+            extra = dict(bo_initial_points=args.bo_initial_points,bo_candidates=args.bo_candidates,
+                         mobo_mc_samples=args.mobo_mc_samples,mobo_reference_point=args.mobo_reference_point)
         create_sampler(args.method, problem, seed=args.seed, initial=_initial(problem),
                        population=args.population, sigma=args.p003_sigma if problem.name=='P003' else args.sigma, **extra)
     if any(_method(p,args.method) in ('cmaes','lqcmaes') for p in active):
@@ -342,6 +378,8 @@ def _execute_suite(args,problems,entries,finished):
                 failure_penalty=args.failure_penalty,max_seconds=args.max_seconds_per_problem,progress=progress,
                 bo_initial_points=args.bo_initial_points,bo_candidates=args.bo_candidates,
                 turbo_initial_points=args.turbo_initial_points,turbo_candidates=args.turbo_candidates,
+                mobo_mc_samples=args.mobo_mc_samples,mobo_reference_point=args.mobo_reference_point,
+                regime=args.regime,
                 resume=args.resume and (args.output/problem.name).exists(),
                 extend_budget=args.budget if getattr(args,'_allow_budget_extension',False)
                               and (args.output/problem.name).exists() else None,

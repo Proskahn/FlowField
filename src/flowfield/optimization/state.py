@@ -107,14 +107,17 @@ def check_legacy_pid(output):
                       'rename the stale PID file after verifying that fact.')
 
 
-def read_jsonl(path):
+def read_jsonl(path, *, allow_partial_tail=False):
     path = Path(path)
     if not path.exists():
         return []
     data = path.read_text()
-    # Fail closed: an incomplete started record could represent spent budget.
+    # Resume must fail closed: a partial started record could be spent budget.
+    # Read-only snapshots may omit the last line while the writer appends it.
     if data and not data.endswith('\n'):
-        raise ResumeError(f'Truncated journal: {path}; preserve it for recovery')
+        if not allow_partial_tail:
+            raise ResumeError(f'Truncated journal: {path}; preserve it for recovery')
+        data = data[:data.rfind('\n')+1]
     try:
         rows = [json.loads(line) for line in data.splitlines()]
         if any(not isinstance(row, dict) for row in rows):
@@ -129,17 +132,30 @@ def pristine_initialization(output):
     return all(path.name in ('.optimizer.lock','experiment.json.tmp') for path in Path(output).iterdir())
 
 
-def load_history(output, budget, penalty):
-    """Return chronological observations and explicit pending-attempt recoveries."""
+def load_history(output, budget, penalty, *, completed_only=False):
+    """Return chronological observations and explicit pending-attempt recoveries.
+
+    completed_only is for read-only plotting of active runs: return the finished
+    prefix, omit partial final lines, and never synthesize interruption penalties.
+    The default resume path retains all strict journal/recovery checks.
+    """
     output = Path(output)
-    events = read_jsonl(output/'events.jsonl')
+    if completed_only:
+        # Read dependent records before their prerequisites. An evaluation can
+        # finish between reads, but its started event must already be present.
+        recoveries = read_jsonl(output/'recoveries.jsonl', allow_partial_tail=True)
+        observations = read_jsonl(output/'evaluations.jsonl', allow_partial_tail=True)
+        events = read_jsonl(output/'events.jsonl', allow_partial_tail=True)
+    else:
+        events = read_jsonl(output/'events.jsonl')
     starts = [event for event in events if event.get('event') == 'started']
     if [row.get('evaluation') for row in starts] != list(range(1, len(starts)+1)):
         raise ResumeError('Started evaluations are not a contiguous unique sequence')
     if len(starts) > budget:
         raise ResumeError('Saved attempts exceed the original budget')
-    observations = read_jsonl(output/'evaluations.jsonl')
-    recoveries = read_jsonl(output/'recoveries.jsonl')
+    if not completed_only:
+        observations = read_jsonl(output/'evaluations.jsonl')
+        recoveries = read_jsonl(output/'recoveries.jsonl')
     by_index, recovered = {}, {}
     for rows, target in ((observations, by_index), (recoveries, recovered)):
         for row in rows:
@@ -160,6 +176,8 @@ def load_history(output, budget, penalty):
         elif index in recovered:
             row = recovered[index]
         else:
+            if completed_only:
+                break
             if penalty is None:
                 raise ResumeError(f'Evaluation {index} has no scalar result. Resuming it requires '
                                   'an originally configured --failure-penalty; no CFD is retried.')
@@ -206,6 +224,12 @@ def extend_budget_metadata(saved, target):
 def validate_experiment(saved, current, *, allow_budget_extension=False):
     # Dataclass configurations can contain tuples; JSON stores those as lists.
     current = json.loads(json.dumps(current,allow_nan=False))
+    def regime(record):
+        return record.get('regime', 'multi' if record.get('optimization_mode') == 'multi_objective' else 'single')
+    if regime(saved) != regime(current):
+        raise ResumeError('Cannot resume with changed regime')
+    if saved.get('strict_multi_objective', False) != current.get('strict_multi_objective', False):
+        raise ResumeError('Cannot resume with changed multi-objective validation policy')
     keys = ('algorithm', 'problem', 'problem_name', 'dimension', 'budget', 'seed',
             'initial_design', 'population', 'sigma_normalized', 'diagonal_covariance',
             'lower_bounds', 'upper_bounds', 'failure_penalty', 'ioh_enabled', 'config',
@@ -221,7 +245,7 @@ def validate_experiment(saved, current, *, allow_budget_extension=False):
             if saved.get(key) != current.get(key):
                 raise ResumeError(f'Cannot resume with changed {key}')
     repair = current.get('optimizer_settings', {}).get('candidate_repair')
-    if current.get('optimizer') in ('random', 'bo', 'turbo', 'cobyla', 'lqcmaes') or repair is not None:
+    if current.get('optimizer') in ('random', 'bo', 'turbo', 'cobyla', 'lqcmaes', 'qlognehvi', 'qlognparego') or repair is not None:
         if saved.get('optimizer_settings') != current.get('optimizer_settings'):
             raise ResumeError('Cannot resume with changed optimizer_settings')
         dependencies = ('numpy', 'scipy') if current.get('optimizer') == 'cobyla' else ('numpy', 'scipy', 'scikit-learn')
@@ -234,6 +258,8 @@ def validate_experiment(saved, current, *, allow_budget_extension=False):
             dependencies = ('cma', 'numpy', 'scipy')
         if current.get('optimizer') == 'nsga2':
             dependencies = ('python', 'numpy', 'scipy')
+        if current.get('optimizer') in ('qlognehvi', 'qlognparego'):
+            dependencies = ('python', 'numpy', 'scipy', 'torch', 'botorch', 'gpytorch', 'linear-operator')
     else:
         dependencies = ('cma', 'numpy') if current['population'] is not None and current.get('optimizer') != 'nsga2' else ()
     for key in dependencies:
@@ -297,6 +323,9 @@ def restore_options(args, supplied):
     # A crash may leave plan.json or an individual experiment at the old budget;
     # the recorded authorization lets a plain --resume finish the update.
     saved_plan = json.loads((output/'plan.json').read_text())
+    # Runs created before --dimension used their original config/defaults.
+    # Reject adding a dimension during resume rather than changing the problem.
+    options.setdefault('dimension', None)
     recorded_budget = options.get('budget', saved_plan.get('budget_per_problem'))
     if recorded_budget is None and args.extend_budget is not None:
         raise ResumeError('Cannot extend a run with no recorded original budget')

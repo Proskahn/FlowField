@@ -5,10 +5,31 @@
 /build/
 /dist/
 /src/*.egg-info/
-/src/**/__pycache__/
-/tests/__pycache__/
-/flowfield/__pycache__/
-/experiments/__pycache__/
+# Python/tool caches and local OS metadata.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+
+# OpenFOAM compiler output; retain the source Make/files and Make/options.
+**/Make/linux*/
+**/lnInclude/
+
+# Raw validation artifacts stay local: case copies, source snapshots and logs.
+# Compact reports/configurations outside verification_logs remain versionable.
+# Existing tracked archives are unaffected by these rules.
+/benchmarks/P*/verification_logs/**
+!/benchmarks/P*/verification_logs/*/
+
+# Preserve the maintained P011 audit tools and their required parser.
+!/benchmarks/P011/verification_logs/closure-research-v11/closure_checks.py
+!/benchmarks/P011/verification_logs/controls-v11/*.py
+!/benchmarks/P011/verification_logs/integration-v11/*.py
+!/benchmarks/P011/verification_logs/pressure-v11/*.py
+!/benchmarks/P011/verification_logs/pressure-v11/source/
+!/benchmarks/P011/verification_logs/pressure-v11/source/field_tools.py
 
 # AI-generated local guides and reports; keep them on disk, outside version control.
 /README.md
