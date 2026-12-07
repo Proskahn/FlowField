@@ -728,6 +728,49 @@ plotting consume saved traces; they do not call the problem again. Comparisons
 remain restricted to matching objective identities and dimensions unless an
 existing explicit analysis override is used.
 
+### Particle Swarm Optimization (PSO)
+
+Select `--optimizer pso` for continuous scalar minimization with a synchronous
+global-best swarm. PSO uses the Python standard library; the problem's own
+dependencies and optional IOH logging still apply.
+
+```bash
+flowfield optimize --problem P000 --optimizer pso --population 8 \
+  --budget 41 --seed 42 --output runs/p000-pso-42 --backend native
+
+flowfield optimize --resume --extend-budget 81 --output runs/p000-pso-42
+
+flowfield benchmark --problems P000 --optimizers random pso \
+  --population 8 --seeds 42 43 44 --budget 41 \
+  --output runs/p000-random-pso --no-ioh --dry-run
+```
+
+Python callers can use `optimize(problem, optimizer='pso', ...)` or import
+`PSOSampler` from `flowfield.optimization`. The swarm size uses `population`
+(default 4, minimum 4). The baseline initializes the global best and consumes
+one evaluation outside the swarm; the first generation evaluates uniformly
+sampled particles. Budget 41 with population 8 therefore covers the baseline
+and five complete generations. Partial generations, interruption recovery and
+budget extension use the existing deterministic journals without repeating
+saved evaluations. `sigma` has no effect on PSO.
+
+Particle updates use normalized coordinates, inertia `0.7298`, cognitive and
+social coefficients `1.49618`, and independent seeded random factors. Initial
+velocities are uniform in `[-0.2, 0.2]`; that interval also limits subsequent
+velocities. Positions are clipped to bounds and crossing velocities reset to
+zero. Best memories update after each complete batch, retaining earlier values
+on ties. Repeated positions are permitted and each evaluation counts against
+the budget.
+
+The scalar objective, including explicitly configured failure penalties,
+guides the swarm; constraints are handled by the problem's scalarization or
+repair. Invalid CFD results remain excluded from reported best and feasible-best
+results. P003's volume repair runs before CFD and feeds evaluated coordinates
+back into particle positions and best memories, zeroing changed velocity
+components. It requires the existing `p003` dependencies. Manifests record the
+fixed optimizer settings and repair policy, and resume checks the optimizer
+revision, Python version and any repair dependency versions.
+
 ## P002 GCMMA with coupled discrete adjoints
 
 `flowfield-p002 gcmma` minimizes the same scalar objective used by P002 CMA-ES,
@@ -1103,7 +1146,7 @@ preflight or CFD. Existing commands that omit it retain per-optimizer inference.
 
 | Regime | Optimizers | Benchmark result |
 | --- | --- | --- |
-| `single` | random, CMA-ES, lq-CMA-ES, BO, TuRBO, COBYLA | Best feasible scalar objective |
+| `single` | random, CMA-ES, lq-CMA-ES, PSO, BO, TuRBO, COBYLA | Best feasible scalar objective |
 | `multi` | random, NSGA-II, qLogNEHVI, qLogNParEGO | Feasible Pareto archive and hypervolume history |
 
 Random search uses the same proposals in both regimes. In `multi` it also
@@ -1120,7 +1163,11 @@ scalarization (`total_power_w`, `voltage_v`, or `pressure_sum_pa`) only affects
 scalar diagnostics during a multi-objective run.
 
 `flowfield-benchmark --population N` sets the population for selected NSGA-II,
-CMA-ES, and lq-CMA-ES runs (default 4); it leaves random and BO methods alone.
+CMA-ES, lq-CMA-ES, and PSO runs (default 4); it leaves random and BO methods alone.
+PSO is a continuous scalar optimizer with no extra optimizer dependency. Its
+baseline consumes one attempt outside the swarm; see the
+[PSO guide](#particle-swarm-optimization-pso) for examples and
+the fixed update coefficients.
 `--failure-penalty VALUE` applies the same explicit failure policy to every
 selected run. Rejected meshes and failed solves still count as attempts;
 their scalar penalties never become physical objective vectors or contribute

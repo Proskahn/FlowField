@@ -17,7 +17,7 @@ from flowfield.runtime import SimulationError
 from test_optimization import CountingProblem
 
 
-NEW_ADAPTERS = ('cmaes', 'lqcmaes', 'nsga2', 'cobyla')
+NEW_ADAPTERS = ('cmaes', 'lqcmaes', 'nsga2', 'cobyla', 'pso')
 AVAILABLE = all(importlib.util.find_spec(name) for name in ('numpy', 'scipy', 'cma', 'sklearn'))
 MOBO_AVAILABLE = all(importlib.util.find_spec(name) for name in ('torch', 'botorch', 'gpytorch'))
 
