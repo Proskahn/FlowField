@@ -245,14 +245,14 @@ def validate_experiment(saved, current, *, allow_budget_extension=False):
             if saved.get(key) != current.get(key):
                 raise ResumeError(f'Cannot resume with changed {key}')
     repair = current.get('optimizer_settings', {}).get('candidate_repair')
-    if current.get('optimizer') in ('random', 'pso', 'bo', 'turbo', 'cobyla', 'lqcmaes', 'qlognehvi', 'qlognparego') or repair is not None:
+    if current.get('optimizer') in ('random', 'pso', 'de', 'bo', 'turbo', 'cobyla', 'lqcmaes', 'qlognehvi', 'qlognparego') or repair is not None:
         if saved.get('optimizer_settings') != current.get('optimizer_settings'):
             raise ResumeError('Cannot resume with changed optimizer_settings')
         dependencies = ('numpy', 'scipy') if current.get('optimizer') == 'cobyla' else ('numpy', 'scipy', 'scikit-learn')
         if current.get('optimizer') == 'lqcmaes':
             # Pycma uses SciPy's Kendall tau when installed, its own fallback otherwise.
             dependencies = ('cma', 'numpy', 'scipy')
-        if current.get('optimizer') in ('random', 'pso'):
+        if current.get('optimizer') in ('random', 'pso', 'de'):
             dependencies = ('python', 'numpy', 'scipy') if current['optimizer_settings']['candidate_repair'] is not None else ('python',)
         if current.get('optimizer') == 'cmaes':
             dependencies = ('cma', 'numpy', 'scipy')

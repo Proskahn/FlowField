@@ -771,6 +771,55 @@ components. It requires the existing `p003` dependencies. Manifests record the
 fixed optimizer settings and repair policy, and resume checks the optimizer
 revision, Python version and any repair dependency versions.
 
+### Differential Evolution (DE)
+
+Select `--optimizer de` for continuous scalar minimization with synchronous
+`DE/rand/1/bin`. The optimizer uses a private seeded Python random generator
+and needs no additional package; problem dependencies and optional IOH logging
+still apply.
+
+```bash
+flowfield optimize --problem P002 --optimizer de --population 4 \
+  --budget 100 --seed 42 --output runs/p002-de-42 --backend native
+
+flowfield optimize --resume --extend-budget 200 --output runs/p002-de-42
+
+flowfield benchmark --problem P002 --optimizers de --seeds 42 43 44 45 46 \
+  --population 4 --budget 100 --output runs/p002-de-seeds42-46 \
+  --backend native --no-ioh --dry-run
+```
+
+Python callers can use `optimize(problem, optimizer='de', ...)` or import
+`DifferentialEvolutionSampler` from `flowfield.optimization`. `population`
+is the actual number of population members (default 4, minimum 4). The baseline
+is member zero; `population - 1` uniform samples complete initialization.
+Each subsequent generation evaluates one trial per member. Budget 100 with
+population 4 therefore covers four initialization evaluations and 24 evolution
+generations. The runner counts the completed initialization batch as a generation,
+so this run reports `complete_generations=25`. The shared budget includes failed
+attempts and supports partial generations. `sigma` has no effect on DE.
+
+For each target, mutation chooses three distinct donors, all different from
+the target, and forms `a + 0.8 * (b - c)` in normalized coordinates. Binomial
+crossover uses probability `0.9` and always selects at least one donor
+coordinate. Proposals are clipped to the bounds. All trials use the same
+parent population, and a trial replaces its target when its scalar objective
+is less than or equal to the parent's. Repeated designs are permitted and each
+evaluation consumes budget.
+
+Constraints use the problem's scalarization or repair. P003 repairs candidates
+before CFD and retains the evaluated coordinates in the population; its existing
+`p003` dependencies are required. Explicit finite failure penalties participate
+in scalar selection, while invalid CFD results remain excluded from reported
+best and feasible-best results. Resume and budget extension replay saved
+observations without repeating CFD, checking optimizer settings, revision,
+Python version and any repair dependency versions before continuing.
+
+For existing campaign layouts, `scripts/run_pso_from_reference.py` also accepts
+`--optimizer de`. Use fresh DE output paths; the launcher retains the reference
+runs' configurations, budgets, baselines, failure policies and IOH settings.
+Omitting `--optimizer` keeps its existing PSO behavior.
+
 ## P002 GCMMA with coupled discrete adjoints
 
 `flowfield-p002 gcmma` minimizes the same scalar objective used by P002 CMA-ES,
@@ -1146,7 +1195,7 @@ preflight or CFD. Existing commands that omit it retain per-optimizer inference.
 
 | Regime | Optimizers | Benchmark result |
 | --- | --- | --- |
-| `single` | random, CMA-ES, lq-CMA-ES, PSO, BO, TuRBO, COBYLA | Best feasible scalar objective |
+| `single` | random, CMA-ES, lq-CMA-ES, PSO, DE, BO, TuRBO, COBYLA | Best feasible scalar objective |
 | `multi` | random, NSGA-II, qLogNEHVI, qLogNParEGO | Feasible Pareto archive and hypervolume history |
 
 Random search uses the same proposals in both regimes. In `multi` it also
@@ -1163,11 +1212,13 @@ scalarization (`total_power_w`, `voltage_v`, or `pressure_sum_pa`) only affects
 scalar diagnostics during a multi-objective run.
 
 `flowfield-benchmark --population N` sets the population for selected NSGA-II,
-CMA-ES, lq-CMA-ES, and PSO runs (default 4); it leaves random and BO methods alone.
+CMA-ES, lq-CMA-ES, PSO, and DE runs (default 4); it leaves random and BO methods alone.
 PSO is a continuous scalar optimizer with no extra optimizer dependency. Its
 baseline consumes one attempt outside the swarm; see the
 [PSO guide](#particle-swarm-optimization-pso) for examples and
 the fixed update coefficients.
+DE includes the baseline in its initial population; see the
+[DE guide](#differential-evolution-de) for its initialization and budget accounting.
 `--failure-penalty VALUE` applies the same explicit failure policy to every
 selected run. Rejected meshes and failed solves still count as attempts;
 their scalar penalties never become physical objective vectors or contribute

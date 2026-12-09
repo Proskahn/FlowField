@@ -45,7 +45,7 @@ assert len(jobs) == 4 and not unsupported
 with tempfile.TemporaryDirectory() as tmp:
     output = Path(tmp) / 'unused'
     for regime, methods in (
-        ('single', ['turbo', 'cmaes', 'random', 'bo', 'lqcmaes']),
+        ('single', ['turbo', 'cmaes', 'random', 'bo', 'lqcmaes', 'pso', 'de']),
         ('multi', ['random', 'nsga2', 'qlognehvi', 'qlognparego']),
     ):
         stream = io.StringIO()

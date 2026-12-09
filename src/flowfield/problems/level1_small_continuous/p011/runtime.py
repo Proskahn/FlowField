@@ -53,25 +53,11 @@ def _show_progress(log,stop):
                     print(f'[{log.parent.name}] Still running; progress log: {log.name}',flush=True)
                     last=time.monotonic()
                 stop.wait(.2);continue
-<<<<<<< HEAD:src/flowfield/problems/level1_small_continuous/p006/runtime.py
             # OpenFOAM puts the reason and source location on the lines after
             # this marker. MPI may also prefix it with a rank such as "[0]".
-            if '--> FOAM FATAL' in line:fatal=True
-            if fatal:
-                print(f'[{log.parent.name}] {line.rstrip()}',flush=True)
-            elif line.startswith('Iteration = '):
-                try:iteration=int(line.split('=',1)[1]);show=iteration==1 or iteration%10==0
-                except ValueError:show=False
-                if show:print(f'[{log.parent.name}] {line.strip()}',flush=True)
-            elif (show and line.startswith(('P006:', 'P006 changes:'))) or line.startswith(
-                    ('CONVERGED:', 'Momentum continuation:', 'Voltage continuation:',
-                     'Enabling coupled energy solve', 'Gas-mass GMRES retry')):
-                print(f'[{log.parent.name}] {line.strip()}',flush=True)
-=======
             if '--> FOAM FATAL' in line or 'error:' in line:fatal=True
             if fatal or line.startswith(('P011:', 'CONVERGED:')):
                 print(f'[{log.parent.name}] {line.rstrip()}',flush=True);last=time.monotonic()
->>>>>>> p0011:src/flowfield/problems/level1_small_continuous/p011/runtime.py
 
 
 def run_phase(case,phase,runtime,info,processes=1):

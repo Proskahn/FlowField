@@ -18,6 +18,7 @@ from .bo import bo_settings
 from .turbo import turbo_settings
 from .random import random_settings
 from .pso import pso_settings
+from .de import de_settings
 from .repair import evaluation_repair_settings
 from .mobo import MOBO_METHODS, mobo_settings
 from .registry import create_sampler, list_optimizers, optimizer_label, optimizer_revision, resolve_regime
@@ -79,7 +80,7 @@ def main(argv=None):
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--regime', choices=('single', 'multi'),
                         help='Objective regime; omitted: infer from optimizer. Random supports both.')
-    parser.add_argument('--population', type=int, default=4, help='CMA-ES/NSGA-II population or PSO swarm size; NSGA-II includes the baseline in its initial population')
+    parser.add_argument('--population', type=int, default=4, help='CMA-ES/NSGA-II/DE population or PSO swarm size; NSGA-II and DE include the baseline in their initial population')
     parser.add_argument('--sigma', type=float, default=.1, help='CMA-ES initial step size in normalized coordinates')
     parser.add_argument('--bo-initial-points', type=int, default=5,
                         help='BO initialization attempts including the baseline (default 5)')
@@ -247,9 +248,9 @@ def _run_suite_impl(args):
             entries[-1].update(fidelity=problem.config.fidelity,config_sha256=problem.config.fingerprint)
         if method == 'random':
             entries[-1]['optimizer_settings'] = random_settings(problem)
-        if method == 'pso':
+        if method in ('pso', 'de'):
             entries[-1].update(population=args.population,
-                optimizer_settings=pso_settings(problem),
+                optimizer_settings=pso_settings(problem) if method == 'pso' else de_settings(problem),
                 optimizer_revision=optimizer_revision(method, problem))
         if method in MOBO_METHODS:
             entries[-1].update(optimization_mode='multi_objective',
