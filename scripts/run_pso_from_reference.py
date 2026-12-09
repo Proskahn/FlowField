@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run sequential PSO seeds with saved scalar experiment settings and fresh paths."""
+"""Run sequential PSO or DE seeds with saved scalar settings and fresh paths."""
 
 import argparse
 import json
@@ -41,7 +41,7 @@ def prepare(args):
         multi = saved.get('optimization_mode') == 'multi_objective' or saved.get('strict_multi_objective')
         multi = multi or saved.get('optimizer') in ('nsga2', 'qlognehvi', 'qlognparego')
         if saved.get('regime', 'multi' if multi else 'single') != 'single' or multi:
-            raise ValueError(f'{reference}: PSO requires a single-objective reference')
+            raise ValueError(f'{reference}: {args.optimizer.upper()} requires a single-objective reference')
         if not isinstance(saved.get('config'), dict):
             raise ValueError(f'{reference}: missing saved problem configuration')
         if type(saved.get('ioh_enabled')) is not bool:
@@ -67,7 +67,7 @@ def prepare(args):
                 raise ValueError(f'{reference}: saved {key} differs from the current problem')
         problem.validate_design(options['initial'])
         current_name = _FailurePolicy(problem, options['failure_penalty']).ioh_name
-        plan = dict(problem=args.problem, seed=seed, reference=str(reference), output=str(output),
+        plan = dict(problem=args.problem, optimizer=args.optimizer, seed=seed, reference=str(reference), output=str(output),
                     budget=options['budget'], population=args.population, backend=args.backend,
                     timeout_s=timeout, ioh_enabled=options['with_ioh'],
                     failure_penalty=options['failure_penalty'], max_seconds_soft=options['max_seconds'],
@@ -81,6 +81,7 @@ def prepare(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--optimizer', choices=('pso', 'de'), default='pso', help='Optimizer to run (default: pso)')
     parser.add_argument('--problem', choices=('P002', 'P003', 'P011'), required=True)
     parser.add_argument('--reference-template', required=True, help='Experiment file, run or suite path; {seed} is expanded')
     parser.add_argument('--output-template', required=True, help='Fresh experiment leaf path; {seed} is expanded')
@@ -99,7 +100,7 @@ def main(argv=None):
         # Check every setup before spending any seed's evaluation budget.
         for problem, output, options, plan in prepared:
             problem.preflight()
-            create_sampler('pso', problem, seed=options['seed'], initial=options['initial'], population=args.population)
+            create_sampler(args.optimizer, problem, seed=options['seed'], initial=options['initial'], population=args.population)
         if any(options['with_ioh'] for _, _, options, _ in prepared):
             from flowfield.benchmarking.ioh import _ioh
             _ioh()
@@ -114,7 +115,7 @@ def main(argv=None):
         def progress(name, index, budget, state):
             print(f'{name} seed={seed}: {index}/{budget} {state}', flush=True)
         try:
-            summary = optimize(problem, optimizer='pso', output=output, progress=progress, **options)
+            summary = optimize(problem, optimizer=args.optimizer, output=output, progress=progress, **options)
             failed = failed or summary['status'] != 'completed'
             print(json.dumps(dict(seed=seed, output=str(output), summary=summary)), flush=True)
         except Exception as exc:

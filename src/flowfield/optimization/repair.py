@@ -9,7 +9,7 @@ actual evaluated coordinates and retain the original proposals.
 """
 
 
-EVALUATION_REPAIR_OPTIMIZERS = ('cmaes', 'lqcmaes', 'nsga2', 'cobyla', 'pso')
+EVALUATION_REPAIR_OPTIMIZERS = ('cmaes', 'lqcmaes', 'nsga2', 'cobyla', 'pso', 'de')
 
 
 def evaluation_repair_settings(problem, optimizer):
@@ -18,7 +18,7 @@ def evaluation_repair_settings(problem, optimizer):
         return {}
     return dict(candidate_repair=problem.candidate_repair,
                 repair_stage='before CFD',
-                repair_feedback=('population uses repaired design coordinates' if optimizer in ('nsga2', 'pso')
+                repair_feedback=('population uses repaired design coordinates' if optimizer in ('nsga2', 'pso', 'de')
                                  else 'search coordinates optimize f(repair(x))'))
 
 

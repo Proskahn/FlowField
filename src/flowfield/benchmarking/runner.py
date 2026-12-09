@@ -75,7 +75,7 @@ def main(argv=None):
     parser.add_argument('--seeds', type=int, nargs='+', required=True)
     parser.add_argument('--budget', type=int, default=20)
     parser.add_argument('--population', type=int, default=None,
-                        help='NSGA-II/CMA-ES/lq-CMA-ES population or PSO swarm size (default 4); baseline counts toward the budget')
+                        help='NSGA-II/CMA-ES/lq-CMA-ES/DE population or PSO swarm size (default 4); baseline counts toward the budget')
     parser.add_argument('--failure-penalty', type=float,
                         help='Explicit positive scalar penalty to continue after CFD failures; failed vectors are excluded from Pareto/HV results')
     parser.add_argument('--regime', choices=('single', 'multi'),
@@ -99,9 +99,9 @@ def main(argv=None):
     data.add_argument('--model', type=Path, help='Trained surrogate for a single data-backed problem')
     args = parser.parse_args(argv)
     try:
-        population_methods = {'nsga2', 'cmaes', 'lqcmaes', 'pso'}
+        population_methods = {'nsga2', 'cmaes', 'lqcmaes', 'pso', 'de'}
         if args.population is not None and not population_methods.intersection(args.optimizers):
-            raise ValueError('--population requires selecting nsga2, cmaes, lqcmaes or pso')
+            raise ValueError('--population requires selecting nsga2, cmaes, lqcmaes, pso or de')
         if args.mobo_reference_point is not None and 'qlognehvi' not in args.optimizers:
             raise ValueError('--mobo-reference-point requires selecting qlognehvi')
         if args.dimension is not None and 'P003' not in args.problems:

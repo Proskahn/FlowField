@@ -7,6 +7,7 @@ from .samplers import Sampler
 from .random import RandomSampler
 from .cmaes import CMAESSampler
 from .pso import PSOSampler
+from .de import DifferentialEvolutionSampler
 from .nsga2 import NSGAIISampler
 from .bo import BayesianOptimizationSampler
 from .turbo import TuRBOSampler
@@ -110,6 +111,7 @@ register_optimizer('random', RandomSampler, label='RandomSearch', variable_types
                    revision='2-volume-repair')
 register_optimizer('cmaes', CMAESSampler, label='CMA-ES')
 register_optimizer('pso', PSOSampler, label='PSO', revision='1-global-best')
+register_optimizer('de', DifferentialEvolutionSampler, label='DE', revision='1-rand-1-bin')
 register_optimizer('lqcmaes', LQCMAESSampler, label='lq-CMA-ES', revision='1-pycma-population-replay')
 register_optimizer('nsga2', NSGAIISampler, label='NSGA-II', multi_objective=True)
 register_optimizer('qlognehvi', QLogNEHVISampler, label='BoTorch qLogNEHVI',

@@ -22,6 +22,7 @@ from .turbo import turbo_settings
 from .lqcmaes import lq_settings
 from .random import random_settings
 from .pso import pso_settings
+from .de import de_settings
 from .repair import evaluation_repair_settings
 from .mobo import MOBO_METHODS, mobo_settings
 from .replay import verify
@@ -225,7 +226,7 @@ def _experiment(problem, x0, method, *, budget, seed, population, sigma, with_io
         optimizer_revision=optimizer_revision(method, problem), problem=problem.name,
         problem_name=_FailurePolicy(problem, failure_penalty).ioh_name, dimension=problem.dimension, budget=budget, seed=seed,
         initial_design=x0, population=population if method not in ('random', 'bo', 'turbo', 'cobyla', *MOBO_METHODS) else None,
-        sigma_normalized=sigma if method not in ('random', 'nsga2', 'pso', 'bo', 'turbo', 'cobyla', *MOBO_METHODS) else None, diagonal_covariance=diagonal,
+        sigma_normalized=sigma if method not in ('random', 'nsga2', 'pso', 'de', 'bo', 'turbo', 'cobyla', *MOBO_METHODS) else None, diagonal_covariance=diagonal,
         lower_bounds=problem.lower_bounds, upper_bounds=problem.upper_bounds,
         objective_direction='minimize', failure_penalty=failure_penalty, ioh_enabled=with_ioh,
         max_seconds_soft=max_seconds, versions=_versions(),
@@ -242,6 +243,8 @@ def _experiment(problem, x0, method, *, budget, seed, population, sigma, with_io
         experiment['optimizer_settings'] = random_settings(problem)
     if method == 'pso':
         experiment['optimizer_settings'] = pso_settings(problem)
+    if method == 'de':
+        experiment['optimizer_settings'] = de_settings(problem)
     if method == 'nsga2':
         experiment['optimizer_settings'] = dict(initial_population='baseline plus uniform samples',
             crossover='bounded SBX', crossover_probability=.9, crossover_eta=15,
