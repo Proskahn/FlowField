@@ -22,6 +22,7 @@ from .de import de_settings
 from .repair import evaluation_repair_settings
 from .mobo import MOBO_METHODS, mobo_settings
 from .constrained import CONSTRAINED_METHODS, constrained_settings
+from .constrained_evolution import CONSTRAINED_EVOLUTION_METHODS, constrained_evolution_settings
 from .registry import create_sampler, list_optimizers, optimizer_label, optimizer_revision, resolve_regime
 from .runner import optimize, _experiment, _initial, _method, _validate_options, _verify_history
 from .state import (ResumeError, check_legacy_pid, load_history, next_session,
@@ -37,6 +38,14 @@ LONG_COMMAND_TIMEOUT_S = 14400
 def _cbo_options(args):
     return dict(cbo_initial_points=args.cbo_initial_points, cbo_candidates=args.cbo_candidates,
                 cbo_batch_size=args.cbo_batch_size, cbo_mc_samples=args.cbo_mc_samples)
+
+
+def _sigma(problem, args):
+    # New constrained ES methods use the same explicit --sigma on every problem.
+    # Keep the older per-P003 option for reproducing historical CLI settings.
+    if _method(problem, args.method) in CONSTRAINED_EVOLUTION_METHODS:
+        return args.sigma
+    return args.p003_sigma if problem.name == 'P003' else args.sigma
 
 
 def _command_timeout(identifier, args):
@@ -86,8 +95,10 @@ def main(argv=None):
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--regime', choices=('single', 'multi'),
                         help='Objective regime; omitted: infer from optimizer. Random supports both.')
-    parser.add_argument('--population', type=int, default=4, help='CMA-ES/NSGA-II/DE population or PSO swarm size; NSGA-II and DE include the baseline in their initial population')
-    parser.add_argument('--sigma', type=float, default=.1, help='CMA-ES initial step size in normalized coordinates')
+    parser.add_argument('--population', type=int, default=4,
+                        help='Evolution-strategy population/offspring or PSO swarm size (default 4)')
+    parser.add_argument('--sigma', type=float, default=.1,
+                        help='CMA-ES/AL-CMA-ES initial step size or SRES initial/max step size in normalized coordinates')
     parser.add_argument('--bo-initial-points', type=int, default=5,
                         help='BO initialization attempts including the baseline (default 5)')
     parser.add_argument('--bo-candidates', type=int, default=2048,
@@ -163,7 +174,7 @@ def _suite_history(problem, args, folder):
         saved_experiment = json.loads((folder/'experiment.json').read_text())
         current = _experiment(problem, _initial(problem), _method(problem,args.method),
             budget=args.budget, seed=args.seed, population=args.population,
-            sigma=args.p003_sigma if problem.name=='P003' else args.sigma,
+            sigma=_sigma(problem,args),
             with_ioh=args.ioh, failure_penalty=args.failure_penalty,
             max_seconds=args.max_seconds_per_problem,
             bo_initial_points=args.bo_initial_points, bo_candidates=args.bo_candidates,
@@ -204,7 +215,7 @@ def _prepare_suite_replays(args, active):
                     or load_history(folder,saved['budget'],args.failure_penalty)[0] != history):
                 raise ResumeError('Run changed during resume preparation; resume again. No new CFD was started.')
             replay = _verify_history(problem,_initial(problem),_method(problem,args.method),
-                args.population,args.p003_sigma if problem.name=='P003' else args.sigma,args.seed,history,
+                args.population,_sigma(problem,args),args.seed,history,
                 saved=saved,current=current,progress=_replay_progress,
                 budget=args.budget, bo_initial_points=args.bo_initial_points, bo_candidates=args.bo_candidates,
                 turbo_initial_points=args.turbo_initial_points, turbo_candidates=args.turbo_candidates,
@@ -254,7 +265,7 @@ def _run_suite_impl(args):
             regime=selected_regime,
             algorithm=optimizer_label(method, problem),
             maximum_attempts=args.budget, evaluation_kind='current_lookup_or_surrogate' if identifier=='P004' else 'CFD',
-            sigma_normalized=(args.p003_sigma if identifier=='P003' else args.sigma) if method in ('cmaes','lqcmaes') else None,
+            sigma_normalized=_sigma(problem,args) if method in ('cmaes','lqcmaes',*CONSTRAINED_EVOLUTION_METHODS) else None,
             initial_design_length=len(_initial(problem))))
         if isinstance(problem, CFDProblem):
             entries[-1]['command_timeout_s'] = problem.runtime.timeout_s
@@ -281,6 +292,12 @@ def _run_suite_impl(args):
                 optimizer_revision=optimizer_revision(method, problem),
                 constraint_names=list(getattr(problem, 'constraint_names', ())),
                 candidate_repair=None)
+        if method in CONSTRAINED_EVOLUTION_METHODS:
+            entries[-1].update(optimization_mode='constrained', population=args.population,
+                optimizer_settings=constrained_evolution_settings(method, problem, args.population, _sigma(problem,args)),
+                optimizer_revision=optimizer_revision(method, problem),
+                diagonal_covariance=method == 'alcmaes' and problem.dimension > 100,
+                constraint_names=list(getattr(problem, 'constraint_names', ())), candidate_repair=None)
         if getattr(problem, 'requires_constraint_handling', False):
             entries[-1].update(constraint_handling_required=True, problem_name=problem.ioh_name,
                                constraint_names=list(problem.constraint_names), candidate_repair=None)
@@ -343,8 +360,8 @@ def _run_suite_impl(args):
         if _method(problem,args.method) in CONSTRAINED_METHODS:
             extra = _cbo_options(args)
         create_sampler(args.method, problem, seed=args.seed, initial=_initial(problem),
-                       population=args.population, sigma=args.p003_sigma if problem.name=='P003' else args.sigma, **extra)
-    if any(_method(p,args.method) in ('cmaes','lqcmaes') for p in active):
+                       population=args.population, sigma=_sigma(problem,args), **extra)
+    if any(_method(p,args.method) in ('cmaes','lqcmaes','alcmaes') for p in active):
         import cma
     if any(p.name=='P001' for p in active):
         import gmsh
@@ -408,7 +425,7 @@ def _execute_suite(args,problems,entries,finished):
         try:
             result = optimize(problem, budget=args.budget, seed=args.seed, output=args.output/problem.name,
                 method=args.method,population=args.population,
-                sigma=args.p003_sigma if problem.name=='P003' else args.sigma,with_ioh=args.ioh,
+                sigma=_sigma(problem,args),with_ioh=args.ioh,
                 failure_penalty=args.failure_penalty,max_seconds=args.max_seconds_per_problem,progress=progress,
                 bo_initial_points=args.bo_initial_points,bo_candidates=args.bo_candidates,
                 turbo_initial_points=args.turbo_initial_points,turbo_candidates=args.turbo_candidates,

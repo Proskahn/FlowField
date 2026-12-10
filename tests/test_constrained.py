@@ -15,9 +15,11 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from flowfield.optimization import SCBOSampler, QNoisyConstrainedEISampler, Sampler, main, optimize, register_optimizer
-from flowfield.optimization.constrained import SCBOState, constrained_settings
-from flowfield.optimization.registry import list_optimizers, resolve_optimizer, resolve_regime
+from flowfield.optimization import Sampler, main, optimize, register_optimizer
+from flowfield.optimization.scbo import SCBOSampler, SCBOState, scbo_settings
+from flowfield.optimization.qnei import QNoisyConstrainedEISampler, qnei_settings
+from flowfield.optimization.constrained import constrained_settings
+from flowfield.optimization.registry import list_optimizers, optimizer_definition, resolve_optimizer, resolve_regime
 from flowfield.optimization.state import ResumeError, validate_experiment
 from flowfield.problem import FlowFieldProblem
 from flowfield.runtime import SimulationError
@@ -57,6 +59,47 @@ class ConstrainedQuadratic(FlowFieldProblem):
 
 
 class ConstrainedPlanningTests(unittest.TestCase):
+    def test_canonical_packages_match_registry_and_legacy_import_aliases(self):
+        import flowfield.optimization as public
+        import flowfield.optimization.constrained as legacy
+        from flowfield.optimization.scbo.sampler import SCBOSampler as ScboImplementation
+        from flowfield.optimization.scbo.state import SCBOState as ScboStateImplementation
+        from flowfield.optimization.scbo.settings import scbo_settings as scbo_implementation_settings
+        from flowfield.optimization.qnei.sampler import QNoisyConstrainedEISampler as QneiImplementation
+        from flowfield.optimization.qnei.settings import qnei_settings as qnei_implementation_settings
+        star_imports = {}
+        exec('from flowfield.optimization.constrained import *', star_imports)
+        for cls, implementation, method, revision in (
+                (SCBOSampler, ScboImplementation, 'scbo', '1-botorch-constrained-ts'),
+                (QNoisyConstrainedEISampler, QneiImplementation, 'qnei', '1-botorch-constrained-qlognei')):
+            with self.subTest(method=method):
+                self.assertIs(cls, implementation)
+                self.assertEqual(cls.__module__, f'flowfield.optimization.{method}.sampler')
+                self.assertIs(getattr(public, cls.__name__), cls)
+                self.assertIs(getattr(legacy, cls.__name__), cls)
+                self.assertIs(star_imports[cls.__name__], cls)
+                definition = optimizer_definition(method)
+                self.assertIs(definition.factory, cls)
+                self.assertTrue(definition.constrained)
+                self.assertEqual(definition.revision, revision)
+        self.assertIs(SCBOState, ScboStateImplementation)
+        self.assertIs(SCBOState, legacy.SCBOState)
+        self.assertIs(star_imports['SCBOState'], SCBOState)
+        self.assertEqual(SCBOState.__module__, 'flowfield.optimization.scbo.state')
+        self.assertIs(scbo_settings, scbo_implementation_settings)
+        self.assertIs(qnei_settings, qnei_implementation_settings)
+
+    def test_canonical_settings_preserve_dispatch_defaults_and_custom_controls(self):
+        for method, settings in (('scbo', scbo_settings), ('qnei', qnei_settings)):
+            with self.subTest(method=method):
+                self.assertEqual(settings(), constrained_settings(method))
+                self.assertEqual(settings(3, 32, 2, 16), constrained_settings(method, 3, 32, 2, 16))
+                self.assertEqual(settings(initial_points=3, candidates=32, batch_size=2, mc_samples=16),
+                                 constrained_settings(method, 3, 32, 2, 16))
+                self.assertIsNone(settings()['candidate_repair'])
+        self.assertEqual(scbo_settings()['acquisition'], 'ConstrainedMaxPosteriorSampling')
+        self.assertEqual(qnei_settings()['acquisition'], 'qLogNoisyExpectedImprovement')
+
     def test_settings_validate_and_discovery_does_not_import_optional_packages(self):
         for method, _ in METHODS:
             self.assertIn(method, list_optimizers())
@@ -69,12 +112,29 @@ class ConstrainedPlanningTests(unittest.TestCase):
             constrained_settings('bo')
         code = '''
 import sys
+sys.path.insert(0, sys.argv[1])
 from flowfield.optimization import list_optimizers
+from flowfield.optimization.scbo import SCBOSampler, SCBOState, scbo_settings
+from flowfield.optimization.qnei import QNoisyConstrainedEISampler, qnei_settings
+from flowfield.optimization.constrained import SCBOSampler as LegacySCBO
+from flowfield.optimization.constrained import SCBOState as LegacyState
+from flowfield.optimization.constrained import QNoisyConstrainedEISampler as LegacyQNEI
+from flowfield.optimization.constrained import constrained_settings
+legacy_exports = {}
+exec('from flowfield.optimization.constrained import *', legacy_exports)
 assert {'scbo','qnei'} <= set(list_optimizers())
-assert 'torch' not in sys.modules
-assert 'botorch' not in sys.modules
+assert SCBOSampler is LegacySCBO
+assert SCBOState is LegacyState
+assert QNoisyConstrainedEISampler is LegacyQNEI
+assert legacy_exports['SCBOSampler'] is SCBOSampler
+assert legacy_exports['SCBOState'] is SCBOState
+assert legacy_exports['QNoisyConstrainedEISampler'] is QNoisyConstrainedEISampler
+assert scbo_settings(3, 16, 2, 16) == constrained_settings('scbo', 3, 16, 2, 16)
+assert qnei_settings(3, 16, 2, 16) == constrained_settings('qnei', 3, 16, 2, 16)
+assert not {'numpy','scipy','torch','botorch','gpytorch','linear_operator','cma'} & set(sys.modules)
 '''
-        child = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True)
+        source = str(Path(__file__).resolve().parents[1]/'src')
+        child = subprocess.run([sys.executable, '-S', '-c', code, source], capture_output=True, text=True)
         self.assertEqual(child.returncode, 0, child.stderr)
 
     def test_p003_requires_constraint_capability_and_rejects_before_files_or_cfd(self):

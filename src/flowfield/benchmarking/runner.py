@@ -9,6 +9,7 @@ from ..optimization import optimize, list_optimizers
 from ..optimization.state import save_json
 from ..optimization.mobo import MOBO_METHODS
 from ..optimization.constrained import CONSTRAINED_METHODS
+from ..optimization.constrained_evolution import CONSTRAINED_EVOLUTION_METHODS
 from ..problems.level4_high_dimensional_topology.p003.scalability import add_dimension_argument, config_from_dimension
 from ..registry import create_problem, list_problems, problem_config_type
 from ..runtime import Runtime, DEFAULT_IMAGE
@@ -76,7 +77,9 @@ def main(argv=None):
     parser.add_argument('--seeds', type=int, nargs='+', required=True)
     parser.add_argument('--budget', type=int, default=20)
     parser.add_argument('--population', type=int, default=None,
-                        help='NSGA-II/CMA-ES/lq-CMA-ES/DE population or PSO swarm size (default 4); baseline counts toward the budget')
+                        help='Evolution-strategy population/offspring or PSO swarm size (default 4); baseline counts toward the budget')
+    parser.add_argument('--sigma', type=float, default=None,
+                        help='CMA-ES/AL-CMA-ES initial step size or SRES initial/max step size in normalized coordinates (default .1)')
     parser.add_argument('--failure-penalty', type=float,
                         help='Explicit positive scalar penalty to continue after CFD failures; failed vectors are excluded from Pareto/HV results')
     parser.add_argument('--regime', choices=('single', 'multi'),
@@ -106,9 +109,12 @@ def main(argv=None):
     data.add_argument('--model', type=Path, help='Trained surrogate for a single data-backed problem')
     args = parser.parse_args(argv)
     try:
-        population_methods = {'nsga2', 'cmaes', 'lqcmaes', 'pso', 'de'}
+        population_methods = {'nsga2', 'cmaes', 'lqcmaes', 'pso', 'de', *CONSTRAINED_EVOLUTION_METHODS}
+        sigma_methods = {'cmaes', 'lqcmaes', *CONSTRAINED_EVOLUTION_METHODS}
         if args.population is not None and not population_methods.intersection(args.optimizers):
-            raise ValueError('--population requires selecting nsga2, cmaes, lqcmaes, pso or de')
+            raise ValueError('--population requires a population-based optimizer such as alcmaes or sres')
+        if args.sigma is not None and not sigma_methods.intersection(args.optimizers):
+            raise ValueError('--sigma requires selecting cmaes, lqcmaes, alcmaes or sres')
         if args.mobo_reference_point is not None and 'qlognehvi' not in args.optimizers:
             raise ValueError('--mobo-reference-point requires selecting qlognehvi')
         if args.dimension is not None and 'P003' not in args.problems:
@@ -136,6 +142,8 @@ def main(argv=None):
             settings = {}
             if args.population is not None and method in population_methods:
                 settings['population'] = args.population
+            if args.sigma is not None and method in sigma_methods:
+                settings['sigma'] = args.sigma
             if args.failure_penalty is not None:
                 settings['failure_penalty'] = args.failure_penalty
             if method in ('bo', *MOBO_METHODS):

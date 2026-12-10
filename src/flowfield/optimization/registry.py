@@ -15,8 +15,13 @@ from .cobyla import COBYLASampler
 from .lqcmaes import LQCMAESSampler
 from .repair import evaluation_repair_settings
 from .mobo import QLogNEHVISampler, QLogNParEGOSampler
-from .constrained import CONSTRAINED_METHODS, SCBOSampler, QNoisyConstrainedEISampler
+from .constrained import CONSTRAINED_METHODS
+from .scbo import SCBOSampler
+from .qnei import QNoisyConstrainedEISampler
 from .furbo import FurBOSampler
+from .alcmaes import AugmentedLagrangianCMAESSampler
+from .sres import StochasticRankingESSampler
+from .constrained_evolution import CONSTRAINED_EVOLUTION_METHODS
 
 
 @dataclass(frozen=True)
@@ -84,12 +89,13 @@ def resolve_optimizer(problem, name='auto'):
     spec = optimizer_definition(name)
     if kind not in spec.variable_types:
         raise ValueError(f'{spec.label} does not support {kind} variables; use a compatible optimizer')
-    if name in CONSTRAINED_METHODS and not getattr(problem, 'constraint_names', ()):
+    if name in (*CONSTRAINED_METHODS, *CONSTRAINED_EVOLUTION_METHODS) and not getattr(problem, 'constraint_names', ()):
         raise ValueError(f'{spec.label} requires declared problem.constraint_names')
     if getattr(problem, 'requires_constraint_handling', False):
         if not spec.constrained:
             raise ValueError(f'{problem.name} requires a constrained optimizer; {name} does not handle '
-                             'its explicit constraints. Use scbo, qnei or furbo, or register a method with constrained=True.')
+                             'its explicit constraints. Use scbo, qnei, furbo, alcmaes or sres, '
+                             'or register a method with constrained=True.')
         if name == 'cobyla' and not callable(getattr(problem, 'geometric_constraints', None)):
             raise ValueError(f'{problem.name}: this COBYLA adapter requires geometric_constraints')
     if kind == 'integer' and name == 'random' and not hasattr(problem, 'sample_design'):
@@ -102,6 +108,8 @@ def optimizer_label(name, problem):
         return 'Sep-CMA-ES'
     if name == 'lqcmaes' and problem.dimension > 100:
         return 'Sep-lq-CMA-ES'
+    if name == 'alcmaes' and problem.dimension > 100:
+        return 'Sep-AL-CMA-ES'
     if name == 'random' and getattr(problem, 'variable_type', 'real') == 'integer':
         return 'FeasiblePathRandomSearch'
     return optimizer_definition(name).label
@@ -140,3 +148,7 @@ register_optimizer('scbo', SCBOSampler, label='SCBO', revision='1-botorch-constr
 register_optimizer('qnei', QNoisyConstrainedEISampler, label='q-Noisy Constrained EI (qLogNEI)',
                    revision='1-botorch-constrained-qlognei', constrained=True)
 register_optimizer('furbo', FurBOSampler, label='FuRBO', revision='1-botorch-community-furbo', constrained=True)
+register_optimizer('alcmaes', AugmentedLagrangianCMAESSampler, label='AL-CMA-ES',
+                   revision='1-pycma-augmented-lagrangian', constrained=True)
+register_optimizer('sres', StochasticRankingESSampler, label='SRES',
+                   revision='1-runarsson-yao-2000', constrained=True)

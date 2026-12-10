@@ -887,7 +887,7 @@ stops replay for inspection; it is not silently re-executed. P002 remains a
 provisional paper reconstruction: these gradient checks validate derivatives
 of the implemented solver, not agreement of its physics with the paper.
 
-## P003 constrained optimization: SCBO, qnei and FuRBO
+## P003 constrained optimization
 
 P003 now evaluates every submitted design unchanged and returns the volume
 constraint separately: `channel_volume = volume_fraction - volume_limit <= 0`.
@@ -902,7 +902,8 @@ ignored value.
 The new objective identity is `depth-averaged-cathode-v2-constrained`. Start fresh
 runs; earlier repaired or penalized runs cannot be resumed or mixed into the same
 objective comparison. P003 advertises `constraint_names=('channel_volume',)` and
-`requires_constraint_handling=True`. The registry rejects random, CMA-ES,
+`requires_constraint_handling=True`. SCBO, qnei, FuRBO, AL-CMA-ES and SRES
+consume the explicit inequality. The registry rejects random, CMA-ES,
 lq-CMA-ES, BO, TuRBO, PSO and DE for P003. `auto` selects SCBO. NSGA-II and the
 BoTorch multi-objective methods remain available for explicit multi-objective
 search. The current COBYLA adapter also rejects P003 because it requires a
@@ -936,6 +937,21 @@ SCBO follows [Eriksson and Poloczek (2021)](https://proceedings.mlr.press/v130/e
 The adapters follow the BoTorch 0.16.1
 [SCBO tutorial](https://botorch.org/docs/v0.16.1/tutorials/scalable_constrained_bo)
 and [q-Noisy Constrained EI tutorial](https://botorch.org/docs/v0.16.1/tutorials/closed_loop_botorch_only).
+
+The implementations have separate folders under `src/flowfield/optimization/`:
+
+- `scbo/`: [public exports](../src/flowfield/optimization/scbo/__init__.py),
+  [sampler](../src/flowfield/optimization/scbo/sampler.py),
+  [settings](../src/flowfield/optimization/scbo/settings.py), and
+  [trust-region state](../src/flowfield/optimization/scbo/state.py).
+- `qnei/`: [public exports](../src/flowfield/optimization/qnei/__init__.py),
+  [sampler](../src/flowfield/optimization/qnei/sampler.py), and
+  [settings](../src/flowfield/optimization/qnei/settings.py).
+
+Shared observation handling and GP logic remain in
+[constrained.py](../src/flowfield/optimization/constrained.py). This source
+organization preserves the CLI identifiers `scbo` and `qnei` and their algorithm
+behavior, including qnei's modeled constraints and stable qLogNEI acquisition.
 
 Use `--cbo-initial-points` (default 10, including baseline), `--cbo-candidates`
 (default 2048), `--cbo-batch-size` (default 4), and `--cbo-mc-samples` (default 128,
@@ -1012,6 +1028,102 @@ effective threshold `2^-7` and normalization over all inspectors; the paper
 describes normalization over infeasible inspectors. These choices and the
 bounded-sampling safeguards mean this adapter does not reproduce the paper's
 experimental protocol.
+
+### AL-CMA-ES and SRES: constrained evolution strategies
+
+Select `--optimizer alcmaes` or `--optimizer sres` for continuous,
+single-objective optimization using the problem's declared inequalities. Both
+use the raw scalar objective and constraint residuals from each evaluation.
+They support P003 without projecting proposals or adding a volume penalty to
+its reported objective. They do not fit surrogate models.
+
+| Method | Search model | Constraint handling | Optimizer dependency |
+| --- | --- | --- | --- |
+| `alcmaes` | CMA Gaussian distribution; diagonal covariance above 100 variables | Adaptive augmented Lagrangian | `.[optim]` (`cma==4.5.0`) |
+| `sres` | Self-adaptive Gaussian mutations of selected parents | Stochastic ranking of objective and squared violation | Python standard library |
+| `scbo`, `furbo` | Objective and constraint GPs in local search regions | Constrained posterior sampling | `.[cbo]` |
+| `qnei` | Objective and constraint GPs over the domain | Constrained log noisy expected improvement | `.[cbo]` |
+
+AL-CMA-ES uses pycma's native
+[augmented-Lagrangian handler](https://cma-es.github.io/apidocs-pycma/cma.constraints_handler.AugmentedLagrangian.html),
+algorithm 0, with its native coefficient initialization and adaptation.
+A generation is ranked with fixed coefficients; afterward, the handler uses
+the already evaluated member with the lowest augmented objective to update
+the next generation's coefficients. This follows the evaluated-best mode of
+[`ConstrainedFitnessAL`](https://cma-es.github.io/apidocs-pycma/cma.constraints_handler.ConstrainedFitnessAL.html)
+and requires no extra evaluation at the distribution mean. CMA receives ranks
+preserving the augmented-objective ordering, while reporting retains a separate
+incumbent based on the raw feasible objective.
+
+Exactly constant calibration objectives can leave pycma's initial penalty
+coefficients at zero. FlowField then initializes only currently violated
+constraints whose quadratic coefficient is zero, pycma's effective criterion
+for needing initialization even if its bookkeeping flag is set: the
+Lagrange multiplier starts at zero, and the quadratic coefficient uses the
+inverse square of the maximum absolute observed residual, with finite positive
+guards. Native adaptation takes over afterward. Existing adaptive coefficients
+and raw observations remain unchanged; the manifest records this fallback and
+diagnostics count its uses.
+
+The adapter supports multiple nonlinear inequalities through pycma. The
+[2016 AL-CMA-ES study](https://doi.org/10.1007/978-3-319-45823-6_17)
+examines a single linear inequality; its convergence observations and
+[related convergence analysis](https://www.cmap.polytechnique.fr/~nikolaus.hansen/proceedings/2016/GECCO/proceedings/p213.pdf)
+do not establish convergence for P003's filtered and projected volume
+constraint. FlowField uses the newer pycma variant and cumulative step-size
+adaptation, rather than reproducing the paper's MSR variant. At dimensions
+above 100, the manifest labels the diagonal approximation `Sep-AL-CMA-ES`.
+
+SRES implements [Runarsson and Yao's original 2000 strategy](https://doi.org/10.1109/4235.873238).
+Randomized bubble ranking compares objectives when both individuals are
+feasible, and otherwise chooses the objective with probability `Pf=0.45` or
+the sum of squared positive constraint residuals. Offspring replace the parent
+generation after ranking. Only step-size vectors undergo intermediate
+recombination; lognormal adaptation precedes Gaussian coordinate mutation.
+Out-of-bound coordinates are retried ten times, then retain their parent's
+value. This is the original SRES variation, without ISRES differential
+variation or exponential smoothing.
+
+Both adapters use `--population` (offspring count, default 4, minimum 4) and
+`--sigma` (normalized initial step size, default 0.1). AL-CMA-ES counts the
+baseline outside its CMA population. SRES includes it once in the initial
+population and fills the remaining `population - 1` members uniformly. Its
+parent count is `max(1, floor(0.15 * population))`, so the default population
+selects one parent; initial sigma also caps each coordinate's adapted sigma.
+These are small-budget CFD comparison settings. The original SRES experiments
+used 30 parents and 200 offspring with a dimension-dependent initial step size;
+FlowField's defaults do not reproduce that experimental protocol. All choices
+are recorded in `optimizer_settings` and checked on resume.
+
+```bash
+python -m pip install -e '.[optim,p003,ioh]'
+
+flowfield optimize --problem P003 --optimizer alcmaes --regime single \
+  --budget 100 --seed 42 --population 4 --sigma 0.1 \
+  --output runs/p003/constrained/alcmaes-42 --dry-run
+
+flowfield optimize --problem P003 --optimizer sres --regime single \
+  --budget 100 --seed 42 --population 4 --sigma 0.1 \
+  --output runs/p003/constrained/sres-42 --dry-run
+
+flowfield benchmark --problem P003 --optimizers alcmaes sres --regime single \
+  --seeds 42 43 44 45 46 --budget 100 --population 4 --sigma 0.1 \
+  --output runs/p003/constrained/evolution-seeds42-46 --dry-run
+```
+
+These commands validate plans. Remove `--dry-run` when the CFD environment is
+ready, using fresh output directories. SRES itself needs no extra package;
+P003 and optional IOH logging still need their own extras. Discovery and dry
+runs do not import pycma or NumPy for these optimizer adapters.
+
+The baseline, failed evaluations and partial generation members all consume
+the budget. Updates require complete generations, and journal replay resumes
+partial generations without repeating evaluations. Failed observations rank
+after valid observations; their objective and constraints do not initialize or
+update the augmented Lagrangian, and SRES does not invent missing constraints.
+Successful infeasible observations remain part of the algorithms' selection.
+Use the JSON feasible-best records for comparison: native IOH scalar traces are
+diagnostic and can contain infeasible values or configured failure penalties.
 
 ## Scalable P003 on a fixed medium CFD mesh
 
@@ -1321,7 +1433,7 @@ preflight or CFD. Existing commands that omit it retain per-optimizer inference.
 
 | Regime | Optimizers | Benchmark result |
 | --- | --- | --- |
-| `single` | random, CMA-ES, lq-CMA-ES, PSO, DE, BO, TuRBO, COBYLA, SCBO, qnei, FuRBO | Best feasible scalar objective |
+| `single` | random, CMA-ES, lq-CMA-ES, PSO, DE, BO, TuRBO, COBYLA, SCBO, qnei, FuRBO, AL-CMA-ES, SRES | Best feasible scalar objective |
 | `multi` | random, NSGA-II, qLogNEHVI, qLogNParEGO | Feasible Pareto archive and hypervolume history |
 
 Random search uses the same proposals in both regimes. In `multi` it also
@@ -1338,7 +1450,11 @@ scalarization (`total_power_w`, `voltage_v`, or `pressure_sum_pa`) only affects
 scalar diagnostics during a multi-objective run.
 
 `flowfield-benchmark --population N` sets the population for selected NSGA-II,
-CMA-ES, lq-CMA-ES, PSO, and DE runs (default 4); it leaves random and BO methods alone.
+CMA-ES, lq-CMA-ES, PSO, DE, AL-CMA-ES, and SRES runs (default 4); it leaves random
+and BO methods alone. `--sigma` sets the normalized initial step size for
+CMA-ES, lq-CMA-ES, AL-CMA-ES and SRES. See the
+[constrained evolution guide](#al-cma-es-and-sres-constrained-evolution-strategies)
+for the AL-CMA-ES and SRES defaults and their reference variants.
 PSO is a continuous scalar optimizer with no extra optimizer dependency. Its
 baseline consumes one attempt outside the swarm; see the
 [PSO guide](#particle-swarm-optimization-pso) for examples and

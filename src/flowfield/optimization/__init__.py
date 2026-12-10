@@ -11,12 +11,16 @@ from .turbo import TuRBOSampler
 from .cobyla import COBYLASampler
 from .lqcmaes import LQCMAESSampler
 from .mobo import QLogNEHVISampler, QLogNParEGOSampler
-from .constrained import SCBOSampler, QNoisyConstrainedEISampler
+from .scbo import SCBOSampler
+from .qnei import QNoisyConstrainedEISampler
 from .furbo import FurBOSampler
+from .alcmaes import AugmentedLagrangianCMAESSampler, ALCMAESSampler
+from .sres import StochasticRankingESSampler, SRESSampler
 from .registry import register_optimizer, list_optimizers, create_sampler
 
 __all__ = ["optimize", "main", "Sampler", "RandomSampler", "CMAESSampler", "PSOSampler", "NSGAIISampler",
            "DifferentialEvolutionSampler", "DESampler",
            "BayesianOptimizationSampler", "TuRBOSampler", "COBYLASampler", "LQCMAESSampler",
            "QLogNEHVISampler", "QLogNParEGOSampler", "SCBOSampler", "QNoisyConstrainedEISampler", "FurBOSampler",
+           "AugmentedLagrangianCMAESSampler", "ALCMAESSampler", "StochasticRankingESSampler", "SRESSampler",
            "register_optimizer", "list_optimizers", "create_sampler"]

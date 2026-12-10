@@ -26,6 +26,7 @@ from .de import de_settings
 from .repair import evaluation_repair_settings
 from .mobo import MOBO_METHODS, mobo_settings
 from .constrained import CONSTRAINED_METHODS, constrained_settings
+from .constrained_evolution import CONSTRAINED_EVOLUTION_METHODS, constrained_evolution_settings
 from .replay import verify
 
 _save = save_json
@@ -218,6 +219,8 @@ def optimize(problem, *, output, resume=False, extend_budget=None, _verified_rep
     if method in CONSTRAINED_METHODS:
         constrained_settings(method, options.get('cbo_initial_points',10), options.get('cbo_candidates',2048),
                              options.get('cbo_batch_size',4), options.get('cbo_mc_samples',128))
+    if method in CONSTRAINED_EVOLUTION_METHODS:
+        constrained_evolution_settings(method, problem, options.get('population',4), options.get('sigma',.1))
     output = Path(output).resolve()
     if resume:
         if not output.is_dir() or (not (output/'experiment.json').is_file() and not pristine_initialization(output)):
@@ -239,7 +242,7 @@ def _experiment(problem, x0, method, *, budget, seed, population, sigma, with_io
                 turbo_initial_points, turbo_candidates, mobo_mc_samples=128, mobo_reference_point=None,
                 regime=None, cbo_initial_points=10, cbo_candidates=2048, cbo_batch_size=4, cbo_mc_samples=128):
     """Build the same manifest for read-only validation and actual execution."""
-    diagonal = method in ('cmaes', 'lqcmaes') and problem.dimension > 100
+    diagonal = method in ('cmaes', 'lqcmaes', 'alcmaes') and problem.dimension > 100
     algorithm = optimizer_label(method, problem)
     config = getattr(problem,'config',None)
     experiment = dict(schema_version=3, algorithm=algorithm, optimizer=method,
@@ -285,11 +288,12 @@ def _experiment(problem, x0, method, *, budget, seed, population, sigma, with_io
     if method in CONSTRAINED_METHODS:
         experiment['optimizer_settings'] = constrained_settings(
             method, cbo_initial_points, cbo_candidates, cbo_batch_size, cbo_mc_samples)
-    if method in CONSTRAINED_METHODS or getattr(problem, 'requires_constraint_handling', False):
+    if method in CONSTRAINED_EVOLUTION_METHODS:
+        experiment['optimizer_settings'] = constrained_evolution_settings(method, problem, population, sigma)
+    if method in (*CONSTRAINED_METHODS, *CONSTRAINED_EVOLUTION_METHODS) or getattr(problem, 'requires_constraint_handling', False):
         experiment.update(constraint_names=list(getattr(problem, 'constraint_names', ())),
                           constraint_handling_required=bool(getattr(problem, 'requires_constraint_handling', False)),
                           constrained_objective=getattr(problem, 'constrained_objective', None),
-                          candidate_repair_policy='none' if getattr(problem, 'candidate_repair', None) is None else 'problem hook',
                           ioh_trace='raw scalar diagnostic; feasibility and best feasible results are in JSON journals')
         if experiment['regime'] == 'single':
             experiment.update(optimization_mode='constrained',
@@ -307,6 +311,9 @@ def _experiment(problem, x0, method, *, budget, seed, population, sigma, with_io
         experiment.setdefault('optimizer_settings', {}).update(repair_settings)
         if method == 'cobyla':
             experiment['optimizer_settings']['constraint_handling'] = 'problem-owned repair before CFD; native bounds'
+    if 'constraint_names' in experiment:
+        selected_repair = experiment.get('optimizer_settings', {}).get('candidate_repair')
+        experiment['candidate_repair_policy'] = 'none' if selected_repair is None else 'problem hook'
     return experiment
 
 
@@ -322,7 +329,7 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
     problem.decode(x0)
     if problem.name == 'P004' and getattr(problem,'dataset',None) is None and getattr(problem,'model',None) is None:
         raise ValueError('P004 current evaluation requires --p004-dataset or --p004-model')
-    if method in ('cmaes', 'lqcmaes'):
+    if method in ('cmaes', 'lqcmaes', 'alcmaes'):
         try:
             import cma
             import numpy
@@ -343,7 +350,7 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
     if with_ioh:
         from ..benchmarking.ioh import _ioh
         _ioh()
-    constrained = method in CONSTRAINED_METHODS or getattr(problem, 'requires_constraint_handling', False)
+    constrained = method in (*CONSTRAINED_METHODS, *CONSTRAINED_EVOLUTION_METHODS) or getattr(problem, 'requires_constraint_handling', False)
     wrapped = _FailurePolicy(problem,failure_penalty, require_multi=regime == 'multi', require_constraints=constrained)
     archive = ParetoArchive() if resolve_regime(method, regime) == 'multi' else None
     experiment = _experiment(problem, x0, method, budget=budget, seed=seed, population=population,

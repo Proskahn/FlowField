@@ -1,14 +1,10 @@
-"""Constrained scalar BO without candidate repair or objective penalties.
+"""Shared constrained BO observations, models, and deterministic ask/tell.
 
-SCBO uses joint constrained posterior sampling in one adaptive trust region.
-qNEI uses BoTorch's numerically stable qLogNoisyExpectedImprovement, optimizing
-a batch by sequential conditioning. Algorithms follow the BoTorch tutorials:
-https://botorch.org/docs/v0.16.1/tutorials/scalable_constrained_bo
-https://botorch.org/docs/v0.16.1/tutorials/closed_loop_botorch_only
+Algorithm-specific acquisitions and state live in the scbo and qnei packages.
+Legacy class imports are resolved lazily through this module.
 """
 
 from contextlib import contextmanager
-from dataclasses import dataclass
 import math
 from numbers import Real
 
@@ -18,14 +14,29 @@ from .samplers import Sampler
 CONSTRAINED_METHODS = ('scbo', 'qnei', 'furbo')
 FEASIBILITY_TOLERANCE = 1e-12
 
+__all__ = ['CONSTRAINED_METHODS', 'FEASIBILITY_TOLERANCE', 'constrained_settings',
+           'dependencies', 'best_index', 'ConstrainedBayesianSampler',
+           'SCBOState', 'SCBOSampler', 'QNoisyConstrainedEISampler']
+
 
 def constrained_settings(method, initial_points=10, candidates=2048,
                          batch_size=4, mc_samples=128):
-    if method == 'furbo':
+    """Dispatch to algorithm-owned settings without importing optional libraries."""
+    if method == 'scbo':
+        from .scbo.settings import scbo_settings as settings
+    elif method == 'qnei':
+        from .qnei.settings import qnei_settings as settings
+    elif method == 'furbo':
         from .furbo import furbo_settings
         return furbo_settings(initial_points, candidates, batch_size, mc_samples)
-    if method not in CONSTRAINED_METHODS:
+    else:
         raise ValueError('Unknown constrained Bayesian optimizer')
+    return settings(initial_points, candidates, batch_size, mc_samples)
+
+
+def _common_constrained_settings(initial_points=10, candidates=2048,
+                                 batch_size=4, mc_samples=128):
+    """Validate shared controls and retain the established manifest key schema."""
     if type(initial_points) is not int or initial_points < 2:
         raise ValueError('cbo_initial_points must be an integer >= 2, including baseline')
     if type(batch_size) is not int or batch_size < 1:
@@ -45,25 +56,15 @@ def constrained_settings(method, initial_points=10, candidates=2048,
         failed_observations='exclude objective; retain only supplied finite declared constraints; never impute missing outputs',
         duplicate_policy='exclude all attempted designs, including failures, and duplicates within a batch',
         model='independent SingleTaskGP objective and constraint models',
-        kernel='ARD Matern-5/2' if method == 'scbo' else 'dimension-scaled RBF priors',
-        lengthscale_bounds=[.005, 4.] if method == 'scbo' else None,
-        noise_bounds=[1e-8, 1e-3] if method == 'scbo' else None,
-        perturbation_probability='min(20 / dimension, 1)' if method == 'scbo' else None,
+        kernel=None, lengthscale_bounds=None, noise_bounds=None, perturbation_probability=None,
         noise='learned Gaussian observation noise', fit_maxiter=100,
-        acquisition='ConstrainedMaxPosteriorSampling' if method == 'scbo' else 'qLogNoisyExpectedImprovement',
-        acquisition_search=('joint posterior samples over sparse trust-region Sobol candidates, without replacement'
-                            if method == 'scbo' else 'multistart gradient optimization, sequentially conditioning the q-batch'),
+        acquisition=None, acquisition_search=None,
         acquisition_restarts=10, acquisition_maxiter=200, acquisition_batch_limit=5,
         acquisition_chunk_size=32, constraint_eta=.001,
-        duplicate_fallback='sequentially conditioned qLogNEI over a novel Sobol pool' if method == 'qnei' else None,
+        duplicate_fallback=None,
         max_cholesky_size=512, max_root_decomposition_size=200,
-        length_initial=.8 if method == 'scbo' else None,
-        length_min=2.**-7 if method == 'scbo' else None,
-        length_max=1.6 if method == 'scbo' else None,
-        success_tolerance=10 if method == 'scbo' else None,
-        failure_tolerance='ceil(max(4 / batch_size, dimension / batch_size))' if method == 'scbo' else None,
-        improvement_threshold=1e-3 if method == 'scbo' else None,
-        restart='fresh Sobol initialization and local GP data; retain all attempted designs and journal' if method == 'scbo' else None)
+        length_initial=None, length_min=None, length_max=None,
+        success_tolerance=None, failure_tolerance=None, improvement_threshold=None, restart=None)
 
 
 def dependencies():
@@ -103,58 +104,6 @@ def best_index(values, constraints):
         raise ValueError('Provide nonempty matching objective and constraint observations')
     return min(range(len(values)), key=lambda i: (
         _violation(constraints[i]) > 0, _violation(constraints[i]), values[i]))
-
-
-@dataclass
-class SCBOState:
-    dimension: int
-    batch_size: int
-    length: float = .8
-    length_min: float = 2.**-7
-    length_max: float = 1.6
-    successes: int = 0
-    failures: int = 0
-    success_tolerance: int = 10
-    best_value: float | None = None
-    best_constraints: tuple | None = None
-    restart_required: bool = False
-
-    @property
-    def failure_tolerance(self):
-        return math.ceil(max(4./self.batch_size, self.dimension/self.batch_size))
-
-    def observe(self, values, constraints, *, adapt=True):
-        """Adapt once per model batch; an entirely invalid batch is a failure."""
-        success = False
-        if values:
-            index = best_index(values, constraints)
-            value, residuals = float(values[index]), tuple(constraints[index])
-            violation = _violation(residuals)
-            previous = math.inf if self.best_constraints is None else _violation(self.best_constraints)
-            if self.best_value is None:
-                success = True
-            elif violation == 0:
-                success = previous > 0 or value < self.best_value-1e-3*abs(self.best_value)
-            else:
-                success = violation < previous
-            if (self.best_value is None or violation < previous
-                    or violation == previous and value < self.best_value):
-                self.best_value, self.best_constraints = value, residuals
-        if not adapt:
-            return
-        if success:
-            self.successes += 1
-            self.failures = 0
-        else:
-            self.failures += 1
-            self.successes = 0
-        if self.successes >= self.success_tolerance:
-            self.length = min(self.length_max, 2*self.length)
-            self.successes = 0
-        elif self.failures >= self.failure_tolerance:
-            self.length *= .5
-            self.failures = 0
-        self.restart_required = self.length < self.length_min
 
 
 class ConstrainedBayesianSampler(Sampler):
@@ -200,7 +149,7 @@ class ConstrainedBayesianSampler(Sampler):
         self._reset_local()
 
     def _make_state(self):
-        return SCBOState(self.problem.dimension, self.settings['batch_size']) if self.method == 'scbo' else None
+        return None
 
     def _reset_local(self):
         self.x, self.y, self.constraints = [], [], []
@@ -320,13 +269,7 @@ class ConstrainedBayesianSampler(Sampler):
         raise NotImplementedError
 
     def _state_diagnostics(self):
-        if self.state is None:
-            return {}
-        state = self.state
-        return dict(scbo_state=dict(restarts=self.restarts, length=state.length,
-            successes=state.successes, failures=state.failures, failure_tolerance=state.failure_tolerance,
-            restart_required=state.restart_required, best_value=state.best_value,
-            best_constraints=list(state.best_constraints) if state.best_constraints is not None else None))
+        return {}
 
     @property
     def diagnostics(self):
@@ -379,66 +322,15 @@ class ConstrainedBayesianSampler(Sampler):
         self.generation += 1
 
 
-class SCBOSampler(ConstrainedBayesianSampler):
-    method = 'scbo'
-
-    def _model_batch(self):
-        np, torch = self.np, self.torch
-        center = np.asarray(self.x[best_index(self.y, self.constraints)])
-        low = np.maximum(0., center-self.state.length/2)
-        high = np.minimum(1., center+self.state.length/2)
-        perturbations = low+(high-low)*self._sobol(self.settings['candidates'])
-        mask = self.rng.random_sample(perturbations.shape) < min(20./self.problem.dimension, 1.)
-        empty = np.flatnonzero(~mask.any(axis=1))
-        mask[empty, self.rng.randint(self.problem.dimension, size=len(empty))] = True
-        points = np.where(mask, perturbations, center)
-        points = points[self._novel(points)]
-        if not len(points):
-            return points
-        _, indices = np.unique(points, axis=0, return_index=True)
-        points = points[np.sort(indices)]
-        self.acquisition = self.lib['ConstrainedMaxPosteriorSampling'](
-            model=self.objective_model,
-            constraint_model=self.lib['ModelListGP'](*self.constraint_models), replacement=False)
-        with torch.no_grad():
-            selected = self.acquisition(torch.tensor(points, dtype=torch.double),
-                num_samples=min(self.settings['batch_size'], len(points)))
-        return selected.detach().cpu().numpy()
-
-
-class QNoisyConstrainedEISampler(ConstrainedBayesianSampler):
-    method = 'qnei'
-
-    def _model_batch(self):
-        lib, torch, np = self.lib, self.torch, self.np
-        sampler = lib['SobolQMCNormalSampler'](sample_shape=torch.Size([self.settings['mc_samples']]),
-                                              seed=int(self.rng.randint(2**31)))
-        self.acquisition = lib['qLogNoisyExpectedImprovement'](
-            model=self.model, X_baseline=torch.tensor(self.x, dtype=torch.double),
-            objective=lib['GenericMCObjective'](lambda samples, X=None: samples[..., 0]),
-            constraints=[lambda samples, index=index: samples[..., index]
-                         for index in range(1, len(self.constraint_names)+1)],
-            sampler=sampler, prune_baseline=False, eta=self.settings['constraint_eta'])
-        bounds = torch.tensor([[0.]*self.problem.dimension, [1.]*self.problem.dimension], dtype=torch.double)
-        selected, _ = lib['optimize_acqf'](acq_function=self.acquisition, bounds=bounds,
-            q=self.settings['batch_size'], num_restarts=min(self.settings['acquisition_restarts'], self.settings['candidates']),
-            raw_samples=self.settings['candidates'], sequential=True,
-            options={'batch_limit': self.settings['acquisition_batch_limit'],
-                     'maxiter': self.settings['acquisition_maxiter']})
-        points = selected.detach().cpu().numpy()
-        if not np.all(np.isfinite(points)):
-            raise RuntimeError('BoTorch returned nonfinite constrained acquisition candidates')
-        novel = bool(self._novel(points).all())
-        for index, point in enumerate(points):
-            novel = novel and bool(self._novel(points[index+1:], [point]).all())
-        if not novel:
-            self.acquisition_fallbacks += 1
-            pool = self._sobol(self.settings['candidates'])
-            pool = pool[self._novel(pool)]
-            if not len(pool):
-                return pool
-            selected, _ = lib['optimize_acqf_discrete'](self.acquisition,
-                q=min(self.settings['batch_size'], len(pool)), choices=torch.tensor(pool, dtype=torch.double),
-                unique=True, max_batch_size=self.settings['acquisition_chunk_size'])
-            points = selected.detach().cpu().numpy()
-        return np.clip(points, 0., 1.)
+def __getattr__(name):
+    """Keep legacy named imports identical to the canonical package classes."""
+    if name == 'SCBOSampler':
+        from .scbo.sampler import SCBOSampler
+        return SCBOSampler
+    if name == 'SCBOState':
+        from .scbo.state import SCBOState
+        return SCBOState
+    if name == 'QNoisyConstrainedEISampler':
+        from .qnei.sampler import QNoisyConstrainedEISampler
+        return QNoisyConstrainedEISampler
+    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')

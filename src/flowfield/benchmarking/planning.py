@@ -4,6 +4,7 @@ from ..problem import CFDProblem
 from ..registry import create_problem, list_problems, problem_info
 from ..optimization.mobo import MOBO_METHODS, mobo_settings
 from ..optimization.constrained import CONSTRAINED_METHODS, constrained_settings
+from ..optimization.constrained_evolution import CONSTRAINED_EVOLUTION_METHODS, constrained_evolution_settings
 
 
 _OPTIMIZER_OPTIONS = {
@@ -69,6 +70,9 @@ def plan_benchmark(*, problems, optimizers, seeds, budget, problem_options=None,
             problem.validate_optimization()
         for optimizer in optimizers:
             resolve_optimizer(problem, optimizer)
+            if optimizer in CONSTRAINED_EVOLUTION_METHODS:
+                selected = optimizer_options.get(optimizer, {})
+                constrained_evolution_settings(optimizer, problem, selected.get('population',4), selected.get('sigma',.1))
         instance = dict(problem=identifier, instance=problem.ioh_name,
                         dimension=problem.dimension,
                         variable_type=getattr(problem, 'variable_type', 'real'),
