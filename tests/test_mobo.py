@@ -247,7 +247,6 @@ class MoboTests(unittest.TestCase):
         def evaluate(problem,x):
             calls.append((problem.dimension,list(x)))
             volume=problem.decode(x)['volume_fraction']
-            self.assertLessEqual(volume,.5+1e-12)
             mean=sum(x)/len(x)
             return dict(status='ok',objective=mean,
                 objectives={'left':mean,'right':sum((v-.02)**2 for v in x)/len(x)},
@@ -269,7 +268,7 @@ class MoboTests(unittest.TestCase):
             self.assertEqual(run['scalar_score_role'],'diagnostic only')
             self.assertTrue((self.root/'matrix'/run['pareto_file']).is_file())
 
-    def test_p003_full_dimension_repair_is_applied_before_model_scoring(self):
+    def test_p003_full_dimension_volume_is_modeled_without_repair(self):
         import numpy as np
         from flowfield import P003Problem
         from flowfield.problems.level4_high_dimensional_topology.p003.scalability import scalable_config
@@ -279,7 +278,6 @@ class MoboTests(unittest.TestCase):
                 sampler=self.sampler(cls,p)
                 def result(x):
                     volume=p.decode(x)['volume_fraction']
-                    self.assertLessEqual(volume,p.config.volume_limit+1e-12)
                     return dict(objective=100.,objectives={'negative_power_domain_W':-float(np.mean(x)),
                         'current_std_A_m2':float(np.std(x))},constraints={'channel_volume':volume-.5})
                 sampler.initialize(p.initial_design(),result(p.initial_design()))
@@ -288,15 +286,18 @@ class MoboTests(unittest.TestCase):
                     self.assertEqual(len(batch[0]),n)
                     sampler.tell(batch,[result(batch[0])])
                 self.assertIsNotNone(sampler.model)
-                self.assertEqual(sampler.model.num_outputs,2)
-                self.assertEqual(sampler.modeled_constraint_names,())
-                self.assertTrue(sampler.proposal_metadata['applied'])
-                # Every acquisition candidate, not just the winner, is feasible.
+                self.assertEqual(sampler.model.num_outputs,3)
+                self.assertEqual(sampler.modeled_constraint_names,('channel_volume',))
+                self.assertIsNone(sampler.repair.info)
+                self.assertIsNone((sampler.proposal_metadata or {}).get('candidate_repair'))
+                # The acquisition sees original candidates, including infeasible ones.
                 original_score=sampler._score
+                scored=[]
                 def score(points):
-                    for x in points:result(x.tolist())
+                    scored.extend(points.tolist())
                     return original_score(points)
                 with patch.object(sampler,'_score',side_effect=score):sampler.ask()
+                self.assertTrue(any(result(x)['constraints']['channel_volume']>0 for x in scored))
 
 
 if __name__=='__main__':unittest.main()

@@ -25,6 +25,7 @@ from .pso import pso_settings
 from .de import de_settings
 from .repair import evaluation_repair_settings
 from .mobo import MOBO_METHODS, mobo_settings
+from .constrained import CONSTRAINED_METHODS, constrained_settings
 from .replay import verify
 
 _save = save_json
@@ -68,13 +69,17 @@ def _initial(problem):
 class _FailurePolicy(AbstractFlowFieldProblem):
     """Make explicitly penalized CFD failures visible to the same IOH call."""
 
-    def __init__(self, problem, penalty, *, require_multi=False):
+    def __init__(self, problem, penalty, *, require_multi=False, require_constraints=False):
         super().__init__(problem.name, problem.dimension, problem.lower_bounds, problem.upper_bounds)
         self.problem, self.penalty = problem, penalty
         self.replay_result = None
         self.variable_type = getattr(problem, 'variable_type', 'real')
         self.require_multi = require_multi
         self.objective_names = None
+        self.require_constraints = require_constraints
+        self.constraint_names = tuple(getattr(problem, 'constraint_names', ()))
+        if require_constraints and not self.constraint_names:
+            raise ValueError('Constrained optimization requires declared problem.constraint_names')
 
     @property
     def ioh_name(self):
@@ -109,13 +114,23 @@ class _FailurePolicy(AbstractFlowFieldProblem):
             if self.objective_names is not None and names != self.objective_names:
                 raise ValueError('Multi-objective names changed during the run')
             self.objective_names = names
+        if (self.require_constraints and result.get('status') not in ('failed', 'penalized')
+                and result.get('metadata', {}).get('valid_cfd', True)):
+            constraints = result.get('constraints')
+            if (not isinstance(constraints, dict) or set(constraints) != set(self.constraint_names)
+                    or any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v)
+                           for v in constraints.values())):
+                raise ValueError('Constrained evaluation must return every declared constraint as a finite g(x) <= 0 value')
+            if not result.get('feasible', True) and all(v <= 1e-12 for v in constraints.values()):
+                raise ValueError('Infeasibility must be represented by the declared constraints')
         return result
 
 
 def _proposals(problem, x0, method, population, sigma, seed, state, *,
                budget=None, bo_initial_points=5, bo_candidates=2048,
                turbo_initial_points=5, turbo_candidates=512,
-               mobo_mc_samples=128, mobo_reference_point=None):
+               mobo_mc_samples=128, mobo_reference_point=None,
+               cbo_initial_points=10, cbo_candidates=2048, cbo_batch_size=4, cbo_mc_samples=128):
     """Bridge serial, budgeted evaluations to batch ask/tell algorithms."""
     extra = dict(bo_initial_points=bo_initial_points, bo_candidates=bo_candidates) if method == 'bo' else {}
     if method == 'turbo':
@@ -123,6 +138,9 @@ def _proposals(problem, x0, method, population, sigma, seed, state, *,
     if method in MOBO_METHODS:
         extra = dict(bo_initial_points=bo_initial_points, bo_candidates=bo_candidates,
                      mobo_mc_samples=mobo_mc_samples, mobo_reference_point=mobo_reference_point)
+    if method in CONSTRAINED_METHODS:
+        extra = dict(cbo_initial_points=cbo_initial_points, cbo_candidates=cbo_candidates,
+                     cbo_batch_size=cbo_batch_size, cbo_mc_samples=cbo_mc_samples)
     sampler = create_sampler(method, problem, seed=seed, initial=x0,
                              population=population, sigma=sigma, **extra)
     baseline = yield list(x0), 'baseline', 0, None
@@ -197,6 +215,9 @@ def optimize(problem, *, output, resume=False, extend_budget=None, _verified_rep
     if method in MOBO_METHODS:
         mobo_settings(method,options.get('bo_initial_points',5),options.get('bo_candidates',2048),
                       options.get('mobo_mc_samples',128),options.get('mobo_reference_point'))
+    if method in CONSTRAINED_METHODS:
+        constrained_settings(method, options.get('cbo_initial_points',10), options.get('cbo_candidates',2048),
+                             options.get('cbo_batch_size',4), options.get('cbo_mc_samples',128))
     output = Path(output).resolve()
     if resume:
         if not output.is_dir() or (not (output/'experiment.json').is_file() and not pristine_initialization(output)):
@@ -216,7 +237,7 @@ def optimize(problem, *, output, resume=False, extend_budget=None, _verified_rep
 def _experiment(problem, x0, method, *, budget, seed, population, sigma, with_ioh,
                 failure_penalty, max_seconds, bo_initial_points, bo_candidates,
                 turbo_initial_points, turbo_candidates, mobo_mc_samples=128, mobo_reference_point=None,
-                regime=None):
+                regime=None, cbo_initial_points=10, cbo_candidates=2048, cbo_batch_size=4, cbo_mc_samples=128):
     """Build the same manifest for read-only validation and actual execution."""
     diagonal = method in ('cmaes', 'lqcmaes') and problem.dimension > 100
     algorithm = optimizer_label(method, problem)
@@ -225,8 +246,8 @@ def _experiment(problem, x0, method, *, budget, seed, population, sigma, with_io
         regime=resolve_regime(method, regime), strict_multi_objective=regime == 'multi',
         optimizer_revision=optimizer_revision(method, problem), problem=problem.name,
         problem_name=_FailurePolicy(problem, failure_penalty).ioh_name, dimension=problem.dimension, budget=budget, seed=seed,
-        initial_design=x0, population=population if method not in ('random', 'bo', 'turbo', 'cobyla', *MOBO_METHODS) else None,
-        sigma_normalized=sigma if method not in ('random', 'nsga2', 'pso', 'de', 'bo', 'turbo', 'cobyla', *MOBO_METHODS) else None, diagonal_covariance=diagonal,
+        initial_design=x0, population=population if method not in ('random', 'bo', 'turbo', 'cobyla', *MOBO_METHODS, *CONSTRAINED_METHODS) else None,
+        sigma_normalized=sigma if method not in ('random', 'nsga2', 'pso', 'de', 'bo', 'turbo', 'cobyla', *MOBO_METHODS, *CONSTRAINED_METHODS) else None, diagonal_covariance=diagonal,
         lower_bounds=problem.lower_bounds, upper_bounds=problem.upper_bounds,
         objective_direction='minimize', failure_penalty=failure_penalty, ioh_enabled=with_ioh,
         max_seconds_soft=max_seconds, versions=_versions(),
@@ -261,6 +282,18 @@ def _experiment(problem, x0, method, *, budget, seed, population, sigma, with_io
         experiment['optimizer_settings'] = mobo_settings(method,bo_initial_points,bo_candidates,
                                                          mobo_mc_samples,mobo_reference_point)
         experiment['objective_source'] = 'at least two named raw objectives, all minimized; no scalar fallback'
+    if method in CONSTRAINED_METHODS:
+        experiment['optimizer_settings'] = constrained_settings(
+            method, cbo_initial_points, cbo_candidates, cbo_batch_size, cbo_mc_samples)
+    if method in CONSTRAINED_METHODS or getattr(problem, 'requires_constraint_handling', False):
+        experiment.update(constraint_names=list(getattr(problem, 'constraint_names', ())),
+                          constraint_handling_required=bool(getattr(problem, 'requires_constraint_handling', False)),
+                          constrained_objective=getattr(problem, 'constrained_objective', None),
+                          candidate_repair_policy='none' if getattr(problem, 'candidate_repair', None) is None else 'problem hook',
+                          ioh_trace='raw scalar diagnostic; feasibility and best feasible results are in JSON journals')
+        if experiment['regime'] == 'single':
+            experiment.update(optimization_mode='constrained',
+                              objective_source='unpenalized scalar objective with explicit g(x) <= 0 constraints')
     if method == 'cobyla':
         experiment['optimizer_settings'] = dict(rhobeg_normalized=.1, trust_region_tolerance=1e-5,
             constraint_tolerance=1e-8, relative_objective_tolerance=1e-5,
@@ -282,7 +315,8 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
               initial=None, progress=None, resume=False, bo_initial_points=5, bo_candidates=2048,
               turbo_initial_points=5, turbo_candidates=512, allow_budget_extension=False,
               _verified_replay=None, _resources=None, replay_progress=None,
-              mobo_mc_samples=128, mobo_reference_point=None, regime=None):
+              mobo_mc_samples=128, mobo_reference_point=None, regime=None,
+              cbo_initial_points=10, cbo_candidates=2048, cbo_batch_size=4, cbo_mc_samples=128):
     method = _method(problem,method)
     x0 = _initial(problem) if initial is None else list(initial)
     problem.decode(x0)
@@ -300,19 +334,25 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
     if method in MOBO_METHODS:
         from .mobo import dependencies
         dependencies()
+    if method in CONSTRAINED_METHODS:
+        from .constrained import dependencies
+        dependencies()
     if method == 'cobyla':
         from .cobyla import dependencies
         dependencies()
     if with_ioh:
         from ..benchmarking.ioh import _ioh
         _ioh()
-    wrapped = _FailurePolicy(problem,failure_penalty, require_multi=regime == 'multi')
+    constrained = method in CONSTRAINED_METHODS or getattr(problem, 'requires_constraint_handling', False)
+    wrapped = _FailurePolicy(problem,failure_penalty, require_multi=regime == 'multi', require_constraints=constrained)
     archive = ParetoArchive() if resolve_regime(method, regime) == 'multi' else None
     experiment = _experiment(problem, x0, method, budget=budget, seed=seed, population=population,
         sigma=sigma, with_ioh=with_ioh, failure_penalty=failure_penalty, max_seconds=max_seconds,
         bo_initial_points=bo_initial_points, bo_candidates=bo_candidates,
         turbo_initial_points=turbo_initial_points, turbo_candidates=turbo_candidates,
-        mobo_mc_samples=mobo_mc_samples, mobo_reference_point=mobo_reference_point, regime=regime)
+        mobo_mc_samples=mobo_mc_samples, mobo_reference_point=mobo_reference_point, regime=regime,
+        cbo_initial_points=cbo_initial_points, cbo_candidates=cbo_candidates,
+        cbo_batch_size=cbo_batch_size, cbo_mc_samples=cbo_mc_samples)
     algorithm = experiment['algorithm']
     history, pending, previous = [], [], {}
     ioh_output = output/'ioh'
@@ -326,7 +366,9 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
                 saved=saved,current=experiment,progress=replay_progress,
                 budget=budget, bo_initial_points=bo_initial_points, bo_candidates=bo_candidates,
                 turbo_initial_points=turbo_initial_points, turbo_candidates=turbo_candidates,
-                mobo_mc_samples=mobo_mc_samples, mobo_reference_point=mobo_reference_point)
+                mobo_mc_samples=mobo_mc_samples, mobo_reference_point=mobo_reference_point,
+                cbo_initial_points=cbo_initial_points, cbo_candidates=cbo_candidates,
+                cbo_batch_size=cbo_batch_size, cbo_mc_samples=cbo_mc_samples)
         else:
             _verified_replay.validate(saved,experiment,history)
         _resources.callback(_verified_replay.close)
@@ -365,6 +407,12 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
     if experiment.get('budget_extensions'):
         summary.update(original_budget=experiment['original_budget'],
                        budget_extensions=experiment['budget_extensions'])
+    if constrained:
+        summary.update(best_policy='valid feasible evaluations only',
+                       constraint_names=list(wrapped.constraint_names),
+                       feasible_evaluations=0, infeasible_evaluations=0, baseline_feasible=None)
+        if archive is None:
+            summary['optimization_mode'] = 'constrained'
     started = time.monotonic()
     pending_index = None
 
@@ -389,10 +437,14 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
         value, x = record['objective'], record['x']
         valid, feasible, raw = record['valid'],record['feasible'],record['result']
         summary['successful_evaluations' if valid else 'failed_evaluations'] += 1
+        if constrained and valid:
+            summary['feasible_evaluations' if feasible else 'infeasible_evaluations'] += 1
         if record['phase'] == 'baseline' and valid:
             summary['baseline_objective'] = value
+            if constrained:
+                summary['baseline_feasible'] = bool(feasible)
         case = raw.get('case_directory',raw.get('metadata',{}).get('case_directory'))
-        if valid and (summary['best_objective'] is None or value < summary['best_objective']):
+        if valid and (not constrained or feasible) and (summary['best_objective'] is None or value < summary['best_objective']):
             summary.update(best_objective=value,best_design=x,best_case_directory=case)
             _save(output/'best.json',record)
         if feasible and (summary['best_feasible_objective'] is None or value < summary['best_feasible_objective']):
@@ -405,10 +457,15 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
         proposals = _proposals(problem,x0,method,population,sigma,seed,summary,
                                budget=budget, bo_initial_points=bo_initial_points, bo_candidates=bo_candidates,
                                turbo_initial_points=turbo_initial_points, turbo_candidates=turbo_candidates,
-                               mobo_mc_samples=mobo_mc_samples, mobo_reference_point=mobo_reference_point)
+                               mobo_mc_samples=mobo_mc_samples, mobo_reference_point=mobo_reference_point,
+                               cbo_initial_points=cbo_initial_points, cbo_candidates=cbo_candidates,
+                               cbo_batch_size=cbo_batch_size, cbo_mc_samples=cbo_mc_samples)
         proposal_state = summary
+    algorithm_info = f'seed={seed}; budget={budget}; resumed={resume}; replay is not new CFD'
+    if constrained:
+        algorithm_info += '; raw scalar diagnostic, use JSON feasibility and best-feasible results'
     context = analyzer_logger(objective,ioh_output,algorithm_name=algorithm,
-        algorithm_info=f'seed={seed}; budget={budget}; resumed={resume}; replay is not new CFD') if with_ioh else nullcontext()
+        algorithm_info=algorithm_info) if with_ioh else nullcontext()
     try:
         with context, (output/'evaluations.jsonl').open('a') as records, (output/'events.jsonl').open('a') as events:
             request = None if history else next(proposals)
@@ -488,7 +545,8 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
         raise
     finally:
         proposals.close()
-        if summary['baseline_objective'] is not None and summary['best_objective'] is not None:
+        if (summary['baseline_objective'] is not None and summary['best_objective'] is not None
+                and (not constrained or summary['baseline_feasible'])):
             summary['objective_improvement'] = summary['baseline_objective']-summary['best_objective']
         snapshot()
     return summary

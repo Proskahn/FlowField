@@ -8,6 +8,7 @@ from ..evaluation import write_json
 from ..optimization import optimize, list_optimizers
 from ..optimization.state import save_json
 from ..optimization.mobo import MOBO_METHODS
+from ..optimization.constrained import CONSTRAINED_METHODS
 from ..problems.level4_high_dimensional_topology.p003.scalability import add_dimension_argument, config_from_dimension
 from ..registry import create_problem, list_problems, problem_config_type
 from ..runtime import Runtime, DEFAULT_IMAGE
@@ -87,6 +88,12 @@ def main(argv=None):
     parser.add_argument('--mobo-mc-samples',type=int,default=128,help='BoTorch acquisition samples (power of two >= 16)')
     parser.add_argument('--mobo-reference-point',type=json.loads,
                         help='qLogNEHVI acquisition reference: JSON mapping objective names to minimized values')
+    parser.add_argument('--cbo-initial-points',type=int,default=10,
+                        help='Constrained BO initialization attempts including baseline')
+    parser.add_argument('--cbo-candidates',type=int,default=2048,
+                        help='SCBO/FuRBO candidate pool (also FuRBO inspectors) / qnei acquisition initialization pool')
+    parser.add_argument('--cbo-batch-size',type=int,default=4,help='Constrained BO batch size')
+    parser.add_argument('--cbo-mc-samples',type=int,default=128,help='qnei posterior MC samples, power of two >= 16')
     add_dimension_argument(parser)
     parser.add_argument('--backend', choices=('auto', 'native', 'docker'), default='auto')
     parser.add_argument('--image', default=DEFAULT_IMAGE)
@@ -136,6 +143,9 @@ def main(argv=None):
             if method in MOBO_METHODS:
                 settings.update(mobo_mc_samples=args.mobo_mc_samples,
                     mobo_reference_point=args.mobo_reference_point if method == 'qlognehvi' else None)
+            if method in CONSTRAINED_METHODS:
+                settings.update(cbo_initial_points=args.cbo_initial_points, cbo_candidates=args.cbo_candidates,
+                                cbo_batch_size=args.cbo_batch_size, cbo_mc_samples=args.cbo_mc_samples)
             if settings:
                 optimizer_options[method] = settings
         arguments = dict(problems=args.problems, optimizers=args.optimizers, seeds=args.seeds,

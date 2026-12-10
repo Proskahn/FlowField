@@ -233,7 +233,8 @@ def validate_experiment(saved, current, *, allow_budget_extension=False):
     keys = ('algorithm', 'problem', 'problem_name', 'dimension', 'budget', 'seed',
             'initial_design', 'population', 'sigma_normalized', 'diagonal_covariance',
             'lower_bounds', 'upper_bounds', 'failure_penalty', 'ioh_enabled', 'config',
-            'max_seconds_soft', 'optimization_mode', 'objective_source')
+            'max_seconds_soft', 'optimization_mode', 'objective_source', 'constraint_names',
+            'constraint_handling_required', 'constrained_objective', 'candidate_repair_policy')
     for key in keys:
         if key == 'budget' and allow_budget_extension:
             validate_budget_extension(saved[key], current[key])
@@ -245,7 +246,7 @@ def validate_experiment(saved, current, *, allow_budget_extension=False):
             if saved.get(key) != current.get(key):
                 raise ResumeError(f'Cannot resume with changed {key}')
     repair = current.get('optimizer_settings', {}).get('candidate_repair')
-    if current.get('optimizer') in ('random', 'pso', 'de', 'bo', 'turbo', 'cobyla', 'lqcmaes', 'qlognehvi', 'qlognparego') or repair is not None:
+    if current.get('optimizer') in ('random', 'pso', 'de', 'bo', 'turbo', 'cobyla', 'lqcmaes', 'qlognehvi', 'qlognparego', 'scbo', 'qnei', 'furbo') or repair is not None:
         if saved.get('optimizer_settings') != current.get('optimizer_settings'):
             raise ResumeError('Cannot resume with changed optimizer_settings')
         dependencies = ('numpy', 'scipy') if current.get('optimizer') == 'cobyla' else ('numpy', 'scipy', 'scikit-learn')
@@ -258,7 +259,7 @@ def validate_experiment(saved, current, *, allow_budget_extension=False):
             dependencies = ('cma', 'numpy', 'scipy')
         if current.get('optimizer') == 'nsga2':
             dependencies = ('python', 'numpy', 'scipy')
-        if current.get('optimizer') in ('qlognehvi', 'qlognparego'):
+        if current.get('optimizer') in ('qlognehvi', 'qlognparego', 'scbo', 'qnei', 'furbo'):
             dependencies = ('python', 'numpy', 'scipy', 'torch', 'botorch', 'gpytorch', 'linear-operator')
     else:
         dependencies = ('cma', 'numpy') if current['population'] is not None and current.get('optimizer') != 'nsga2' else ()

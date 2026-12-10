@@ -20,11 +20,12 @@ from flowfield.problems.level4_high_dimensional_topology.p003.scalability import
 
 
 class P003ScalabilityTests(unittest.TestCase):
-    def test_legacy_config_identity_and_geometry_are_unchanged(self):
+    def test_constraint_revision_changes_identity_but_preserves_geometry(self):
         c=TopologyConfig()
         x=[.01+.008*((i%23)/22) for i in range(c.dimension)]
         self.assertNotIn('design_mapping',c.to_dict())
-        self.assertEqual(c.fingerprint,'98a7221a4e37214dad9f32a06c3485bb58fa677c2b79c51151182d0886431695')
+        self.assertNotEqual(c.fingerprint,'98a7221a4e37214dad9f32a06c3485bb58fa677c2b79c51151182d0886431695')
+        self.assertIn('v2-constrained',P003Problem(config=c).ioh_name)
         digest=hashlib.sha256(json.dumps(decode(x,c),sort_keys=True).encode()).hexdigest()
         self.assertEqual(digest,'cc04723580a037be4cc2e0da74f4f9074181ff6d93c8ba19c3678bfd90668e45')
         self.assertEqual(TopologyConfig(**c.to_dict()),c)
@@ -97,14 +98,16 @@ class P003ScalabilityTests(unittest.TestCase):
             analytic=sum(g*d for g,d in zip(problem.volume_gradient(x),direction))
             self.assertAlmostEqual(analytic,numeric,8)
 
-    @unittest.skipUnless(importlib.util.find_spec('scipy'),'optional sparse repair dependencies unavailable')
-    def test_repair_enforces_volume_at_both_dimension_endpoints(self):
+    def test_submitted_infeasible_coordinates_are_preserved_at_both_dimension_endpoints(self):
         for n in (500,6000):
             problem=P003Problem(config=scalable_config(dimension=n))
             feasible=[.9*v for v in problem.initial_design()]
-            designs=problem.repair_candidates([feasible,[.5+.4*math.sin(i)**2 for i in range(n)]])
-            self.assertEqual(designs[0].tolist(),feasible)
-            for x in designs:self.assertLessEqual(problem.decode(x)['volume_fraction'],.5+1e-12)
+            infeasible=[.5+.4*math.sin(i)**2 for i in range(n)]
+            self.assertLessEqual(problem.decode(feasible)['volume_fraction'],.5+1e-12)
+            geometry=problem.decode(infeasible)
+            self.assertEqual(geometry['normalized_design'],infeasible)
+            self.assertGreater(geometry['volume_fraction'],.5)
+            self.assertFalse(hasattr(problem,'repair_candidates'))
 
     def test_mesh_files_identical_for_different_control_dimensions(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -132,7 +135,7 @@ class P003ScalabilityTests(unittest.TestCase):
             self.assertEqual(json.loads(stream.getvalue())['dimension'],500)
             with contextlib.redirect_stdout(io.StringIO()):self.assertEqual(main(args),0)
             with contextlib.redirect_stderr(io.StringIO()),self.assertRaises(SystemExit):main(args)
-            for optimizer in ('cmaes','turbo'):
+            for optimizer in ('scbo','qnei'):
                 stream=io.StringIO()
                 run=Path(tmp)/optimizer
                 with contextlib.redirect_stdout(stream):

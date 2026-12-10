@@ -15,6 +15,8 @@ from .cobyla import COBYLASampler
 from .lqcmaes import LQCMAESSampler
 from .repair import evaluation_repair_settings
 from .mobo import QLogNEHVISampler, QLogNParEGOSampler
+from .constrained import CONSTRAINED_METHODS, SCBOSampler, QNoisyConstrainedEISampler
+from .furbo import FurBOSampler
 
 
 @dataclass(frozen=True)
@@ -24,17 +26,20 @@ class OptimizerDefinition:
     variable_types: tuple[str, ...]
     revision: str
     multi_objective: bool = False
+    constrained: bool = False
 
 
 _OPTIMIZERS = {}
 
 
-def register_optimizer(name, factory, *, label=None, variable_types=('real',), revision='1', multi_objective=False):
+def register_optimizer(name, factory, *, label=None, variable_types=('real',), revision='1', multi_objective=False,
+                       constrained=False):
     """Factory receives (problem, seed, initial, population, sigma).
 
     Change revision when an implementation or its settings change, so resumed
     runs cannot silently mix algorithms. Install optional dependencies inside
-    the factory, never when importing the FlowField package.
+    the factory, never when importing the FlowField package. Set constrained=True
+    only when the method consumes explicit constraints in its search/selection.
     """
     if not isinstance(name, str) or not re.fullmatch(r'[a-z][a-z0-9_-]*', name) or name == 'auto':
         raise ValueError('Optimizer name must be a lowercase identifier other than auto')
@@ -44,7 +49,8 @@ def register_optimizer(name, factory, *, label=None, variable_types=('real',), r
         raise ValueError('Provide a callable factory and supported variable types')
     if not isinstance(revision, str) or not revision:
         raise ValueError('Optimizer revision must be a nonempty string')
-    _OPTIMIZERS[name] = OptimizerDefinition(factory, label or name, tuple(variable_types), revision, multi_objective)
+    _OPTIMIZERS[name] = OptimizerDefinition(factory, label or name, tuple(variable_types), revision,
+                                           multi_objective, constrained)
 
 
 def list_optimizers():
@@ -73,10 +79,19 @@ def resolve_regime(name, regime=None):
 def resolve_optimizer(problem, name='auto'):
     kind = getattr(problem, 'variable_type', 'real')
     if name == 'auto':
-        name = 'random' if kind == 'integer' else 'cmaes'
+        name = ('scbo' if getattr(problem, 'requires_constraint_handling', False)
+                else 'random' if kind == 'integer' else 'cmaes')
     spec = optimizer_definition(name)
     if kind not in spec.variable_types:
         raise ValueError(f'{spec.label} does not support {kind} variables; use a compatible optimizer')
+    if name in CONSTRAINED_METHODS and not getattr(problem, 'constraint_names', ()):
+        raise ValueError(f'{spec.label} requires declared problem.constraint_names')
+    if getattr(problem, 'requires_constraint_handling', False):
+        if not spec.constrained:
+            raise ValueError(f'{problem.name} requires a constrained optimizer; {name} does not handle '
+                             'its explicit constraints. Use scbo, qnei or furbo, or register a method with constrained=True.')
+        if name == 'cobyla' and not callable(getattr(problem, 'geometric_constraints', None)):
+            raise ValueError(f'{problem.name}: this COBYLA adapter requires geometric_constraints')
     if kind == 'integer' and name == 'random' and not hasattr(problem, 'sample_design'):
         raise ValueError('Discrete random search requires a feasible sample_design method')
     return name
@@ -113,11 +128,15 @@ register_optimizer('cmaes', CMAESSampler, label='CMA-ES')
 register_optimizer('pso', PSOSampler, label='PSO', revision='1-global-best')
 register_optimizer('de', DifferentialEvolutionSampler, label='DE', revision='1-rand-1-bin')
 register_optimizer('lqcmaes', LQCMAESSampler, label='lq-CMA-ES', revision='1-pycma-population-replay')
-register_optimizer('nsga2', NSGAIISampler, label='NSGA-II', multi_objective=True)
+register_optimizer('nsga2', NSGAIISampler, label='NSGA-II', multi_objective=True, constrained=True)
 register_optimizer('qlognehvi', QLogNEHVISampler, label='BoTorch qLogNEHVI',
-                   revision='1-botorch-pool-q1', multi_objective=True)
+                   revision='1-botorch-pool-q1', multi_objective=True, constrained=True)
 register_optimizer('qlognparego', QLogNParEGOSampler, label='BoTorch qLogNParEGO',
-                   revision='1-botorch-pool-q1', multi_objective=True)
+                   revision='1-botorch-pool-q1', multi_objective=True, constrained=True)
 register_optimizer('bo', BayesianOptimizationSampler, label='Vanilla BO', revision='2')
 register_optimizer('turbo', TuRBOSampler, label='TuRBO-1', revision='2')
-register_optimizer('cobyla', COBYLASampler, label='COBYLA', revision='1-scipy-replay-paper-stop')
+register_optimizer('cobyla', COBYLASampler, label='COBYLA', revision='1-scipy-replay-paper-stop', constrained=True)
+register_optimizer('scbo', SCBOSampler, label='SCBO', revision='1-botorch-constrained-ts', constrained=True)
+register_optimizer('qnei', QNoisyConstrainedEISampler, label='q-Noisy Constrained EI (qLogNEI)',
+                   revision='1-botorch-constrained-qlognei', constrained=True)
+register_optimizer('furbo', FurBOSampler, label='FuRBO', revision='1-botorch-community-furbo', constrained=True)

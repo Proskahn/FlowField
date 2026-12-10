@@ -9,7 +9,9 @@ from .design import decode as decode_field,preset,volume_gradient
 
 class P003Problem(CFDProblem):
     config_type = TopologyConfig
-    repair_before_evaluation = True
+    constraint_names = ('channel_volume',)
+    requires_constraint_handling = True
+    constrained_objective = 'weighted_normalized_power_and_current_uniformity'
 
     @property
     def case_definition(self):
@@ -33,14 +35,6 @@ class P003Problem(CFDProblem):
     def initial_design(self):return preset('uniform',self.config)
     def preset(self,name):return preset(name,self.config)
     def volume_gradient(self,x):return volume_gradient(self.validate_design(x),self.config)
-    @property
-    def candidate_repair(self):
-        return dict(method='projected_channel_volume_radial', revision='1',
-                    constraint='channel_volume', limit=self.config.volume_limit,
-                    feasibility_tolerance=1e-12, interior_margin=1e-10)
-    def repair_candidates(self,candidates,*,anchor=None):
-        from .design import repair_candidates
-        return repair_candidates(candidates,self.config,anchor=anchor)
     def evaluate_raw(self,x):
         from .evaluation import evaluate
         from ....evaluation import write_json
@@ -49,7 +43,10 @@ class P003Problem(CFDProblem):
             design=geometry['normalized_design'],config=self.config.to_dict(),config_sha256=self.config.fingerprint,
             paper_doi=DOI,paper_validated=False,replication_status='provisional_depth_averaged_forward_model',
             objective_direction='minimize',objective_unit='dimensionless',
-            volume_fraction=geometry['volume_fraction'],cfd_adjoint_available=False)
+            volume_fraction=geometry['volume_fraction'],cfd_adjoint_available=False,
+            constrained_objective=self.constrained_objective,
+            constraint_handling='explicit channel_volume <= 0; submitted coordinates unchanged',
+            deprecated_volume_penalty_ignored=self.config.volume_penalty)
         try:result=evaluate(geometry,self.config,self.output_root,self.runtime)
         except SimulationError as exc:
             if self.failure_penalty is None:raise

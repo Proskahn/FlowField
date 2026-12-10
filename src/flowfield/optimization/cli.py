@@ -21,6 +21,7 @@ from .pso import pso_settings
 from .de import de_settings
 from .repair import evaluation_repair_settings
 from .mobo import MOBO_METHODS, mobo_settings
+from .constrained import CONSTRAINED_METHODS, constrained_settings
 from .registry import create_sampler, list_optimizers, optimizer_label, optimizer_revision, resolve_regime
 from .runner import optimize, _experiment, _initial, _method, _validate_options, _verify_history
 from .state import (ResumeError, check_legacy_pid, load_history, next_session,
@@ -31,6 +32,11 @@ _save = save_json
 # CLI choices/defaults must not require an unrelated problem package to import.
 MESH_LEVELS = ('screening-coarse', 'screening', 'coarse', 'medium', 'fine')
 LONG_COMMAND_TIMEOUT_S = 14400
+
+
+def _cbo_options(args):
+    return dict(cbo_initial_points=args.cbo_initial_points, cbo_candidates=args.cbo_candidates,
+                cbo_batch_size=args.cbo_batch_size, cbo_mc_samples=args.cbo_mc_samples)
 
 
 def _command_timeout(identifier, args):
@@ -94,9 +100,18 @@ def main(argv=None):
                         help='TuRBO initialization attempts per region, including the first baseline (default 5)')
     parser.add_argument('--turbo-candidates', type=int, default=512,
                         help='TuRBO candidates in each joint Thompson sample (default 512)')
+    parser.add_argument('--cbo-initial-points', type=int, default=10,
+                        help='Constrained BO initialization attempts including baseline (default 10)')
+    parser.add_argument('--cbo-candidates', type=int, default=2048,
+                        help='SCBO/FuRBO candidate pool (also FuRBO inspectors) / qnei acquisition initialization pool (default 2048)')
+    parser.add_argument('--cbo-batch-size', type=int, default=4,
+                        help='Constrained BO batch size (default 4); evaluations count individually')
+    parser.add_argument('--cbo-mc-samples', type=int, default=128,
+                        help='qnei posterior MC samples, power of two >= 16 (default 128)')
     parser.add_argument('--p005-config',type=Path,help='P005 physical/numerical configuration JSON; retain it for resume')
     parser.add_argument('--p005-oxygen-velocity',type=float,help='P005 fixed oxygen inlet speed in m/s (default 5)')
-    parser.add_argument('--p003-sigma', type=float, default=.005, help='P003 step size near its sharply projected feasible baseline')
+    parser.add_argument('--p003-sigma', type=float, default=.005,
+                        help='Legacy P003 CMA-ES setting, retained for reading older run options')
     parser.add_argument('--optimizer', '--method', dest='method', choices=('auto',)+list_optimizers(), default='auto')
     parser.add_argument('--config', type=Path, help='Problem configuration JSON; --mesh overrides its mesh setting')
     add_dimension_argument(parser)
@@ -154,7 +169,7 @@ def _suite_history(problem, args, folder):
             bo_initial_points=args.bo_initial_points, bo_candidates=args.bo_candidates,
             turbo_initial_points=args.turbo_initial_points, turbo_candidates=args.turbo_candidates,
             mobo_mc_samples=args.mobo_mc_samples, mobo_reference_point=args.mobo_reference_point,
-            regime=args.regime)
+            regime=args.regime, **_cbo_options(args))
         validate_experiment(saved_experiment,current,allow_budget_extension=extending)
         history, pending = load_history(folder,saved_experiment['budget'],args.failure_penalty)
         args._replay_inputs[problem.name] = (saved_experiment, current, history)
@@ -193,7 +208,8 @@ def _prepare_suite_replays(args, active):
                 saved=saved,current=current,progress=_replay_progress,
                 budget=args.budget, bo_initial_points=args.bo_initial_points, bo_candidates=args.bo_candidates,
                 turbo_initial_points=args.turbo_initial_points, turbo_candidates=args.turbo_candidates,
-                mobo_mc_samples=args.mobo_mc_samples, mobo_reference_point=args.mobo_reference_point)
+                mobo_mc_samples=args.mobo_mc_samples, mobo_reference_point=args.mobo_reference_point,
+                **_cbo_options(args))
             args._replay_resources.callback(replay.close)
             args._verified_replays[problem.name] = replay
 
@@ -258,6 +274,16 @@ def _run_suite_impl(args):
                                                    args.mobo_mc_samples,args.mobo_reference_point),
                 optimizer_revision=optimizer_revision(method,problem))
             entries[-1]['optimizer_settings']['candidate_repair'] = getattr(problem,'candidate_repair',None)
+        if method in CONSTRAINED_METHODS:
+            entries[-1].update(optimization_mode='constrained',
+                optimizer_settings=constrained_settings(method, args.cbo_initial_points, args.cbo_candidates,
+                                                        args.cbo_batch_size, args.cbo_mc_samples),
+                optimizer_revision=optimizer_revision(method, problem),
+                constraint_names=list(getattr(problem, 'constraint_names', ())),
+                candidate_repair=None)
+        if getattr(problem, 'requires_constraint_handling', False):
+            entries[-1].update(constraint_handling_required=True, problem_name=problem.ioh_name,
+                               constraint_names=list(problem.constraint_names), candidate_repair=None)
         repair_settings = evaluation_repair_settings(problem, method)
         if repair_settings:
             entries[-1].setdefault('optimizer_settings', {}).update(repair_settings)
@@ -314,6 +340,8 @@ def _run_suite_impl(args):
         if _method(problem,args.method) in MOBO_METHODS:
             extra = dict(bo_initial_points=args.bo_initial_points,bo_candidates=args.bo_candidates,
                          mobo_mc_samples=args.mobo_mc_samples,mobo_reference_point=args.mobo_reference_point)
+        if _method(problem,args.method) in CONSTRAINED_METHODS:
+            extra = _cbo_options(args)
         create_sampler(args.method, problem, seed=args.seed, initial=_initial(problem),
                        population=args.population, sigma=args.p003_sigma if problem.name=='P003' else args.sigma, **extra)
     if any(_method(p,args.method) in ('cmaes','lqcmaes') for p in active):
@@ -386,6 +414,7 @@ def _execute_suite(args,problems,entries,finished):
                 turbo_initial_points=args.turbo_initial_points,turbo_candidates=args.turbo_candidates,
                 mobo_mc_samples=args.mobo_mc_samples,mobo_reference_point=args.mobo_reference_point,
                 regime=args.regime,
+                **_cbo_options(args),
                 resume=args.resume and (args.output/problem.name).exists(),
                 extend_budget=args.budget if getattr(args,'_allow_budget_extension',False)
                               and (args.output/problem.name).exists() else None,

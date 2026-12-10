@@ -58,6 +58,8 @@ class BudgetExtensionTests(unittest.TestCase):
 
     def test_all_optimizers_extend_repaired_history_identically_to_uninterrupted(self):
         for method in list_optimizers():
+            if method in ('scbo','qnei','furbo'):
+                continue  # Explicit-constraint replay is covered by test_constrained.
             with self.subTest(method=method):
                 folder, reference_folder = self.root/method, self.root/(method+'-reference')
                 first, after, reference = TradeoffProblem(), TradeoffProblem(), TradeoffProblem()

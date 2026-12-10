@@ -30,7 +30,7 @@ class P003DimensionCliTests(unittest.TestCase):
 
     def test_optimizer_dimension_selects_medium_without_config_or_files(self):
         for n in (500,512,1000,2000,2500,3000,4000,5000,6000):
-            for optimizer in ('turbo','cmaes'):
+            for optimizer in ('scbo','qnei'):
                 with self.subTest(n=n,optimizer=optimizer):
                     output=self.root/f'{n}-{optimizer}'
                     plan=self.call(optimize_main,['--problem','P003','--optimizer',optimizer,
@@ -47,7 +47,7 @@ class P003DimensionCliTests(unittest.TestCase):
 
     def test_benchmark_dimension_applies_to_every_optimizer_and_seed(self):
         for n in (500,6000):
-            plan=self.call(benchmark_main,['--problem','P003','--optimizers','turbo','cmaes',
+            plan=self.call(benchmark_main,['--problem','P003','--optimizers','scbo','qnei',
                 '--seeds','42','43','--dimension',str(n),'--budget','5',
                 '--output',str(self.root/'benchmark'),'--dry-run'])
             self.assertEqual(plan['run_count'],4)
@@ -60,7 +60,7 @@ class P003DimensionCliTests(unittest.TestCase):
 
     def test_invalid_dimension_and_conflicting_selection_fail_before_writes(self):
         for main,prefix in ((optimize_main,['--problem','P003']),
-                            (benchmark_main,['--problem','P003','--optimizer','turbo','--seeds','42']),
+                            (benchmark_main,['--problem','P003','--optimizer','scbo','--seeds','42']),
                             (p003_main,['gcmma'])):
             for extra in (['--dimension','503'],['--dimension','0'],['--dimension','9000'],
                           ['--dimension','500','--config',str(self.root/'missing.json')]):
@@ -71,7 +71,7 @@ class P003DimensionCliTests(unittest.TestCase):
                     self.assertNotIn('No such file',stream.getvalue())
                     self.assertFalse((self.root/'bad').exists())
         for main,prefix in ((optimize_main,[]),
-                            (benchmark_main,['--optimizer','turbo','--seeds','42'])):
+                            (benchmark_main,['--optimizer','scbo','--seeds','42'])):
             stream=io.StringIO()
             with contextlib.redirect_stderr(stream),self.assertRaises(SystemExit):
                 main([*prefix,'--problem','P000','--dimension','500',
@@ -107,18 +107,18 @@ class P003DimensionCliTests(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()),self.assertRaises(SystemExit):
             p003_main(['gcmma','--resume','--dimension','1000','--output',str(output),'--dry-run'])
 
-    @unittest.skipUnless(importlib.util.find_spec('scipy'),'optional sparse repair dependencies unavailable')
+    @unittest.skipUnless(importlib.util.find_spec('botorch'),'optional constrained BO dependencies unavailable')
     def test_execution_persists_dimension_and_resume_extends_without_config_file(self):
-        # Run real CLI/optimizer/repair/journal paths; replace only CFD evaluation.
+        # Run real CLI/constrained optimizer/journal paths; replace only CFD evaluation.
         output=self.root/'run'
         calls=[]
         def evaluate(problem,x):
             calls.append((problem.config,list(x)))
-            return dict(status='ok',objective=sum(x)/len(x),constraints={},
+            return dict(status='ok',objective=sum(x)/len(x),constraints={'channel_volume':problem.decode(x)['volume_fraction']-.5},
                         metadata={'valid_cfd':True})
         with patch.object(P003Problem,'evaluate_raw',autospec=True,side_effect=evaluate), \
              patch('flowfield.optimization.cli.Runtime.resolve',return_value={'backend':'native'}):
-            first=self.call(optimize_main,['--problem','P003','--optimizer','random',
+            first=self.call(optimize_main,['--problem','P003','--optimizer','qnei',
                 '--dimension','500','--budget','1','--output',str(output)])
             self.assertEqual(first['total_attempts'],1)
             options=json.loads((output/'run-options.json').read_text())
@@ -136,14 +136,14 @@ class P003DimensionCliTests(unittest.TestCase):
             self.assertEqual(len(calls),2)
             self.assertTrue(all(len(x)==500 and c==scalable_config(dimension=500) for c,x in calls))
 
-    @unittest.skipUnless(importlib.util.find_spec('scipy'),'optional sparse repair dependencies unavailable')
+    @unittest.skipUnless(importlib.util.find_spec('botorch'),'optional constrained BO dependencies unavailable')
     def test_benchmark_execution_uses_dimension_without_config_file(self):
         configs=[]
         def evaluate(problem,x):
             configs.append(problem.config)
-            return dict(status='ok',objective=sum(x)/len(x),constraints={},metadata={'valid_cfd':True})
+            return dict(status='ok',objective=sum(x)/len(x),constraints={'channel_volume':problem.decode(x)['volume_fraction']-.5},metadata={'valid_cfd':True})
         with patch.object(P003Problem,'evaluate_raw',autospec=True,side_effect=evaluate):
-            result=self.call(benchmark_main,['--problem','P003','--optimizer','random',
+            result=self.call(benchmark_main,['--problem','P003','--optimizer','qnei',
                 '--seeds','42','43','--dimension','512','--budget','1','--no-ioh',
                 '--output',str(self.root/'matrix')])
         self.assertEqual(result['status'],'completed')

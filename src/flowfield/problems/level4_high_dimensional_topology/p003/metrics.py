@@ -1,4 +1,4 @@
-"""Independent saved-field and flux checks; dimensional raw objectives and explicit IOH penalty."""
+"""Independent field/flux checks, physical objectives and explicit volume constraint."""
 import csv
 import json
 import math
@@ -27,9 +27,10 @@ def scalarize(power,std,volume,config):
         raise ValueError('Invalid physical objectives')
     raw=config.uniformity_weight*std/config.current_std_scale_a_m2-config.power_weight*power/config.power_scale_w
     g=volume-config.volume_limit
-    return dict(objective=raw+config.volume_penalty*max(g,0.),
+    return dict(objective=raw,
                 objectives={'negative_power_domain_W':-power,'current_std_A_m2':std},
-                constraints={'channel_volume':g},unpenalized_objective=raw,feasible=g<=1e-12)
+                constraints={'channel_volume':g},unpenalized_objective=raw,feasible=g<=1e-12,
+                deprecated_volume_penalty_ignored=config.volume_penalty)
 
 
 def history(case):

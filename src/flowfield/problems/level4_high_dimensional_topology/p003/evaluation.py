@@ -25,7 +25,9 @@ def _validate(case, manifest, config):
 
 
 def _execute(case, config, manifest, runtime, info, result):
-    result.update(objective_unit='dimensionless', scalarization='weighted_criteria_plus_explicit_volume_penalty')
+    result.update(objective_unit='dimensionless', scalarization='weighted_physical_criteria',
+                  constraint_handling='explicit channel_volume <= 0; no candidate repair',
+                  deprecated_volume_penalty_ignored=config.volume_penalty)
     PolyMesh.from_case(case)
     mesh_log = runtime.run(case, 'checkMesh', ('-allGeometry','-allTopology'), info=info).read_text()
     if 'Mesh OK.' not in mesh_log or 'Failed ' in mesh_log:

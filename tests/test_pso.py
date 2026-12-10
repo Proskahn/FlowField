@@ -359,8 +359,8 @@ for _ in range(3):
         self.assertEqual(child.returncode, 0, child.stderr)
 
     @unittest.skipUnless(all(importlib.util.find_spec(name) for name in ('numpy', 'scipy')),
-                         'optional P003 repair dependencies unavailable')
-    def test_p003_repair_evaluates_feasible_coordinates_and_replays(self):
+                         'optional synthetic repair dependencies unavailable')
+    def test_optional_problem_repair_evaluates_feasible_coordinates_and_replays(self):
         from test_random_search import VolumeProblem
         before, _ = self.run_problem('repaired', VolumeProblem(), budget=7)
         after, summary = self.run_problem('repaired', VolumeProblem(), resume=True, extend_budget=17)

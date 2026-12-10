@@ -88,12 +88,42 @@ class TopologyTests(unittest.TestCase):
             self.assertLessEqual(j,(1.22-.4)/7e-5)
         self.assertLess(current_density(.228,replace(c,cell_voltage_v=.6)),current_density(.228,c))
 
-    def test_scalar_criteria_and_explicit_constraint_penalty(self):
+    def test_scalar_criteria_and_explicit_constraint_without_penalty(self):
         c=TopologyConfig();r=scalarize(.2,100,.6,c)
-        self.assertAlmostEqual(r['unpenalized_objective'],-.2);self.assertAlmostEqual(r['objective'],.8)
+        self.assertAlmostEqual(r['unpenalized_objective'],-.2);self.assertAlmostEqual(r['objective'],-.2)
         self.assertFalse(r['feasible']);self.assertAlmostEqual(r['constraints']['channel_volume'],.1)
+        for penalty in (0., 10., 1e6):
+            result=scalarize(.2,100,.6,replace(c,volume_penalty=penalty))
+            self.assertEqual(result['objective'],r['objective'])
+            self.assertEqual(result['constraints'],r['constraints'])
+            self.assertEqual(result['deprecated_volume_penalty_ignored'],penalty)
         r=scalarize(.2,100,.5,replace(c,uniformity_weight=.5,current_std_scale_a_m2=200,power_scale_w=.4))
         self.assertAlmostEqual(r['objective'],-.25);self.assertTrue(r['feasible'])
+
+    def test_constraint_contract_and_objective_revision(self):
+        p=P003Problem()
+        self.assertEqual(p.constraint_names,('channel_volume',))
+        self.assertTrue(p.requires_constraint_handling)
+        self.assertEqual(p.constrained_objective,'weighted_normalized_power_and_current_uniformity')
+        self.assertFalse(hasattr(p,'candidate_repair'))
+        self.assertFalse(hasattr(p,'repair_before_evaluation'))
+        self.assertFalse(hasattr(p,'repair_candidates'))
+        self.assertIn('depth-averaged-cathode-v2-constrained',p.ioh_name)
+
+    def test_infeasible_submitted_coordinates_and_failure_constraint_are_preserved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=P003Problem(tmp,failure_penalty=100)
+            x=[.8]*p.dimension
+            geometry=p.decode(x)
+            self.assertEqual(geometry['normalized_design'],x)
+            with patch(PREFIX+'.evaluation.evaluate',side_effect=SimulationError('failed')) as backend:
+                result=p.evaluate_raw(x)
+            self.assertEqual(backend.call_args.args[0]['normalized_design'],x)
+            self.assertEqual(result['metadata']['design'],x)
+            self.assertAlmostEqual(result['constraints']['channel_volume'],geometry['volume_fraction']-.5)
+            self.assertGreater(result['constraints']['channel_volume'],0)
+            self.assertEqual(result['objective'],100)
+            self.assertFalse(result['metadata']['valid_cfd'])
 
     def test_case_port_geometry_and_fresh_input_guard(self):
         p=P003Problem();x,y=grid(p.config)

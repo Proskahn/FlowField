@@ -87,12 +87,15 @@ class RegimeTests(unittest.TestCase):
             self.assertEqual(summary['new_attempts'], 2)
 
     def test_cli_plans_and_benchmark_random_multi(self):
-        for main, flags in ((optimize_main, ['--optimizer', 'random']),
-                            (benchmark_main, ['--optimizers', 'random', 'qlognehvi', '--seeds', '42'])):
+        plans = ((optimize_main, 'P002', ['--optimizer', 'random']),
+                 (benchmark_main, 'P002', ['--optimizers', 'random', 'qlognehvi', '--seeds', '42']),
+                 (optimize_main, 'P003', ['--dimension', '500', '--optimizer', 'nsga2']),
+                 (benchmark_main, 'P003', ['--dimension', '500', '--optimizers', 'nsga2', 'qlognehvi', '--seeds', '42']))
+        for main, problem, flags in plans:
             stream = io.StringIO()
             with redirect_stdout(stream):
-                main(['--problem', 'P003', '--dimension', '500', '--regime', 'multi',
-                      '--output', str(self.root/'plan'), '--dry-run', *flags])
+                self.assertEqual(main(['--problem', problem, '--regime', 'multi',
+                      '--output', str(self.root/'plan'), '--dry-run', *flags]), 0)
             plan = json.loads(stream.getvalue())
             self.assertEqual(plan.get('regime', plan['problems'][0].get('regime') if isinstance(plan['problems'][0], dict) else None), 'multi')
         self.assertFalse((self.root/'plan').exists())
@@ -227,10 +230,10 @@ class InspectorTests(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec('botorch'), 'optional BoTorch unavailable')
     def test_p003_poc_pipeline_with_real_optimizers_and_synthetic_cfd(self):
         from flowfield import P003Problem
+        from flowfield.problems.level4_high_dimensional_topology.p003.scalability import scalable_config
         calls = []
         def synthetic(problem, x):
             volume = problem.decode(x)['volume_fraction']
-            self.assertLessEqual(volume, problem.config.volume_limit+1e-12)
             calls.append(x)
             power_loss = sum((v-.01)**2 for v in x)
             uniformity = sum((v-.02)**2 for v in x)
@@ -241,11 +244,13 @@ class InspectorTests(unittest.TestCase):
         with patch.object(P003Problem, 'preflight'), patch.object(P003Problem, 'evaluate_raw', synthetic), \
              redirect_stdout(io.StringIO()):
             self.assertEqual(benchmark_main(['--problem', 'P003', '--dimension', '500', '--regime', 'multi',
-                '--optimizers', 'random', 'qlognehvi', 'qlognparego', '--seeds', '42', '--budget', '6',
+                '--optimizers', 'nsga2', 'qlognehvi', 'qlognparego', '--seeds', '42', '--budget', '6',
                 '--bo-initial-points', '3', '--bo-candidates', '64', '--mobo-mc-samples', '32',
                 '--backend', 'docker', '--timeout', '14400', '--output', str(folder)]), 0)
         self.assertEqual(len(calls), 18)
         self.assertTrue(all(len(x) == 500 for x in calls))
+        problem=P003Problem(config=scalable_config(dimension=500))
+        self.assertTrue(any(problem.decode(x)['volume_fraction']>problem.config.volume_limit for x in calls))
         report = analyze_runs(folder, output=self.root/'poc-analysis')
         self.assertEqual(len(report['runs']), 3)
         self.assertTrue(all(r['attempts'] == 6 for r in report['runs']))

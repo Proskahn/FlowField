@@ -765,9 +765,10 @@ the budget.
 The scalar objective, including explicitly configured failure penalties,
 guides the swarm; constraints are handled by the problem's scalarization or
 repair. Invalid CFD results remain excluded from reported best and feasible-best
-results. P003's volume repair runs before CFD and feeds evaluated coordinates
-back into particle positions and best memories, zeroing changed velocity
-components. It requires the existing `p003` dependencies. Manifests record the
+results. PSO is not eligible for P003, which now requires explicit constraint
+handling and never repairs candidates. Other problems may opt into repair;
+repaired coordinates feed back into particle positions and best memories,
+zeroing changed velocity components. Manifests record the
 fixed optimizer settings and repair policy, and resume checks the optimizer
 revision, Python version and any repair dependency versions.
 
@@ -807,9 +808,8 @@ parent population, and a trial replaces its target when its scalar objective
 is less than or equal to the parent's. Repeated designs are permitted and each
 evaluation consumes budget.
 
-Constraints use the problem's scalarization or repair. P003 repairs candidates
-before CFD and retains the evaluated coordinates in the population; its existing
-`p003` dependencies are required. Explicit finite failure penalties participate
+Constraints use the problem's scalarization or optional repair. DE is not
+eligible for P003, which requires explicit constraint handling. Explicit finite failure penalties participate
 in scalar selection, while invalid CFD results remain excluded from reported
 best and feasible-best results. Resume and budget extension replay saved
 observations without repeating CFD, checking optimizer settings, revision,
@@ -887,19 +887,145 @@ stops replay for inspection; it is not silently re-executed. P002 remains a
 provisional paper reconstruction: these gradient checks validate derivatives
 of the implemented solver, not agreement of its physics with the paper.
 
+## P003 constrained optimization: SCBO, qnei and FuRBO
+
+P003 now evaluates every submitted design unchanged and returns the volume
+constraint separately: `channel_volume = volume_fraction - volume_limit <= 0`.
+Its scalar objective is
+`uniformity_weight * current_std / current_std_scale - power_weight * power / power_scale`.
+No volume penalty is added and no optimizer proposal is projected toward a
+feasible anchor. The physical filter and material projection inside the topology
+model are unchanged. The deprecated `volume_penalty` configuration field still
+loads archived configurations, but has no effect; result metadata records its
+ignored value.
+
+The new objective identity is `depth-averaged-cathode-v2-constrained`. Start fresh
+runs; earlier repaired or penalized runs cannot be resumed or mixed into the same
+objective comparison. P003 advertises `constraint_names=('channel_volume',)` and
+`requires_constraint_handling=True`. The registry rejects random, CMA-ES,
+lq-CMA-ES, BO, TuRBO, PSO and DE for P003. `auto` selects SCBO. NSGA-II and the
+BoTorch multi-objective methods remain available for explicit multi-objective
+search. The current COBYLA adapter also rejects P003 because it requires a
+`geometric_constraints` hook, which P003 does not expose. The separate GCMMA
+runner retains its native volume inequality.
+
+Install the constrained BO extra, pinned to BoTorch 0.16.1:
+
+```bash
+python -m pip install -e '.[cbo,p003,ioh]'
+flowfield optimize --problem P003 --optimizer scbo --regime single \
+  --budget 100 --seed 42 --backend native --timeout 14400 \
+  --output runs/p003/constrained/scbo-42 --ioh
+
+flowfield benchmark --problem P003 --optimizers scbo qnei --regime single \
+  --seeds 42 43 44 45 46 --budget 100 --backend native --timeout 14400 \
+  --output runs/p003/constrained/seeds42-46 --dry-run
+```
+
+Both methods learn independent objective and constraint GPs from raw
+observations, without free constraint queries or repair. SCBO uses constrained
+joint posterior sampling inside a trust region, preferring feasible improvement
+and otherwise reducing violation. It adapts region size and restarts with fresh
+Sobol initialization and local training data while retaining the complete attempt
+journal. `qnei` uses BoTorch's numerically stable constrained
+`qLogNoisyExpectedImprovement`, with multistart acquisition optimization that
+conditions on pending members of the batch. Its full-dimensional acquisition
+optimization can be expensive at thousands of variables.
+
+SCBO follows [Eriksson and Poloczek (2021)](https://proceedings.mlr.press/v130/eriksson21a.html).
+The adapters follow the BoTorch 0.16.1
+[SCBO tutorial](https://botorch.org/docs/v0.16.1/tutorials/scalable_constrained_bo)
+and [q-Noisy Constrained EI tutorial](https://botorch.org/docs/v0.16.1/tutorials/closed_loop_botorch_only).
+
+Use `--cbo-initial-points` (default 10, including baseline), `--cbo-candidates`
+(default 2048), `--cbo-batch-size` (default 4), and `--cbo-mc-samples` (default 128,
+power of two, at least 16). The last setting controls qnei Monte Carlo samples.
+These are this implementation's settings, including SCBO's 2,048-candidate pool,
+10 initialization attempts and batch size 4; they do not establish reproduction
+of the paper's benchmark experiments.
+The samplers propose real batches; the runner evaluates members sequentially and
+counts every baseline, failed attempt and partial batch member against the budget.
+Resume and budget extension reproduce saved proposals without rerunning CFD.
+Failed CFD objectives never train the GP; only finite constraint observations
+actually supplied by the problem may be retained, and missing values are not
+invented. Infeasible successful evaluations remain useful constraint observations.
+
+For constrained comparisons, use the JSON feasible-best records and feasible
+convergence curves. Native IOH logs contain the raw scalar objective as a
+diagnostic and may include infeasible values; their scalar incumbents are not
+constrained optimizer results.
+
+### FuRBO: feasibility-driven trust regions
+
+Select `--optimizer furbo` to use FuRBO alongside SCBO and qnei. BoTorch provides
+an authors-contributed [FuRBO community notebook](https://botorch.org/docs/notebooks_community/furbo),
+marked for BoTorch 0.16.1. It is a community implementation assembled from
+BoTorch GP and posterior-sampling primitives. FlowField's adapter follows that
+notebook and the [authors' implementation](https://github.com/paoloascia/FuRBO),
+with the same optional `cbo` dependencies as the other constrained methods.
+
+FuRBO uses surrogate predictions at inspector points to construct an
+axis-aligned search rectangle. Predicted-feasible inspectors rank by objective;
+the others rank by their largest constraint residual after per-constraint
+max-absolute normalization across all inspectors. The best 10% define the
+rectangle, and constrained joint posterior sampling selects the next batch.
+Inspector points only query the surrogate models; submitted CFD designs remain
+unchanged and the P003 volume constraint stays explicit.
+
+Inspectors use isotropic directions and uniformly sampled radii around the
+incumbent, rejecting points outside the normalized domain. The radius starts at
+1, doubles after two improvements (capped at 1), and halves after three failures.
+Incumbents prioritize feasible objective improvement, then the sum of positive
+observed constraint residuals. Below radius `2^-7`, the method restarts with
+fresh Sobol initialization and local GP training data; the complete evaluation
+journal and best feasible result remain available.
+
+```bash
+flowfield optimize --problem P003 --optimizer furbo --regime single \
+  --budget 100 --seed 42 --output runs/p003/constrained/furbo-42 --dry-run
+
+flowfield benchmark --problem P003 --optimizers scbo qnei furbo --regime single \
+  --seeds 42 43 44 45 46 --budget 100 --cbo-initial-points 10 \
+  --cbo-candidates 2048 --cbo-batch-size 4 \
+  --output runs/p003/constrained/furbo-comparison-seeds42-46 --dry-run
+```
+
+Both examples only validate plans. Remove `--dry-run` when the CFD environment
+is ready, using a fresh output directory. Shared defaults are 10 initialization
+attempts including the baseline, 2,048 inspector/candidate points, and batches
+of 4. Every actual evaluation, including failures and partial batches, consumes
+the budget; replay and budget extension reuse saved observations.
+
+FlowField replenishes rejected inspectors up to a bounded draw limit and uses
+a recorded boundary-aware radial fallback when needed. This matters at box
+corners in high dimensions. Zero normalization scales, small inspector sets and
+degenerate rectangle widths have explicit safeguards. Sparse perturbations
+anchor at the incumbent clipped into the search rectangle; this only changes
+the internal proposal center, never a submitted design.
+
+These are FlowField comparison settings. The community code draws `1000 * D`
+inspectors and uses a 2,000-point posterior candidate pool. The
+[FuRBO paper](https://arxiv.org/abs/2506.14619) reports experiments with
+dimension-dependent initialization and batch sizes (`3D`), budget `30D`, and a
+restart radius threshold of `5e-8`. This adapter follows the community variant's
+effective threshold `2^-7` and normalization over all inspectors; the paper
+describes normalization over infeasible inspectors. These choices and the
+bounded-sampling safeguards mean this adapter does not reproduce the paper's
+experimental protocol.
+
 ## Scalable P003 on a fixed medium CFD mesh
 
 Specify the dimension directly when launching optimization; no configuration
 file is needed:
 
 ```bash
-.venv/bin/flowfield-optimize --problem P003 --optimizer turbo \
+.venv/bin/flowfield-optimize --problem P003 --optimizer scbo \
     --dimension 500 --seed 42 --budget 200 --backend native --timeout 14400 \
-    --output runs/p003/scalable/n500-turbo-42
+    --output runs/p003/scalable/n500-scbo-42
 ```
 
 Change `--dimension` to select another size and `--optimizer` to select an
-algorithm, such as `cmaes`. Supported examples include **500, 512, 1000, 2000,
+constrained algorithm, such as `qnei`. Supported examples include **500, 512, 1000, 2000,
 2500, 3000, 4000, 5000, and 6000**. Other exact counts are accepted when they
 fit a supported rectangular design grid; unsupported counts are rejected
 before any CFD starts. The grid is selected automatically and shown with the
@@ -908,7 +1034,7 @@ actual CFD cell count in `--dry-run` output and saved run metadata.
 The multi-seed benchmark command accepts the same option:
 
 ```bash
-.venv/bin/flowfield-benchmark --problem P003 --optimizers turbo cmaes \
+.venv/bin/flowfield-benchmark --problem P003 --optimizers scbo qnei \
     --dimension 500 --seeds 42 43 44 45 46 --budget 200 \
     --backend native --timeout 14400 \
     --output runs/p003/scalable/n500-benchmark
@@ -1138,11 +1264,11 @@ At least two finite named objectives are required; there is no scalar fallback.
 Both adapters propose one evaluation at a time (`q=1`). They select the largest
 BoTorch acquisition value over a fresh uniform candidate pool. This is a finite
 candidate approximation, not BoTorch's continuous multistart acquisition
-optimizer. Problem-owned repair is applied before novelty checks and acquisition
-scoring, so the GP observes the coordinates actually evaluated. A constraint
-explicitly enforced by that repair (P003's channel volume) is checked on returned
-results and excluded from the GP; remaining constraints are modeled as separate
-outputs and used in the acquisition's feasibility weighting.
+optimizer. P003 candidates are never repaired: its channel-volume constraint is
+modeled as a separate output and used in acquisition feasibility weighting.
+The GP observes the submitted coordinates, including infeasible designs.
+Other problems may explicitly provide a repair hook; a constraint enforced by
+that hook is checked against returned results and excluded from the GP.
 
 `--bo-initial-points` controls initialization attempts including the baseline
 (default 5). `--bo-candidates` controls pool size (default 2048), and
@@ -1195,7 +1321,7 @@ preflight or CFD. Existing commands that omit it retain per-optimizer inference.
 
 | Regime | Optimizers | Benchmark result |
 | --- | --- | --- |
-| `single` | random, CMA-ES, lq-CMA-ES, PSO, DE, BO, TuRBO, COBYLA | Best feasible scalar objective |
+| `single` | random, CMA-ES, lq-CMA-ES, PSO, DE, BO, TuRBO, COBYLA, SCBO, qnei, FuRBO | Best feasible scalar objective |
 | `multi` | random, NSGA-II, qLogNEHVI, qLogNParEGO | Feasible Pareto archive and hypervolume history |
 
 Random search uses the same proposals in both regimes. In `multi` it also
@@ -1306,7 +1432,7 @@ cd /Users/zhuang/FlowField
 
 .venv/bin/flowfield-benchmark \
     --problem P003 --dimension 500 --regime multi \
-    --optimizers random qlognehvi qlognparego --seeds 42 --budget 6 \
+    --optimizers nsga2 qlognehvi qlognparego --seeds 42 --budget 6 \
     --bo-initial-points 3 --bo-candidates 64 --mobo-mc-samples 32 \
     --backend docker --timeout 14400 \
     --output runs/p003/multi-poc-d500-42
@@ -1359,7 +1485,7 @@ To compare mean hypervolume across seeds for the 500-dimensional P003 runs:
 ```bash
 base="runs/p003/multi-d500"
 .venv/bin/flowfield-analyze \
-    --input "$base/nsga2" "$base/qlognehvi" "$base/qlognparego" "$base/random" \
+    --input "$base/nsga2" "$base/qlognehvi" "$base/qlognparego" \
     --regime multi --plot-kind mean-convergence \
     --output "$base/plots/mean-hypervolume"
 ```
@@ -1427,14 +1553,13 @@ its [multi-objective tutorial](https://github.com/IOHprofiler/IOHinspector/blob/
 
 ## Plot convergence while an optimization is running
 
-Compare just the first 200 evaluation attempts, including a running TuRBO job:
+Compare just the first 200 evaluation attempts, including running constrained jobs:
 
 ```bash
 .venv/bin/flowfield-plot \
-    runs/p003/2145d/bo runs/p003/2145d/cmaes runs/p003/2145d/lqcmaes \
-    runs/p003/2145d/random runs/p003/2145d/turbo \
+    runs/p003/constrained/scbo runs/p003/constrained/qnei \
     --kind convergence --allow-incomplete --max-evaluations 200 \
-    --output runs/p003/2145d/plots/convergence-first-200.png
+    --output runs/p003/constrained/plots/convergence-first-200.png
 ```
 
 `--max-evaluations` caps the history before computing best-so-far values, counting

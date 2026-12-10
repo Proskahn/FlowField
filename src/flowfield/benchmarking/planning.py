@@ -3,12 +3,14 @@
 from ..problem import CFDProblem
 from ..registry import create_problem, list_problems, problem_info
 from ..optimization.mobo import MOBO_METHODS, mobo_settings
+from ..optimization.constrained import CONSTRAINED_METHODS, constrained_settings
 
 
 _OPTIMIZER_OPTIONS = {
     'population', 'sigma', 'failure_penalty', 'max_seconds',
     'bo_initial_points', 'bo_candidates', 'turbo_initial_points', 'turbo_candidates',
     'mobo_mc_samples', 'mobo_reference_point',
+    'cbo_initial_points', 'cbo_candidates', 'cbo_batch_size', 'cbo_mc_samples',
 }
 
 
@@ -57,6 +59,9 @@ def plan_benchmark(*, problems, optimizers, seeds, budget, problem_options=None,
         if optimizer in MOBO_METHODS:
             mobo_settings(optimizer,options.get('bo_initial_points',5),options.get('bo_candidates',2048),
                           options.get('mobo_mc_samples',128),options.get('mobo_reference_point'))
+        if optimizer in CONSTRAINED_METHODS:
+            constrained_settings(optimizer, options.get('cbo_initial_points',10), options.get('cbo_candidates',2048),
+                                 options.get('cbo_batch_size',4), options.get('cbo_mc_samples',128))
     instances = []
     for identifier in problems:
         problem = create_problem(identifier, **problem_options.get(identifier, {}))
@@ -76,6 +81,9 @@ def plan_benchmark(*, problems, optimizers, seeds, budget, problem_options=None,
         if identifier == 'P003':
             from ..problems.level4_high_dimensional_topology.p003.scalability import grid_summary
             instance.update(grid_summary(config))
+        if getattr(problem, 'requires_constraint_handling', False):
+            instance.update(constraint_handling_required=True, constraint_names=list(problem.constraint_names),
+                            candidate_repair=None, constrained_objective=getattr(problem, 'constrained_objective', None))
         if isinstance(problem, CFDProblem):
             instance['runtime'] = dict(backend=problem.runtime.backend, image=problem.runtime.image,
                                        timeout_s=problem.runtime.timeout_s)

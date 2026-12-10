@@ -382,8 +382,8 @@ class DETests(unittest.TestCase):
         self.assertEqual(len(self.rows('p011')), 1)
 
     @unittest.skipUnless(all(importlib.util.find_spec(name) for name in ('numpy', 'scipy')),
-                         'optional P003 repair dependencies unavailable')
-    def test_p003_population_retains_repaired_evaluated_coordinates(self):
+                         'optional synthetic repair dependencies unavailable')
+    def test_optional_problem_repair_retains_evaluated_population_coordinates(self):
         from test_random_search import VolumeProblem
         problem = VolumeProblem()
         sampler = DifferentialEvolutionSampler(problem, seed=42, initial=problem.initial_design())

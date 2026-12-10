@@ -5,7 +5,7 @@ import json
 import math
 
 DOI = '10.1016/j.ijheatmasstransfer.2019.01.050'
-MODEL_REVISION = 'depth-averaged-cathode-v1'
+MODEL_REVISION = 'depth-averaged-cathode-v2-constrained'
 CONTINUATION = ((1.,10000.),(2.,1000.),(3.,100.),(5.,10.))
 SCALABLE_MAPPING = 'bilinear_cell_filter_v1'
 
@@ -63,6 +63,8 @@ class TopologyConfig:
     # The weight is weird. However, the original paper also use this weight.???
     power_scale_w: float = 1.
     current_std_scale_a_m2: float = 1.
+    # Deprecated, inert compatibility input for archived configurations.
+    # Channel volume is an explicit inequality and never changes the objective.
     volume_penalty: float = 10.
 
     # Diagnostics and output
@@ -126,8 +128,8 @@ class TopologyConfig:
                     alpha_rib=self.viscosity_pa_s/(self.gdl_permeability_m2*g/h),alpha_channel=0.)
     def to_dict(self):
         values=asdict(self)
-        # Preserve archived configurations, fingerprints and numerical results
-        # for the original paper mapping. The new mapping versions itself.
+        # Preserve the configuration schema for the original paper mapping.
+        # MODEL_REVISION distinguishes the new explicit-constraint objective.
         if self.design_mapping == 'nodal_filter':values.pop('design_mapping')
         return values
     @property

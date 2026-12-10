@@ -32,10 +32,14 @@ class FlowFieldProblem(ABC):
     Problems may provide candidate_repair metadata and a repair_candidates(rows,
     anchor=...) hook for cheap geometric constraints. Random, BO and TuRBO use
     this hook before evaluation/selection. Setting repair_before_evaluation=True
-    also enables it in CMA-ES, lq-CMA-ES, NSGA-II, PSO, DE and COBYLA (currently P003).
+    also enables it in CMA-ES, lq-CMA-ES, NSGA-II, PSO, DE and COBYLA.
     The hook consumes physical coordinates and preserves feasible rows and
     anchor-to-input bounds. CMA/lq/COBYLA search f(repair(x)); NSGA-II, PSO and DE retain
     repaired population coordinates. evaluate_raw must not silently repair x.
+
+    Constrained benchmarks such as P003 instead declare constraint_names and
+    requires_constraint_handling=True, expose the unpenalized objective and
+    explicit g(x) <= 0 outputs, and do not provide a candidate repair hook.
     """
     name: str
     dimension: int

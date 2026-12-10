@@ -121,10 +121,9 @@ class BoTorchMultiObjectiveSampler(Sampler):
             repaired = self.repair.info.get('constraint') if self.repair.info is not None else None
             if repaired in self.space.constraint_names and result['constraints'][repaired] > 1e-12:
                 raise ValueError('The evaluated design violates its declared candidate-repair constraint')
-            # P003 volume is known from geometry and enforced before acquisition
-            # scoring. Learning its nearly constant zero slack would invent noise
-            # and incorrectly discount feasible candidates. Other constraints
-            # remain GP outcomes, including infeasible but valid CFD observations.
+            # Optional problem repair can enforce a cheap constraint before
+            # acquisition scoring. Exclude only that constraint from the GP;
+            # P003 has no repair and all its constraints remain model outputs.
             self.modeled_constraint_names = tuple(k for k in self.space.constraint_names if k != repaired)
             self.x.append(normalized.tolist())
             self.y.append([-v for v in fitness.objectives]

@@ -1,4 +1,4 @@
-"""Random baseline, P003 geometric feasibility and journal recovery; no CFD."""
+"""Random baseline, optional synthetic repair and journal recovery; no CFD."""
 import contextlib
 import importlib.util
 import io
@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import patch
 
 from flowfield import P003Problem, TopologyConfig
+from flowfield.problem import AbstractFlowFieldProblem
 from flowfield.optimization import RandomSampler, main, optimize
 from flowfield.optimization.state import ResumeError, load_history
 from flowfield.runtime import SimulationError
@@ -21,12 +22,36 @@ from test_optimization import CountingProblem, DiscreteProblem
 REPAIR_AVAILABLE = all(importlib.util.find_spec(name) for name in ('numpy', 'scipy'))
 
 
-class VolumeProblem(P003Problem):
-    """Actual P003 geometry with an explicitly synthetic objective for tests."""
+class VolumeProblem(AbstractFlowFieldProblem):
+    """Synthetic mean-coordinate constraint for optional repair adapter tests."""
+    repair_before_evaluation = True
+    candidate_repair = dict(method='synthetic_mean_cap', revision='1')
+
     def __init__(self, *, failures=(), interrupt=None):
-        super().__init__(config=TopologyConfig(design_nx=4, design_ny=4, filter_radius_m=.004))
+        self.config=TopologyConfig(design_nx=4,design_ny=4,filter_radius_m=.004)
+        super().__init__('SyntheticVolume',25,[0.]*25,[1.]*25)
         self.calls = []
         self.failures, self.interrupt = failures, interrupt
+
+    def initial_design(self):
+        return [.5]*self.dimension
+
+    def decode(self,x):
+        return dict(volume_fraction=sum(x)/len(x))
+
+    def repair_candidates(self,rows,*,anchor=None):
+        import numpy as np
+        values=np.asarray(rows,dtype=float)
+        origin=np.zeros(self.dimension) if anchor is None else np.asarray(anchor,dtype=float)
+        base=origin.mean()
+        if base>self.config.volume_limit+1e-12:
+            raise ValueError('Infeasible anchor')
+        result=values.copy()
+        for index,row in enumerate(values):
+            mean=row.mean()
+            if mean>self.config.volume_limit+1e-12:
+                result[index]=origin+(row-origin)*(self.config.volume_limit-base)/(mean-base)
+        return result
 
     def evaluate_raw(self, x):
         self.calls.append(list(x))
@@ -116,23 +141,16 @@ assert len(s.ask()[0]) == 2
         self.assertEqual([int(row.split()[0]) for row in rows], list(range(1, 8)))
         self.assertEqual(len(problem.calls), 7)
 
-    def test_cli_dry_run_declares_p003_repair_without_creating_output(self):
+    def test_cli_dry_run_rejects_random_for_constrained_p003(self):
         output = self.root/'plan'
         stream = io.StringIO()
-        with contextlib.redirect_stdout(stream):
-            self.assertEqual(main(['--problem', 'P003', '--optimizer', 'random', '--budget', '100',
-                                   '--output', str(output), '--dry-run']), 0)
-        plan = json.loads(stream.getvalue())
-        self.assertEqual(plan['maximum_cfd_attempts'], 100)
-        entry = plan['problems'][0]
-        self.assertEqual(entry['dimension'], 2145)
-        self.assertEqual(entry['candidate_repair']['limit'], .5)
-        self.assertFalse(entry['optimizer_settings']['objective_adaptation'])
+        with contextlib.redirect_stderr(stream),self.assertRaises(SystemExit):
+            main(['--problem','P003','--optimizer','random','--budget','100',
+                  '--output',str(output),'--dry-run'])
+        self.assertIn('constraint',stream.getvalue().lower())
         self.assertFalse(output.exists())
 
-    @unittest.skipUnless(REPAIR_AVAILABLE, 'optional volume repair dependencies unavailable')
-    def test_full_p003_dimension_is_feasible_and_raw_proposals_are_logged(self):
-        import numpy as np
+    def test_p003_no_longer_exposes_repair_to_direct_random_sampler(self):
         problem = P003Problem()
         sampler = RandomSampler(problem, seed=42, initial=problem.initial_design())
         rng = random.Random(42)
@@ -140,12 +158,10 @@ assert len(s.ask()[0]) == 2
             batch = sampler.ask()
             design = batch[0]
             raw = [rng.uniform(0, 1) for _ in range(2145)]
-            self.assertEqual(sampler.proposal_metadata['proposed_x'], raw)
-            self.assertTrue(sampler.proposal_metadata['applied'])
+            self.assertIsNone(sampler.proposal_metadata)
             self.assertGreater(problem.decode(raw)['volume_fraction'], .9)
             self.assertEqual(len(design), 2145)
-            self.assertLessEqual(problem.decode(design)['volume_fraction'], .5+1e-12)
-            np.testing.assert_array_equal(problem.repair_candidates([raw])[0], design)
+            self.assertEqual(design,raw)
             sampler.tell(batch, [dict(objective=1.)])
 
     @unittest.skipUnless(REPAIR_AVAILABLE, 'optional volume repair dependencies unavailable')
@@ -218,7 +234,7 @@ assert len(s.ask()[0]) == 2
     def test_missing_repair_dependency_has_actionable_install_hint(self):
         with patch('flowfield.optimization.repair.CandidateRepair', side_effect=ImportError('numpy')):
             with self.assertRaisesRegex(RuntimeError, r'\[random\]'):
-                RandomSampler(P003Problem(), seed=42, initial=P003Problem().initial_design())
+                RandomSampler(VolumeProblem(), seed=42, initial=VolumeProblem().initial_design())
 
 
 if __name__ == '__main__':
