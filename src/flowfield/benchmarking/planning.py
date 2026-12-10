@@ -5,6 +5,7 @@ from ..registry import create_problem, list_problems, problem_info
 from ..optimization.mobo import MOBO_METHODS, mobo_settings
 from ..optimization.constrained import CONSTRAINED_METHODS, constrained_settings
 from ..optimization.constrained_evolution import CONSTRAINED_EVOLUTION_METHODS, constrained_evolution_settings
+from ..optimization.initialization import initialization_settings, with_initialization_settings
 
 
 _OPTIMIZER_OPTIONS = {
@@ -12,6 +13,7 @@ _OPTIMIZER_OPTIONS = {
     'bo_initial_points', 'bo_candidates', 'turbo_initial_points', 'turbo_candidates',
     'mobo_mc_samples', 'mobo_reference_point',
     'cbo_initial_points', 'cbo_candidates', 'cbo_batch_size', 'cbo_mc_samples',
+    'initialization', 'initialization_points', 'initialization_radius', 'initialization_offset',
 }
 
 
@@ -68,17 +70,34 @@ def plan_benchmark(*, problems, optimizers, seeds, budget, problem_options=None,
         problem = create_problem(identifier, **problem_options.get(identifier, {}))
         if hasattr(problem, 'validate_optimization'):
             problem.validate_optimization()
+        local_optimizer_settings = {}
         for optimizer in optimizers:
             resolve_optimizer(problem, optimizer)
+            selected = optimizer_options.get(optimizer, {})
+            initialization = initialization_settings(problem, optimizer,
+                initialization=selected.get('initialization', 'native'),
+                initialization_points=selected.get('initialization_points', 10),
+                initialization_radius=selected.get('initialization_radius', .003),
+                initialization_offset=selected.get('initialization_offset', .001),
+                population=selected.get('population', 4), cbo_initial_points=selected.get('cbo_initial_points', 10),
+                initial=problem.initial_design() if selected.get('initialization', 'native') != 'native' else None)
             if optimizer in CONSTRAINED_EVOLUTION_METHODS:
-                selected = optimizer_options.get(optimizer, {})
-                constrained_evolution_settings(optimizer, problem, selected.get('population',4), selected.get('sigma',.1))
+                settings = constrained_evolution_settings(optimizer, problem, selected.get('population',4), selected.get('sigma',.1))
+            elif optimizer in CONSTRAINED_METHODS:
+                settings = constrained_settings(optimizer, selected.get('cbo_initial_points',10),
+                    selected.get('cbo_candidates',2048), selected.get('cbo_batch_size',4), selected.get('cbo_mc_samples',128))
+            else:
+                settings = {}
+            if initialization is not None:
+                local_optimizer_settings[optimizer] = with_initialization_settings(settings, optimizer, initialization)
         instance = dict(problem=identifier, instance=problem.ioh_name,
                         dimension=problem.dimension,
                         variable_type=getattr(problem, 'variable_type', 'real'),
                         evaluation_kind=problem_info(identifier).evaluation_kind,
                         lower_bounds=problem.lower_bounds, upper_bounds=problem.upper_bounds,
                         initial_design=problem.initial_design())
+        if local_optimizer_settings:
+            instance['optimizer_settings'] = local_optimizer_settings
         config = getattr(problem, 'config', None)
         if config is not None:
             instance.update(config=config.to_dict(), config_sha256=config.fingerprint)

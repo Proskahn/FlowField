@@ -27,6 +27,7 @@ from .repair import evaluation_repair_settings
 from .mobo import MOBO_METHODS, mobo_settings
 from .constrained import CONSTRAINED_METHODS, constrained_settings
 from .constrained_evolution import CONSTRAINED_EVOLUTION_METHODS, constrained_evolution_settings
+from .initialization import initialization_settings, initial_designs, with_initialization_settings
 from .replay import verify
 
 _save = save_json
@@ -131,7 +132,9 @@ def _proposals(problem, x0, method, population, sigma, seed, state, *,
                budget=None, bo_initial_points=5, bo_candidates=2048,
                turbo_initial_points=5, turbo_candidates=512,
                mobo_mc_samples=128, mobo_reference_point=None,
-               cbo_initial_points=10, cbo_candidates=2048, cbo_batch_size=4, cbo_mc_samples=128):
+               cbo_initial_points=10, cbo_candidates=2048, cbo_batch_size=4, cbo_mc_samples=128,
+               initialization='native', initialization_points=10,
+               initialization_radius=.003, initialization_offset=.001):
     """Bridge serial, budgeted evaluations to batch ask/tell algorithms."""
     extra = dict(bo_initial_points=bo_initial_points, bo_candidates=bo_candidates) if method == 'bo' else {}
     if method == 'turbo':
@@ -144,6 +147,10 @@ def _proposals(problem, x0, method, population, sigma, seed, state, *,
                      cbo_batch_size=cbo_batch_size, cbo_mc_samples=cbo_mc_samples)
     sampler = create_sampler(method, problem, seed=seed, initial=x0,
                              population=population, sigma=sigma, **extra)
+    shared = initialization_settings(problem, method, initialization=initialization,
+        initialization_points=initialization_points, initialization_radius=initialization_radius,
+        initialization_offset=initialization_offset, population=population,
+        cbo_initial_points=cbo_initial_points, initial=x0)
     baseline = yield list(x0), 'baseline', 0, None
     if getattr(problem,'requires_qualified_baseline',False) and (
             baseline.get('status')!='ok' or not baseline.get('metadata',{}).get('valid_cfd',True)
@@ -156,6 +163,26 @@ def _proposals(problem, x0, method, population, sigma, seed, state, *,
     sampler.initialize(list(x0), baseline)
     state.update(getattr(sampler, 'diagnostics', {}))
     spent = 1
+    if shared is not None:
+        # The common initial dataset is independent of each optimizer's RNG.
+        # A partial prefix stays in the journal and is reconstructed on resume;
+        # no native population/model update occurs until all points are present.
+        state.update(initialization_evaluations=1, initialization_complete=False)
+        designs = initial_designs(problem, x0, seed=seed, settings=shared)[1:]
+        results = []
+        for index, design in enumerate(designs, 1):
+            if budget is not None and spent >= budget:
+                return
+            problem.validate_design(design)
+            metadata = dict(shared_initialization=dict(strategy=initialization,
+                index=index, points_including_baseline=initialization_points,
+                intended_mean_offset=(-initialization_offset, 0., initialization_offset)[(index-1) % 3]))
+            results.append((yield list(design), 'initialization', 0, metadata))
+            spent += 1
+            state['initialization_evaluations'] = spent
+        sampler.warm_start(designs, results)
+        state.update(getattr(sampler, 'diagnostics', {}))
+        state['initialization_complete'] = True
     while budget is None or spent < budget:
         batch = sampler.ask()
         state.update(getattr(sampler, 'diagnostics', {}))
@@ -221,6 +248,13 @@ def optimize(problem, *, output, resume=False, extend_budget=None, _verified_rep
                              options.get('cbo_batch_size',4), options.get('cbo_mc_samples',128))
     if method in CONSTRAINED_EVOLUTION_METHODS:
         constrained_evolution_settings(method, problem, options.get('population',4), options.get('sigma',.1))
+    initialization_settings(problem, method,
+        initialization=options.get('initialization','native'),
+        initialization_points=options.get('initialization_points',10),
+        initialization_radius=options.get('initialization_radius',.003),
+        initialization_offset=options.get('initialization_offset',.001),
+        population=options.get('population',4), cbo_initial_points=options.get('cbo_initial_points',10),
+        initial=options.get('initial'))
     output = Path(output).resolve()
     if resume:
         if not output.is_dir() or (not (output/'experiment.json').is_file() and not pristine_initialization(output)):
@@ -240,7 +274,9 @@ def optimize(problem, *, output, resume=False, extend_budget=None, _verified_rep
 def _experiment(problem, x0, method, *, budget, seed, population, sigma, with_ioh,
                 failure_penalty, max_seconds, bo_initial_points, bo_candidates,
                 turbo_initial_points, turbo_candidates, mobo_mc_samples=128, mobo_reference_point=None,
-                regime=None, cbo_initial_points=10, cbo_candidates=2048, cbo_batch_size=4, cbo_mc_samples=128):
+                regime=None, cbo_initial_points=10, cbo_candidates=2048, cbo_batch_size=4, cbo_mc_samples=128,
+                initialization='native', initialization_points=10,
+                initialization_radius=.003, initialization_offset=.001):
     """Build the same manifest for read-only validation and actual execution."""
     diagonal = method in ('cmaes', 'lqcmaes', 'alcmaes') and problem.dimension > 100
     algorithm = optimizer_label(method, problem)
@@ -314,6 +350,13 @@ def _experiment(problem, x0, method, *, budget, seed, population, sigma, with_io
     if 'constraint_names' in experiment:
         selected_repair = experiment.get('optimizer_settings', {}).get('candidate_repair')
         experiment['candidate_repair_policy'] = 'none' if selected_repair is None else 'problem hook'
+    shared = initialization_settings(problem, method, initialization=initialization,
+        initialization_points=initialization_points, initialization_radius=initialization_radius,
+        initialization_offset=initialization_offset, population=population,
+        cbo_initial_points=cbo_initial_points, initial=x0)
+    if shared is not None:
+        experiment['optimizer_settings'] = with_initialization_settings(
+            experiment.get('optimizer_settings', {}), method, shared)
     return experiment
 
 
@@ -323,7 +366,9 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
               turbo_initial_points=5, turbo_candidates=512, allow_budget_extension=False,
               _verified_replay=None, _resources=None, replay_progress=None,
               mobo_mc_samples=128, mobo_reference_point=None, regime=None,
-              cbo_initial_points=10, cbo_candidates=2048, cbo_batch_size=4, cbo_mc_samples=128):
+              cbo_initial_points=10, cbo_candidates=2048, cbo_batch_size=4, cbo_mc_samples=128,
+              initialization='native', initialization_points=10,
+              initialization_radius=.003, initialization_offset=.001):
     method = _method(problem,method)
     x0 = _initial(problem) if initial is None else list(initial)
     problem.decode(x0)
@@ -359,7 +404,9 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
         turbo_initial_points=turbo_initial_points, turbo_candidates=turbo_candidates,
         mobo_mc_samples=mobo_mc_samples, mobo_reference_point=mobo_reference_point, regime=regime,
         cbo_initial_points=cbo_initial_points, cbo_candidates=cbo_candidates,
-        cbo_batch_size=cbo_batch_size, cbo_mc_samples=cbo_mc_samples)
+        cbo_batch_size=cbo_batch_size, cbo_mc_samples=cbo_mc_samples,
+        initialization=initialization, initialization_points=initialization_points,
+        initialization_radius=initialization_radius, initialization_offset=initialization_offset)
     algorithm = experiment['algorithm']
     history, pending, previous = [], [], {}
     ioh_output = output/'ioh'
@@ -375,7 +422,9 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
                 turbo_initial_points=turbo_initial_points, turbo_candidates=turbo_candidates,
                 mobo_mc_samples=mobo_mc_samples, mobo_reference_point=mobo_reference_point,
                 cbo_initial_points=cbo_initial_points, cbo_candidates=cbo_candidates,
-                cbo_batch_size=cbo_batch_size, cbo_mc_samples=cbo_mc_samples)
+                cbo_batch_size=cbo_batch_size, cbo_mc_samples=cbo_mc_samples,
+                initialization=initialization, initialization_points=initialization_points,
+                initialization_radius=initialization_radius, initialization_offset=initialization_offset)
         else:
             _verified_replay.validate(saved,experiment,history)
         _resources.callback(_verified_replay.close)
@@ -466,7 +515,9 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
                                turbo_initial_points=turbo_initial_points, turbo_candidates=turbo_candidates,
                                mobo_mc_samples=mobo_mc_samples, mobo_reference_point=mobo_reference_point,
                                cbo_initial_points=cbo_initial_points, cbo_candidates=cbo_candidates,
-                               cbo_batch_size=cbo_batch_size, cbo_mc_samples=cbo_mc_samples)
+                               cbo_batch_size=cbo_batch_size, cbo_mc_samples=cbo_mc_samples,
+                               initialization=initialization, initialization_points=initialization_points,
+                               initialization_radius=initialization_radius, initialization_offset=initialization_offset)
         proposal_state = summary
     algorithm_info = f'seed={seed}; budget={budget}; resumed={resume}; replay is not new CFD'
     if constrained:

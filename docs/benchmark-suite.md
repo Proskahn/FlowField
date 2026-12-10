@@ -971,6 +971,75 @@ convergence curves. Native IOH logs contain the raw scalar objective as a
 diagnostic and may include infeasible values; their scalar incumbents are not
 constrained optimizer results.
 
+### Shared local initialization for P003
+
+`--initialization p003-local` gives SCBO, qnei, FuRBO, AL-CMA-ES and SRES the
+same initial design sequence for a given seed and P003 configuration. The
+default remains `--initialization native`, which retains each method's existing
+initialization and saved experiment settings. Local initialization is a
+separate experiment choice, not a change to P003's objective, constraints or
+design mapping.
+
+The shared prefix contains `--initialization-points` evaluations (default 10),
+including the unchanged baseline. The remaining designs add smooth random
+fields built from eight fixed low-frequency cosine modes on the nodal grid.
+Each field has zero nodal mean and maximum absolute magnitude one, multiplied
+by `--initialization-radius` (default 0.003). A uniform shift cycles through
+`-offset`, zero and `+offset`, with `--initialization-offset` defaulting to
+0.001. The private seeded generator produces the prefix without inspecting
+objective or constraint values.
+
+Every generated design is submitted unchanged. There are no extra constraint
+queries, rejection steps or feasibility repairs, and feasibility is not
+guaranteed. The baseline must have at least `radius + offset` margin to every
+coordinate bound; incompatible settings fail during planning instead of
+clipping designs. With a budget of 100 and the defaults, the prefix consumes
+10 of the 100 attempts, including the baseline and any failed evaluations.
+
+After the prefix, SCBO, qnei and FuRBO train from its observations and continue
+their existing acquisition strategies. AL-CMA-ES initializes its constraint
+coefficients from valid shared observations and uses the best valid feasible
+shared design as its mean when available. SRES selects its parent pool from
+the shared observations, then generates offspring. For constrained BO,
+`--cbo-initial-points` must equal `--initialization-points`; SRES needs at least
+as many shared points as selected parents. These checks occur before CFD.
+
+This changes only the initial prefix and its handoff. SCBO's trust-region
+scales, native initialization fallbacks and subsequent restart behavior remain
+unchanged. The recipe and controls are saved in `optimizer_settings`, and
+resume reconstructs partial prefixes without repeating evaluations. Existing
+native runs cannot be resumed with local initialization enabled.
+
+```bash
+flowfield benchmark --problem P003 --regime single \
+  --optimizers scbo qnei furbo alcmaes sres --seeds 42 43 44 45 46 \
+  --budget 100 --initialization p003-local --initialization-points 10 \
+  --initialization-radius 0.003 --initialization-offset 0.001 \
+  --cbo-initial-points 10 \
+  --output runs/p003/constrained/shared-local-seeds42-46 --dry-run
+```
+
+This plan isolates the shared initialization choice while keeping native
+optimizer controls. A smaller ES step size is a separate tuning choice:
+
+```bash
+flowfield benchmark --problem P003 --regime single \
+  --optimizers alcmaes sres --seeds 42 43 44 45 46 --budget 100 \
+  --initialization p003-local --initialization-points 10 \
+  --initialization-radius 0.003 --initialization-offset 0.001 \
+  --population 4 --sigma 0.003 \
+  --output runs/p003/constrained/shared-local-es-sigma003 --dry-run
+
+flowfield optimize --problem P003 --optimizer qnei --regime single \
+  --budget 100 --seed 42 --initialization p003-local \
+  --output runs/p003/constrained/shared-local-qnei-42 --dry-run
+```
+
+All three commands validate plans only. Remove `--dry-run` when ready to run
+CFD, using fresh output directories. Local initialization does not change the
+failure policy: without an explicit `--failure-penalty`, a failed solve stops
+the run.
+
 ### FuRBO: feasibility-driven trust regions
 
 Select `--optimizer furbo` to use FuRBO alongside SCBO and qnei. BoTorch provides

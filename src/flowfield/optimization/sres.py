@@ -120,6 +120,7 @@ class StochasticRankingESSampler(Sampler):
         self.population, self.parents = [], []
         self.pending = self.pending_sigmas = None
         self.initialized = False
+        self._warm_started = self._has_asked = False
         self.initializing = True
         self.generation = 1
         self.attempts = self.failed_attempts = 0
@@ -153,6 +154,28 @@ class StochasticRankingESSampler(Sampler):
         self.attempts, self.failed_attempts = 1, int(not item.valid)
         self.initialized = True
 
+    def warm_start(self, designs, results):
+        """Select parents from the actual shared pool without a new generation."""
+        if not self.initialized or self._warm_started or self._has_asked or self.pending is not None:
+            raise RuntimeError('Warm-start SRES once after its baseline and before ask')
+        if len(designs) != len(results):
+            raise ValueError('Warm-start designs and results must have matching lengths')
+        points = [list(self.problem.validate_design(x)) for x in designs]
+        steps = [self.settings['sigma_initial']]*len(self.initial)
+        observed = [self._individual(x, steps, result) for x, result in zip(points, results)]
+        population = self.population+observed
+        if len(population) < self.mu:
+            raise ValueError('SRES shared initialization needs at least mu observed designs')
+        order = stochastic_ranking([p.objective for p in population],
+            [p.violation for p in population], self.rng, self.settings['pf'],
+            valid=[p.valid for p in population])
+        self.population = population
+        self.parents = [population[i] for i in order[:self.mu]]
+        self.attempts += len(observed)
+        self.failed_attempts += sum(not p.valid for p in observed)
+        self.initializing = False
+        self._warm_started = True
+
     def _offspring(self, parent):
         # A fresh partner for each coordinate, before applying lognormal noise.
         recombined = [(step+self.parents[self.rng.randrange(self.mu)].sigmas[axis])*.5
@@ -183,6 +206,7 @@ class StochasticRankingESSampler(Sampler):
     def ask(self):
         if not self.initialized or self.pending is not None:
             raise RuntimeError('Initialize SRES and tell its complete pending batch before ask')
+        self._has_asked = True
         if self.initializing:
             rows = [([self.rng.random() for _ in self.initial],
                      [self.settings['sigma_initial']]*len(self.initial)) for _ in range(self.size-1)]

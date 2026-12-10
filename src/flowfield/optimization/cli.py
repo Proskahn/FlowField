@@ -23,6 +23,7 @@ from .repair import evaluation_repair_settings
 from .mobo import MOBO_METHODS, mobo_settings
 from .constrained import CONSTRAINED_METHODS, constrained_settings
 from .constrained_evolution import CONSTRAINED_EVOLUTION_METHODS, constrained_evolution_settings
+from .initialization import initialization_settings, with_initialization_settings
 from .registry import create_sampler, list_optimizers, optimizer_label, optimizer_revision, resolve_regime
 from .runner import optimize, _experiment, _initial, _method, _validate_options, _verify_history
 from .state import (ResumeError, check_legacy_pid, load_history, next_session,
@@ -38,6 +39,11 @@ LONG_COMMAND_TIMEOUT_S = 14400
 def _cbo_options(args):
     return dict(cbo_initial_points=args.cbo_initial_points, cbo_candidates=args.cbo_candidates,
                 cbo_batch_size=args.cbo_batch_size, cbo_mc_samples=args.cbo_mc_samples)
+
+
+def _initialization_options(args):
+    return dict(initialization=args.initialization, initialization_points=args.initialization_points,
+                initialization_radius=args.initialization_radius, initialization_offset=args.initialization_offset)
 
 
 def _sigma(problem, args):
@@ -119,6 +125,14 @@ def main(argv=None):
                         help='Constrained BO batch size (default 4); evaluations count individually')
     parser.add_argument('--cbo-mc-samples', type=int, default=128,
                         help='qnei posterior MC samples, power of two >= 16 (default 128)')
+    parser.add_argument('--initialization', choices=('native', 'p003-local'), default='native',
+                        help='Use native initialization or a shared local P003 design prefix (default native)')
+    parser.add_argument('--initialization-points', type=int, default=10,
+                        help='Shared local initialization attempts, including baseline (default 10)')
+    parser.add_argument('--initialization-radius', type=float, default=.003,
+                        help='P003 local initialization radius in normalized coordinates (default .003)')
+    parser.add_argument('--initialization-offset', type=float, default=.001,
+                        help='P003 local initialization shifts cycle through -offset, 0, +offset (default .001)')
     parser.add_argument('--p005-config',type=Path,help='P005 physical/numerical configuration JSON; retain it for resume')
     parser.add_argument('--p005-oxygen-velocity',type=float,help='P005 fixed oxygen inlet speed in m/s (default 5)')
     parser.add_argument('--p003-sigma', type=float, default=.005,
@@ -180,7 +194,7 @@ def _suite_history(problem, args, folder):
             bo_initial_points=args.bo_initial_points, bo_candidates=args.bo_candidates,
             turbo_initial_points=args.turbo_initial_points, turbo_candidates=args.turbo_candidates,
             mobo_mc_samples=args.mobo_mc_samples, mobo_reference_point=args.mobo_reference_point,
-            regime=args.regime, **_cbo_options(args))
+            regime=args.regime, **_cbo_options(args), **_initialization_options(args))
         validate_experiment(saved_experiment,current,allow_budget_extension=extending)
         history, pending = load_history(folder,saved_experiment['budget'],args.failure_penalty)
         args._replay_inputs[problem.name] = (saved_experiment, current, history)
@@ -220,7 +234,7 @@ def _prepare_suite_replays(args, active):
                 budget=args.budget, bo_initial_points=args.bo_initial_points, bo_candidates=args.bo_candidates,
                 turbo_initial_points=args.turbo_initial_points, turbo_candidates=args.turbo_candidates,
                 mobo_mc_samples=args.mobo_mc_samples, mobo_reference_point=args.mobo_reference_point,
-                **_cbo_options(args))
+                **_cbo_options(args), **_initialization_options(args))
             args._replay_resources.callback(replay.close)
             args._verified_replays[problem.name] = replay
 
@@ -258,6 +272,9 @@ def _run_suite_impl(args):
                 continue
         method = _method(problem,args.method)
         selected_regime = resolve_regime(method, args.regime)
+        initialization = initialization_settings(problem, method, **_initialization_options(args),
+            population=args.population, cbo_initial_points=args.cbo_initial_points,
+            initial=_initial(problem) if args.initialization != 'native' else None)
         if args.mobo_reference_point is not None and method != 'qlognehvi':
             raise ValueError('--mobo-reference-point is only used by qlognehvi')
         problems.append(problem)
@@ -307,6 +324,9 @@ def _run_suite_impl(args):
             entries[-1]['optimizer_revision'] = optimizer_revision(method, problem)
         if method in ('random', 'bo', 'turbo', *MOBO_METHODS) or repair_settings:
             entries[-1]['candidate_repair'] = getattr(problem, 'candidate_repair', None)
+        if initialization is not None:
+            entries[-1]['optimizer_settings'] = with_initialization_settings(
+                entries[-1].get('optimizer_settings', {}), method, initialization)
     mesh_label = args.mesh or (problems[0].config.mesh if len(problems)==1 and problems[0].name in ('P003','P006') else 'coarse')
     plan = dict(budget_per_problem=args.budget,maximum_attempts=len(problems)*args.budget,
                 maximum_cfd_attempts=sum(p.name!='P004' for p in problems)*args.budget,
@@ -401,8 +421,13 @@ def _run_suite_impl(args):
 
 
 def _saved_options(args):
+    omitted = {'output', 'resume', 'dry_run', 'extend_budget', 'command_timeouts'}
+    if args.initialization == 'native':
+        # Older run-options files have no shared-prefix controls. Keep the
+        # native schema unchanged; parser defaults restore the same behavior.
+        omitted.update(_initialization_options(args))
     return {k:str(v.resolve()) if isinstance(v,Path) else v for k,v in vars(args).items()
-            if not k.startswith('_') and k not in ('output','resume','dry_run','extend_budget','command_timeouts')}
+            if not k.startswith('_') and k not in omitted}
 
 
 def _execute_suite(args,problems,entries,finished):
@@ -431,7 +456,7 @@ def _execute_suite(args,problems,entries,finished):
                 turbo_initial_points=args.turbo_initial_points,turbo_candidates=args.turbo_candidates,
                 mobo_mc_samples=args.mobo_mc_samples,mobo_reference_point=args.mobo_reference_point,
                 regime=args.regime,
-                **_cbo_options(args),
+                **_cbo_options(args), **_initialization_options(args),
                 resume=args.resume and (args.output/problem.name).exists(),
                 extend_budget=args.budget if getattr(args,'_allow_budget_extension',False)
                               and (args.output/problem.name).exists() else None,

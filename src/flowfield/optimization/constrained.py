@@ -143,6 +143,7 @@ class ConstrainedBayesianSampler(Sampler):
         self.generation = 1
         self.pending = None
         self.initialized = False
+        self._warm_started = self._has_asked = False
         self.model = self.objective_model = self.acquisition = None
         self.constraint_models = []
         self.acquisition_fallbacks = 0
@@ -201,6 +202,22 @@ class ConstrainedBayesianSampler(Sampler):
         if self.state is not None and parsed[0]:
             self.state.observe(self.y, self.constraints, adapt=False)
         self.initialized = True
+
+    def warm_start(self, designs, results):
+        """Consume an evaluated shared prefix once, before proposing candidates."""
+        if not self.initialized or self._warm_started or self._has_asked or self.pending is not None:
+            raise RuntimeError('Warm-start constrained BO once after its baseline and before ask')
+        if len(designs) != len(results):
+            raise ValueError('Warm-start designs and results must have matching lengths')
+        points = [list(self.problem.validate_design(x)) for x in designs]
+        parsed = [self._parse(result) for result in results]
+        for point, observation in zip(points, parsed):
+            self._record(point, observation)
+        if self.state is not None:
+            valid = [item for item in parsed if item[0]]
+            self.state.observe([item[1] for item in valid],
+                [[item[2][name] for name in self.constraint_names] for item in valid], adapt=False)
+        self._warm_started = True
 
     def _novel(self, candidates, extra=()):
         mask = self.np.ones(len(candidates), dtype=bool)
@@ -285,6 +302,7 @@ class ConstrainedBayesianSampler(Sampler):
     def ask(self):
         if not self.initialized or self.pending is not None:
             raise RuntimeError('Initialize constrained BO and tell the complete pending batch before ask')
+        self._has_asked = True
         if self.state is not None and self.state.restart_required:
             self.restarts += 1
             self._reset_local()

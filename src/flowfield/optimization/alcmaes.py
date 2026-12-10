@@ -84,18 +84,13 @@ class AugmentedLagrangianCMAESSampler(Sampler):
         if not np.all(np.isfinite(self.span)) or np.any(self.span <= 0):
             raise ValueError('AL-CMA-ES requires finite nonzero bounds')
         self.rng = np.random.RandomState(seed)
-        normalized = (np.asarray(self.initial)-self.lower)/self.span
-        self.es = cma.CMAEvolutionStrategy(normalized.tolist(), float(sigma), dict(
-            bounds=[0, 1], popsize=population, CMA_diagonal=self.settings['diagonal'],
-            CMA_mirrors=0, randn=self.rng.randn, seed=float('nan'),
-            # The AL fitness changes between generations. Absolute fitness and
-            # flat-fitness stopping are inappropriate, including failed batches.
-            tolfun=0, tolfunhist=0, tolfunrel=0, tolstagnation=0, tolflatfitness=float('inf'),
-            verbose=-9, verb_log=0, verb_disp=0))
+        self._cma_class = cma.CMAEvolutionStrategy
+        self.es = self._new_cma(self.initial)
         self.al = QuietAugmentedLagrangian(problem.dimension)
         self.al.set_algorithm(self.settings['al_algorithm'])
         self.pending = self.designs = None
         self.initialized = False
+        self._warm_started = self._has_asked = False
         self.generation = 1
         self.attempts = self.valid_observations = self.al_updates = 0
         self.constant_objective_initializations = 0
@@ -106,6 +101,16 @@ class AugmentedLagrangianCMAESSampler(Sampler):
         self._initialization_data = []
         self._coefficient_initialization_started = False
         self._cma_stop = {}
+
+    def _new_cma(self, center):
+        normalized = (self.np.asarray(center)-self.lower)/self.span
+        return self._cma_class(normalized.tolist(), self.settings['sigma_normalized'], dict(
+            bounds=[0, 1], popsize=self.settings['population'], CMA_diagonal=self.settings['diagonal'],
+            CMA_mirrors=0, randn=self.rng.randn, seed=float('nan'),
+            # The AL fitness changes between generations. Absolute fitness and
+            # flat-fitness stopping are inappropriate, including failed batches.
+            tolfun=0, tolfunhist=0, tolfunrel=0, tolstagnation=0, tolflatfitness=float('inf'),
+            verbose=-9, verb_log=0, verb_disp=0))
 
     def _parse(self, result):
         if not isinstance(result, dict):
@@ -142,10 +147,46 @@ class AugmentedLagrangianCMAESSampler(Sampler):
         if self.initialized or list(x) != self.initial:
             raise ValueError('Initialize AL-CMA-ES once with its declared baseline')
         observation = self._parse(result)
+        self._baseline_observation = observation
         self._record(self.initial, observation)
         if observation is not None:
             self._initialization_data.append(observation)
         self.initialized = True
+
+    def warm_start(self, designs, results):
+        """Calibrate AL and center CMA using only the evaluated shared prefix."""
+        if not self.initialized or self._warm_started or self._has_asked or self.pending is not None:
+            raise RuntimeError('Warm-start AL-CMA-ES once after its baseline and before ask')
+        if len(designs) != len(results):
+            raise ValueError('Warm-start designs and results must have matching lengths')
+        points = [list(self.problem.validate_design(x)) for x in designs]
+        parsed = [self._parse(result) for result in results]
+        observations = [(self.initial, self._baseline_observation), *zip(points, parsed)]
+        valid = [(point, observation) for point, observation in observations if observation is not None]
+        def rank(item):
+            value, residuals = item[1]
+            violation = sum(max(g-FEASIBILITY_TOLERANCE, 0.) for g in residuals)
+            return violation > 0., violation, value
+        center = min(valid, key=rank)[0] if valid else self.initial
+        # Rebuilding at the selected center performs no CMA update. Preserve
+        # the private stream even if a future native constructor consumes RNG.
+        rng_state = self.rng.get_state()
+        try:
+            strategy = self._new_cma(center)
+        finally:
+            self.rng.set_state(rng_state)
+        initialization = self._initialization_data+[item for item in parsed if item is not None]
+        if len(initialization) >= 2:
+            self.al.set_coefficients([item[0] for item in initialization], [item[1] for item in initialization])
+            self._initialize_constant_objective(initialization)
+            self._coefficient_initialization_started = True
+            self._initialization_data = []
+        else:
+            self._initialization_data = initialization
+        for point, observation in zip(points, parsed):
+            self._record(point, observation)
+        self.es = strategy
+        self._warm_started = True
 
     @property
     def diagnostics(self):
@@ -164,6 +205,7 @@ class AugmentedLagrangianCMAESSampler(Sampler):
     def ask(self):
         if not self.initialized or self.pending is not None:
             raise RuntimeError('Initialize AL-CMA-ES and tell the complete pending batch before ask')
+        self._has_asked = True
         stopped = self.es.stop()
         if stopped:
             self.stop_reason = 'cma_termination'
