@@ -1,0 +1,202 @@
+"""Exercise the Linux campaign launcher with fake tools; never run CFD."""
+
+import json
+import os
+from pathlib import Path
+import shlex
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+
+class P003ConstrainedLauncherTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.script = Path(__file__).resolve().parents[1] / 'scripts/p003_constrained_local.sh'
+        self.venv, self.foam, self.mpi, self.bin = [self.root / name for name in ('venv', 'foam', 'mpi', 'bin')]
+        self.records, self.runs = self.root / 'records', self.root / 'runs with spaces'
+        for directory in (self.venv / 'bin', self.foam / 'bin', self.mpi, self.bin, self.records):
+            directory.mkdir(parents=True)
+        (self.venv / 'bin/activate').write_text(
+            'export PATH="$FLOWFIELD_VENV/bin:$FLOWFIELD_TEST_BIN:/usr/bin:/bin"\n')
+        self.bashrc = self.foam / 'bashrc'
+        self.bashrc.write_text('''[[ $# == 0 ]] || return 21
+[[ $- != *e* && $- != *u* ]] || return 22
+[[ $PATH == "$FLOWFIELD_TEST_MPI:$FLOWFIELD_VENV/bin:"* ]] || return 23
+export WM_PROJECT_VERSION="${FLOWFIELD_TEST_VERSION:-v2312}"
+export PATH="$FLOWFIELD_TEST_FOAM/bin:$PATH"
+''')
+        self.executable(self.venv / 'bin/python', '''cat >/dev/null
+[[ ${FLOWFIELD_TEST_CORE_EXIT:-0} == 0 ]] || exit "$FLOWFIELD_TEST_CORE_EXIT"
+printf '2 4 6 8 10\\n'
+''')
+        self.executable(self.foam / 'bin/wmake', 'exit 0')
+        self.executable(self.foam / 'bin/checkMesh', 'exit "${FLOWFIELD_TEST_CHECK_EXIT:-0}"')
+        self.executable(self.bin / 'taskset', '''[[ $1 == -c ]] || exit 24
+export FLOWFIELD_TEST_PINNED_CPU="$2"
+shift 2
+exec "$@"
+''')
+        self.python_executable(self.venv / 'bin/flowfield-benchmark', '''
+import json, os, sys
+from pathlib import Path
+args = sys.argv[1:]
+assert os.environ.get('WM_PROJECT_VERSION') in ('2312', 'v2312')
+records = Path(os.environ['FLOWFIELD_TEST_RECORDS'])
+dry = '--dry-run' in args
+method = args[args.index('--optimizers')+1]
+payload = dict(args=args, cpu=os.environ.get('FLOWFIELD_TEST_PINNED_CPU'),
+               threads={k:os.environ.get(k) for k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS')})
+if dry:
+    with (records/'plans.jsonl').open('a') as f:
+        f.write(json.dumps(payload)+'\\n')
+    print(json.dumps(dict(run_count=5, maximum_attempts=500)))
+    sys.exit(int(os.environ.get('FLOWFIELD_TEST_PLAN_EXIT', '0')))
+assert (records/'smoke.json').is_file(), 'optimizer started before baseline check'
+assert int(os.environ.get('FLOWFIELD_TEST_SMOKE_EXIT', '0')) == 0
+(records/(method+'.json')).write_text(json.dumps(payload))
+print(method+' launched')
+''')
+        self.python_executable(self.venv / 'bin/flowfield-p003', '''
+import json, os, sys
+from pathlib import Path
+args = sys.argv[1:]
+assert os.environ.get('WM_PROJECT_VERSION') in ('2312', 'v2312')
+records = Path(os.environ['FLOWFIELD_TEST_RECORDS'])
+(records/'smoke.json').write_text(json.dumps(args))
+output = Path(args[args.index('--output')+1])
+output.mkdir(parents=True)
+code = int(os.environ.get('FLOWFIELD_TEST_SMOKE_EXIT', '0'))
+(output/'smoke.json').write_text(json.dumps(dict(status='passed' if code == 0 else 'failed')))
+print('synthetic baseline '+('passed' if code == 0 else 'failed'))
+sys.exit(code)
+''')
+        self.env = dict(os.environ, FLOWFIELD_VENV=str(self.venv),
+            FLOWFIELD_OPENFOAM_BASHRC=str(self.bashrc), FLOWFIELD_MPI_MODULE='test/mpi',
+            FLOWFIELD_RUNS_DIR=str(self.runs), FLOWFIELD_TEST_BIN=str(self.bin),
+            FLOWFIELD_TEST_MPI=str(self.mpi), FLOWFIELD_TEST_FOAM=str(self.foam),
+            FLOWFIELD_TEST_RECORDS=str(self.records), PATH='/usr/bin:/bin')
+
+    def executable(self, path, body):
+        path.write_text('#!/bin/bash\n'+body+'\n')
+        path.chmod(0o755)
+
+    def python_executable(self, path, code):
+        self.executable(path, f'exec {shlex.quote(sys.executable)} -c {shlex.quote(code)} "$@"')
+
+    def launch(self, *args, **env):
+        # An already defined module command is inherited, like an HPC login shell.
+        setup = '''module() {
+    [[ "$2" == test/mpi ]] || return 25
+    if [[ "$1" == load ]]; then export PATH="$FLOWFIELD_TEST_MPI:$PATH"; fi
+}
+export -f module
+exec bash "$@"
+'''
+        return subprocess.run(['bash', '-c', setup, 'bash', str(self.script), *args],
+            env=dict(self.env, **env), capture_output=True, text=True, timeout=15)
+
+    def assert_no_evaluations(self):
+        self.assertFalse((self.records / 'smoke.json').exists())
+        for method in ('alcmaes', 'sres', 'furbo', 'scbo', 'qnei'):
+            self.assertFalse((self.records / (method+'.json')).exists())
+
+    def test_help_and_sourcing_do_not_run_setup_or_close_parent(self):
+        result = self.launch('--help', FLOWFIELD_OPENFOAM_BASHRC='/missing/openfoam/bashrc')
+        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+        self.assertIn('--check-only', result.stdout)
+        parent = subprocess.run(['bash', '-euc',
+            'source "$1"; printf "PARENT_SURVIVED\\n"', 'bash', str(self.script)],
+            env=self.env, capture_output=True, text=True, timeout=5)
+        self.assertEqual(parent.returncode, 0, parent.stdout+parent.stderr)
+        self.assertIn('Run with bash', parent.stdout+parent.stderr)
+        self.assertIn('PARENT_SURVIVED', parent.stdout)
+        self.assert_no_evaluations()
+
+    def test_missing_openfoam_stops_child_and_keeps_parent_open(self):
+        parent = subprocess.run(['bash', '-euc',
+            'if bash "$1"; then exit 31; else printf "PARENT_SURVIVED\\n"; fi',
+            'bash', str(self.script)],
+            env=dict(self.env, FLOWFIELD_OPENFOAM_BASHRC='/missing/openfoam/bashrc'),
+            capture_output=True, text=True, timeout=5)
+        self.assertEqual(parent.returncode, 0, parent.stdout+parent.stderr)
+        self.assertIn('/missing/openfoam/bashrc', parent.stdout+parent.stderr)
+        self.assertIn('PARENT_SURVIVED', parent.stdout)
+        self.assert_no_evaluations()
+        self.assertFalse(self.runs.exists())
+
+    def test_check_only_validates_environment_and_plan_without_cfd(self):
+        result = self.launch('--check-only')
+        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+        self.assertTrue((self.records / 'plans.jsonl').exists())
+        self.assert_no_evaluations()
+        self.assertFalse(self.runs.exists())
+
+    def test_bad_runtime_core_selection_or_plan_stops_before_cfd(self):
+        for options in ({'FLOWFIELD_TEST_VERSION': 'v2406'},
+                        {'FLOWFIELD_TEST_CHECK_EXIT': '127'},
+                        {'FLOWFIELD_TEST_CORE_EXIT': '1'},
+                        {'FLOWFIELD_TEST_PLAN_EXIT': '2'}):
+            with self.subTest(options=options):
+                result = self.launch(**options)
+                self.assertNotEqual(result.returncode, 0, result.stdout+result.stderr)
+                self.assert_no_evaluations()
+
+    def test_missing_wmake_stops_before_any_evaluation(self):
+        (self.foam / 'bin/wmake').unlink()
+        result = self.launch()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('wmake', result.stdout+result.stderr)
+        self.assert_no_evaluations()
+
+    def test_failed_baseline_never_launches_optimizers(self):
+        result = self.launch(FLOWFIELD_TEST_SMOKE_EXIT='9')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue((self.records / 'smoke.json').exists())
+        for method in ('alcmaes', 'sres', 'furbo', 'scbo', 'qnei'):
+            self.assertFalse((self.records / (method+'.json')).exists())
+
+    def test_success_launches_five_separate_pinned_jobs_with_exact_budget(self):
+        result = self.launch()
+        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+        methods = ('alcmaes', 'sres', 'furbo', 'scbo', 'qnei')
+        deadline = time.monotonic()+5
+        while not all((self.records / (method+'.json')).is_file() for method in methods):
+            if time.monotonic() >= deadline:
+                self.fail('Background fake jobs did not all start: '+result.stdout+result.stderr)
+            time.sleep(.02)
+        folders = list(self.runs.iterdir())
+        self.assertEqual(len(folders), 1)
+        campaign = folders[0]
+        cpus = set()
+        for method in methods:
+            payload = json.loads((self.records / (method+'.json')).read_text())
+            args = payload['args']
+            cpus.add(payload['cpu'])
+            self.assertEqual(payload['threads'], dict(OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1'))
+            for flag, value in (('--problem', 'P003'), ('--budget', '100'), ('--initialization', 'p003-local'),
+                                ('--initialization-points', '10'), ('--initialization-radius', '0.003'),
+                                ('--initialization-offset', '0.001'), ('--backend', 'native'),
+                                ('--failure-penalty', '1000000'), ('--cbo-initial-points', '10')):
+                self.assertEqual(args[args.index(flag)+1], value, (method, flag))
+            self.assertEqual(args[args.index('--seeds')+1:args.index('--seeds')+6], ['42', '43', '44', '45', '46'])
+            self.assertEqual(Path(args[args.index('--output')+1]), campaign/method)
+            self.assertNotIn('--dimension', args)
+            if method in ('alcmaes', 'sres'):
+                self.assertEqual(args[args.index('--population')+1], '4')
+                self.assertEqual(args[args.index('--sigma')+1], '0.1')
+            else:
+                self.assertNotIn('--population', args)
+                self.assertNotIn('--sigma', args)
+            self.assertTrue((campaign/(method+'.log')).exists())
+            self.assertGreater(int((campaign/(method+'.pid')).read_text()), 0)
+        self.assertEqual(cpus, {'2', '4', '6', '8', '10'})
+        self.assertTrue((campaign/'cpu-map.tsv').is_file())
+
+
+if __name__ == '__main__':
+    unittest.main()

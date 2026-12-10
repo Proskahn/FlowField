@@ -1040,6 +1040,49 @@ CFD, using fresh output directories. Local initialization does not change the
 failure policy: without an explicit `--failure-penalty`, a failed solve stops
 the run.
 
+For the complete native Linux campaign on five separate physical cores, use
+the repository launcher from a checkout containing the initialization code:
+
+```bash
+bash scripts/p003_constrained_local.sh --check-only || printf 'Setup failed; see the error above.\n'
+bash scripts/p003_constrained_local.sh || printf 'Launcher stopped; see the error above.\n'
+```
+
+Run the file with `bash`; do not source it or paste its contents into an
+interactive shell. Setup failures stop the child launcher. The `|| printf`
+guards also keep the calling terminal open if earlier pasted commands enabled
+`set -e` in that terminal. The launcher loads the Python environment, MPI when
+available, and OpenCFD OpenFOAM v2312, then checks the executables and all five experiment
+plans. `--check-only` stops there without creating result directories, running
+CFD or launching jobs.
+
+A normal launch first runs one baseline CFD smoke check outside the optimizer
+budgets. If it passes, five `nohup` jobs start, pinned to five distinct physical
+cores selected from the process's allowed CPUs. Each job runs seeds 42–46
+sequentially with budget 100 per seed and the shared 10-point initialization.
+The campaign uses the default 2,145-variable P003 mesh and mapping, without
+`--dimension`; ES population 4 and sigma 0.1; BO batch size 4, candidate count
+2048 and MC sample count 128; native timeout 1800 seconds; and IOH logging.
+The explicit failure penalty of 1000000 permits subsequent individual CFD
+failures to consume budget and continue. CPU affinity separates the five jobs
+but does not reserve those CPUs from unrelated processes.
+
+Each launch creates a new directory under `runs/p003/2145d`, containing the
+baseline check, per-optimizer logs and PID files, and `cpu-map.tsv`. Optimizer
+results retain the layout `<campaign>/<optimizer>/P003/<optimizer>/seed-42`.
+The launcher prints the campaign path and a command for following its logs.
+
+Optional environment overrides are `FLOWFIELD_VENV` (default project `.venv`),
+`FLOWFIELD_OPENFOAM_BASHRC` (default
+`$HOME/OpenFOAM/OpenFOAM-v2312/etc/bashrc`), `FLOWFIELD_MPI_MODULE` (default
+`mpi/openmpi-x86_64`), and `FLOWFIELD_RUNS_DIR` (default project
+`runs/p003/2145d`). For example:
+
+```bash
+FLOWFIELD_OPENFOAM_BASHRC=/usr/lib/openfoam/openfoam2312/etc/bashrc \
+  bash scripts/p003_constrained_local.sh --check-only || printf 'Setup failed; see the error above.\n'
+```
+
 ### FuRBO: feasibility-driven trust regions
 
 Select `--optimizer furbo` to use FuRBO alongside SCBO and qnei. BoTorch provides
