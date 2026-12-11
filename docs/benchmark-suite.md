@@ -136,22 +136,50 @@ Install the numerical dependencies in the checkout's virtual environment:
 
 The Linux/native launcher below runs five optimizer workers in parallel, each
 pinned to a distinct physical core allowed by the session's CPU affinity.
-Each worker evaluates P007 and P012, with seeds 42–46 sequentially. Every run
+P007 completes first, then P012 starts; each worker evaluates seeds 42–46
+sequentially. Results go to separate `runs/p007/` and `runs/p012/` folders. Every run
 gets 200 evaluation attempts, including its baseline and failed attempts:
 50 runs and at most 10,000 attempts overall. It uses the default coarse meshes,
 P007 scheme 4 (128 controls) and P012 SC scheme 3 (400 controls). P012 remains
 a provisional reconstruction; optimization on its default mesh is a screening
 study. Each campaign uses a fresh directory and preserves earlier results.
 
+To stop an older combined campaign before using separate folders, run the
+Linux helper with its exact output path (without the `.pid` or `.log` suffix):
+
 ```bash
-mkdir -p runs
-flowfield_campaign="runs/p007-p012-constrained-$(date +%Y%m%d-%H%M%S)-$$"
-nohup bash scripts/p007_p012_constrained.sh --parallel \
-  --budget 200 --seeds 42 43 44 45 46 --backend native \
-  --timeout 14400 --failure-penalty 1000000 \
-  --output "$flowfield_campaign" > "${flowfield_campaign}.log" 2>&1 < /dev/null &
-echo $! > "${flowfield_campaign}.pid"
-tail -n 30 -f "${flowfield_campaign}.log"
+.venv/bin/python scripts/stop_p007_p012_campaign.py "$flowfield_campaign"
+```
+
+Here `flowfield_campaign` is the output path from the previous combined launch.
+The helper verifies process identities, stops the launcher and its native
+optimizer/CFD descendants, and retains existing result files. It does not
+signal the terminal's process group or unrelated campaigns.
+
+```bash
+cd ~/FlowField
+mkdir -p runs/p007 runs/p012
+flowfield_tag="constrained-$(date +%Y%m%d-%H%M%S)-$$"
+flowfield_launch="runs/separate-p007-p012-${flowfield_tag}"
+nohup bash -c '
+  tag=$1
+  failed=0
+  for problem in P007 P012; do
+    lower=$(printf "%s" "$problem" | tr "[:upper:]" "[:lower:]")
+    output="runs/$lower/$tag"
+    echo "$(date -Is) START $problem output=$output"
+    bash scripts/p007_p012_constrained.sh --parallel --problems "$problem" \
+      --budget 200 --seeds 42 43 44 45 46 --backend native \
+      --timeout 14400 --failure-penalty 1000000 --output "$output" \
+      > "$output.log" 2>&1
+    code=$?
+    echo "$(date -Is) END $problem exit=$code"
+    if [ "$code" -ne 0 ]; then failed=1; fi
+  done
+  exit "$failed"
+' _ "$flowfield_tag" > "$flowfield_launch.log" 2>&1 < /dev/null &
+echo $! > "$flowfield_launch.pid"
+tail -n 30 -f "$flowfield_launch.log"
 ```
 
 The launcher checks dependencies, constraints, OpenFOAM and CPU availability
@@ -160,8 +188,9 @@ Set `FLOWFIELD_OPENFOAM_BASHRC` if OpenCFD v2312 is installed outside
 `$HOME/OpenFOAM/OpenFOAM-v2312/etc/bashrc`. Omit `--parallel` for sequential
 execution, which also supports `--backend docker`. Use `--problems P012`
 and `--config benchmarks/P012/dc-config.json` for a separate DC campaign.
-Per-optimizer `campaign.log` and `campaign.pid` files sit under the campaign
-directory; each problem/seed also gets its own log. A failed baseline stops
+Per-optimizer `campaign.log` and `campaign.pid` files sit under each problem's
+campaign directory; each seed also gets its own log. Both problem campaigns
+use the same five allowed physical cores at different times. A failed baseline stops
 that optimization run before further proposals. The parallel worker continues
 with the next seed and reports an overall failure status if any run failed.
 The explicit failure penalty allows later failed CFD attempts to count toward
