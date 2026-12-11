@@ -1083,6 +1083,59 @@ FLOWFIELD_OPENFOAM_BASHRC=/usr/lib/openfoam/openfoam2312/etc/bashrc \
   bash scripts/p003_constrained_local.sh --check-only || printf 'Setup failed; see the error above.\n'
 ```
 
+To rerun only SRES and SCBO with smaller search scales, select the explicit
+`--tuned-sres-scbo` profile. The default five-optimizer campaign remains
+unchanged. This profile retains the same shared initialization, seeds 42–46,
+100-attempt budget, failure policy, CFD settings, and output layout, and sets:
+
+| Optimizer | Tuned controls |
+| --- | --- |
+| SRES | `--population 4 --sigma 0.003` |
+| SCBO | `--scbo-length-initial 0.02 --scbo-length-min 0.0001 --scbo-length-max 0.08 --scbo-failure-tolerance 3` |
+
+The four `--scbo-*` switches are also available directly in `flowfield optimize`
+and `flowfield benchmark`. They apply only to SCBO. Omitting them retains its
+native trust-region controls; changing `--sigma` does not tune SCBO.
+
+SCBO contracts after three unsuccessful complete batches instead of the native
+dimension-dependent threshold of 537 batches at 2,145 variables and batch size
+four. Its minimum length permits seven consecutive contractions within this
+budget (`0.02 / 2**7 = 0.00015625`) without immediately triggering a restart.
+The maximum length bounds any later expansion at 0.08. The success tolerance
+and native restart behavior remain unchanged. These controls are experiment
+settings saved in manifests and checked during resume; they do not repair
+candidates or change P003's constraints. Use new output folders for tuned runs.
+
+The tuned profile requires two allowed physical cores. Set `FLOWFIELD_CPUS`
+to choose their CPU IDs explicitly, for example to avoid the cores used by an
+earlier campaign. The launcher checks CPU affinity and rejects sibling threads
+on the same physical core. It does not check whether unrelated jobs use those
+cores. Without the override it selects the first two allowed physical cores.
+
+```bash
+FLOWFIELD_CPUS="5 6" bash scripts/p003_constrained_local.sh \
+  --tuned-sres-scbo --check-only || printf 'Setup failed; see the error above.\n'
+```
+
+To keep the baseline check and both optimizer jobs alive after disconnecting,
+run the launcher itself with `nohup`. The launcher starts a separate `nohup`
+process for each optimizer after the baseline check passes:
+
+```bash
+if mkdir -p runs/p003/2145d/launch-logs; then
+  launch_log="runs/p003/2145d/launch-logs/tuned-$(date +%Y%m%d-%H%M%S)-$$.log"
+  nohup env FLOWFIELD_CPUS="5 6" bash scripts/p003_constrained_local.sh \
+    --tuned-sres-scbo > "$launch_log" 2>&1 < /dev/null &
+  printf 'Launcher PID: %s\nLauncher log: %s\n' "$!" "$launch_log"
+fi
+```
+
+Change `5 6` to the two CPU IDs you intend to use. The launcher log prints the
+fresh `constrained-local-tuned-...` result directory, which contains `sres.log`,
+`scbo.log`, their PID files, `cpu-map.tsv`, and the baseline check. Seed results
+are `<campaign>/sres/P003/sres/seed-42` and
+`<campaign>/scbo/P003/scbo/seed-42`, with the same layout for seeds 43–46.
+
 ### FuRBO: feasibility-driven trust regions
 
 Select `--optimizer furbo` to use FuRBO alongside SCBO and qnei. BoTorch provides

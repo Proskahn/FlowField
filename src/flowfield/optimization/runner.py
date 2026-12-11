@@ -25,7 +25,7 @@ from .pso import pso_settings
 from .de import de_settings
 from .repair import evaluation_repair_settings
 from .mobo import MOBO_METHODS, mobo_settings
-from .constrained import CONSTRAINED_METHODS, constrained_settings
+from .constrained import CONSTRAINED_METHODS, constrained_settings, validate_scbo_options
 from .constrained_evolution import CONSTRAINED_EVOLUTION_METHODS, constrained_evolution_settings
 from .initialization import initialization_settings, initial_designs, with_initialization_settings
 from .replay import verify
@@ -133,6 +133,8 @@ def _proposals(problem, x0, method, population, sigma, seed, state, *,
                turbo_initial_points=5, turbo_candidates=512,
                mobo_mc_samples=128, mobo_reference_point=None,
                cbo_initial_points=10, cbo_candidates=2048, cbo_batch_size=4, cbo_mc_samples=128,
+               scbo_length_initial=None, scbo_length_min=None, scbo_length_max=None,
+               scbo_failure_tolerance=None,
                initialization='native', initialization_points=10,
                initialization_radius=.003, initialization_offset=.001):
     """Bridge serial, budgeted evaluations to batch ask/tell algorithms."""
@@ -145,6 +147,9 @@ def _proposals(problem, x0, method, population, sigma, seed, state, *,
     if method in CONSTRAINED_METHODS:
         extra = dict(cbo_initial_points=cbo_initial_points, cbo_candidates=cbo_candidates,
                      cbo_batch_size=cbo_batch_size, cbo_mc_samples=cbo_mc_samples)
+    extra.update(validate_scbo_options(method, scbo_length_initial=scbo_length_initial,
+        scbo_length_min=scbo_length_min, scbo_length_max=scbo_length_max,
+        scbo_failure_tolerance=scbo_failure_tolerance))
     sampler = create_sampler(method, problem, seed=seed, initial=x0,
                              population=population, sigma=sigma, **extra)
     shared = initialization_settings(problem, method, initialization=initialization,
@@ -233,6 +238,10 @@ def optimize(problem, *, output, resume=False, extend_budget=None, _verified_rep
     _validate_options(options.get('budget',20),options.get('seed',42),options.get('population',4),
                       options.get('sigma',.1),options.get('failure_penalty'),options.get('max_seconds'))
     method = _method(problem,options.get('method','auto'))
+    scbo_options = validate_scbo_options(method,
+        scbo_length_initial=options.get('scbo_length_initial'),
+        scbo_length_min=options.get('scbo_length_min'), scbo_length_max=options.get('scbo_length_max'),
+        scbo_failure_tolerance=options.get('scbo_failure_tolerance'))
     if resume and 'regime' not in options and (Path(output)/'experiment.json').is_file():
         saved = json.loads((Path(output)/'experiment.json').read_text())
         if saved.get('strict_multi_objective'):
@@ -245,7 +254,7 @@ def optimize(problem, *, output, resume=False, extend_budget=None, _verified_rep
                       options.get('mobo_mc_samples',128),options.get('mobo_reference_point'))
     if method in CONSTRAINED_METHODS:
         constrained_settings(method, options.get('cbo_initial_points',10), options.get('cbo_candidates',2048),
-                             options.get('cbo_batch_size',4), options.get('cbo_mc_samples',128))
+                             options.get('cbo_batch_size',4), options.get('cbo_mc_samples',128), **scbo_options)
     if method in CONSTRAINED_EVOLUTION_METHODS:
         constrained_evolution_settings(method, problem, options.get('population',4), options.get('sigma',.1))
     initialization_settings(problem, method,
@@ -275,9 +284,14 @@ def _experiment(problem, x0, method, *, budget, seed, population, sigma, with_io
                 failure_penalty, max_seconds, bo_initial_points, bo_candidates,
                 turbo_initial_points, turbo_candidates, mobo_mc_samples=128, mobo_reference_point=None,
                 regime=None, cbo_initial_points=10, cbo_candidates=2048, cbo_batch_size=4, cbo_mc_samples=128,
+                scbo_length_initial=None, scbo_length_min=None, scbo_length_max=None,
+                scbo_failure_tolerance=None,
                 initialization='native', initialization_points=10,
                 initialization_radius=.003, initialization_offset=.001):
     """Build the same manifest for read-only validation and actual execution."""
+    scbo_options = validate_scbo_options(method, scbo_length_initial=scbo_length_initial,
+        scbo_length_min=scbo_length_min, scbo_length_max=scbo_length_max,
+        scbo_failure_tolerance=scbo_failure_tolerance)
     diagonal = method in ('cmaes', 'lqcmaes', 'alcmaes') and problem.dimension > 100
     algorithm = optimizer_label(method, problem)
     config = getattr(problem,'config',None)
@@ -323,7 +337,7 @@ def _experiment(problem, x0, method, *, budget, seed, population, sigma, with_io
         experiment['objective_source'] = 'at least two named raw objectives, all minimized; no scalar fallback'
     if method in CONSTRAINED_METHODS:
         experiment['optimizer_settings'] = constrained_settings(
-            method, cbo_initial_points, cbo_candidates, cbo_batch_size, cbo_mc_samples)
+            method, cbo_initial_points, cbo_candidates, cbo_batch_size, cbo_mc_samples, **scbo_options)
     if method in CONSTRAINED_EVOLUTION_METHODS:
         experiment['optimizer_settings'] = constrained_evolution_settings(method, problem, population, sigma)
     if method in (*CONSTRAINED_METHODS, *CONSTRAINED_EVOLUTION_METHODS) or getattr(problem, 'requires_constraint_handling', False):
@@ -367,9 +381,14 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
               _verified_replay=None, _resources=None, replay_progress=None,
               mobo_mc_samples=128, mobo_reference_point=None, regime=None,
               cbo_initial_points=10, cbo_candidates=2048, cbo_batch_size=4, cbo_mc_samples=128,
+              scbo_length_initial=None, scbo_length_min=None, scbo_length_max=None,
+              scbo_failure_tolerance=None,
               initialization='native', initialization_points=10,
               initialization_radius=.003, initialization_offset=.001):
     method = _method(problem,method)
+    scbo_options = validate_scbo_options(method, scbo_length_initial=scbo_length_initial,
+        scbo_length_min=scbo_length_min, scbo_length_max=scbo_length_max,
+        scbo_failure_tolerance=scbo_failure_tolerance)
     x0 = _initial(problem) if initial is None else list(initial)
     problem.decode(x0)
     if problem.name == 'P004' and getattr(problem,'dataset',None) is None and getattr(problem,'model',None) is None:
@@ -405,6 +424,7 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
         mobo_mc_samples=mobo_mc_samples, mobo_reference_point=mobo_reference_point, regime=regime,
         cbo_initial_points=cbo_initial_points, cbo_candidates=cbo_candidates,
         cbo_batch_size=cbo_batch_size, cbo_mc_samples=cbo_mc_samples,
+        **scbo_options,
         initialization=initialization, initialization_points=initialization_points,
         initialization_radius=initialization_radius, initialization_offset=initialization_offset)
     algorithm = experiment['algorithm']
@@ -423,6 +443,7 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
                 mobo_mc_samples=mobo_mc_samples, mobo_reference_point=mobo_reference_point,
                 cbo_initial_points=cbo_initial_points, cbo_candidates=cbo_candidates,
                 cbo_batch_size=cbo_batch_size, cbo_mc_samples=cbo_mc_samples,
+                **scbo_options,
                 initialization=initialization, initialization_points=initialization_points,
                 initialization_radius=initialization_radius, initialization_offset=initialization_offset)
         else:
@@ -516,6 +537,7 @@ def _optimize(problem, *, budget=20, seed=42, output, method='auto', population=
                                mobo_mc_samples=mobo_mc_samples, mobo_reference_point=mobo_reference_point,
                                cbo_initial_points=cbo_initial_points, cbo_candidates=cbo_candidates,
                                cbo_batch_size=cbo_batch_size, cbo_mc_samples=cbo_mc_samples,
+                               **scbo_options,
                                initialization=initialization, initialization_points=initialization_points,
                                initialization_radius=initialization_radius, initialization_offset=initialization_offset)
         proposal_state = summary

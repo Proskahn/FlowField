@@ -15,13 +15,18 @@ CONSTRAINED_METHODS = ('scbo', 'qnei', 'furbo')
 FEASIBILITY_TOLERANCE = 1e-12
 
 __all__ = ['CONSTRAINED_METHODS', 'FEASIBILITY_TOLERANCE', 'constrained_settings',
+           'validate_scbo_options',
            'dependencies', 'best_index', 'ConstrainedBayesianSampler',
            'SCBOState', 'SCBOSampler', 'QNoisyConstrainedEISampler']
 
 
 def constrained_settings(method, initial_points=10, candidates=2048,
-                         batch_size=4, mc_samples=128):
+                         batch_size=4, mc_samples=128, *, scbo_length_initial=None,
+                         scbo_length_min=None, scbo_length_max=None, scbo_failure_tolerance=None):
     """Dispatch to algorithm-owned settings without importing optional libraries."""
+    scbo_options = validate_scbo_options(method, scbo_length_initial=scbo_length_initial,
+        scbo_length_min=scbo_length_min, scbo_length_max=scbo_length_max,
+        scbo_failure_tolerance=scbo_failure_tolerance)
     if method == 'scbo':
         from .scbo.settings import scbo_settings as settings
     elif method == 'qnei':
@@ -31,7 +36,29 @@ def constrained_settings(method, initial_points=10, candidates=2048,
         return furbo_settings(initial_points, candidates, batch_size, mc_samples)
     else:
         raise ValueError('Unknown constrained Bayesian optimizer')
-    return settings(initial_points, candidates, batch_size, mc_samples)
+    return settings(initial_points, candidates, batch_size, mc_samples, **scbo_options)
+
+
+def validate_scbo_options(method, *, scbo_length_initial=None, scbo_length_min=None,
+                          scbo_length_max=None, scbo_failure_tolerance=None):
+    """Validate opt-in SCBO controls without changing native option manifests."""
+    options = dict(scbo_length_initial=scbo_length_initial, scbo_length_min=scbo_length_min,
+                   scbo_length_max=scbo_length_max, scbo_failure_tolerance=scbo_failure_tolerance)
+    supplied = {key: value for key, value in options.items() if value is not None}
+    if method != 'scbo':
+        if supplied:
+            raise ValueError('SCBO trust-region controls require optimizer="scbo"')
+        return supplied
+    defaults = dict(scbo_length_initial=.8, scbo_length_min=2.**-7, scbo_length_max=1.6)
+    lengths = {key: supplied.get(key, value) for key, value in defaults.items()}
+    if any(not _finite(value) or value <= 0 for value in lengths.values()):
+        raise ValueError('SCBO trust-region lengths must be positive finite numbers')
+    if not lengths['scbo_length_min'] <= lengths['scbo_length_initial'] <= lengths['scbo_length_max']:
+        raise ValueError('SCBO lengths must satisfy length_min <= length_initial <= length_max')
+    if scbo_failure_tolerance is not None and (
+            type(scbo_failure_tolerance) is not int or scbo_failure_tolerance < 1):
+        raise ValueError('scbo_failure_tolerance must be a positive integer or None')
+    return supplied
 
 
 def _common_constrained_settings(initial_points=10, candidates=2048,
@@ -112,9 +139,12 @@ class ConstrainedBayesianSampler(Sampler):
 
     def __init__(self, problem, *, seed, initial, population=4, sigma=.1,
                  cbo_initial_points=10, cbo_candidates=2048,
-                 cbo_batch_size=4, cbo_mc_samples=128):
+                 cbo_batch_size=4, cbo_mc_samples=128, scbo_length_initial=None,
+                 scbo_length_min=None, scbo_length_max=None, scbo_failure_tolerance=None):
         self.settings = constrained_settings(self.method, cbo_initial_points, cbo_candidates,
-                                             cbo_batch_size, cbo_mc_samples)
+            cbo_batch_size, cbo_mc_samples, scbo_length_initial=scbo_length_initial,
+            scbo_length_min=scbo_length_min, scbo_length_max=scbo_length_max,
+            scbo_failure_tolerance=scbo_failure_tolerance)
         if getattr(problem, 'variable_type', 'real') != 'real':
             raise ValueError('Constrained BO supports real variables only')
         if type(seed) is not int or not 0 <= seed < 2**32:

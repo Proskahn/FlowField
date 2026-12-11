@@ -3,7 +3,7 @@
 from ..problem import CFDProblem
 from ..registry import create_problem, list_problems, problem_info
 from ..optimization.mobo import MOBO_METHODS, mobo_settings
-from ..optimization.constrained import CONSTRAINED_METHODS, constrained_settings
+from ..optimization.constrained import CONSTRAINED_METHODS, constrained_settings, validate_scbo_options
 from ..optimization.constrained_evolution import CONSTRAINED_EVOLUTION_METHODS, constrained_evolution_settings
 from ..optimization.initialization import initialization_settings, with_initialization_settings
 
@@ -13,6 +13,7 @@ _OPTIMIZER_OPTIONS = {
     'bo_initial_points', 'bo_candidates', 'turbo_initial_points', 'turbo_candidates',
     'mobo_mc_samples', 'mobo_reference_point',
     'cbo_initial_points', 'cbo_candidates', 'cbo_batch_size', 'cbo_mc_samples',
+    'scbo_length_initial', 'scbo_length_min', 'scbo_length_max', 'scbo_failure_tolerance',
     'initialization', 'initialization_points', 'initialization_radius', 'initialization_offset',
 }
 
@@ -59,12 +60,15 @@ def plan_benchmark(*, problems, optimizers, seeds, budget, problem_options=None,
                           options.get('failure_penalty'), options.get('max_seconds'))
         bo_settings(options.get('bo_initial_points', 5), options.get('bo_candidates', 2048))
         turbo_settings(1, options.get('turbo_initial_points', 5), options.get('turbo_candidates', 512))
+        scbo_options = validate_scbo_options(optimizer,
+            scbo_length_initial=options.get('scbo_length_initial'), scbo_length_min=options.get('scbo_length_min'),
+            scbo_length_max=options.get('scbo_length_max'), scbo_failure_tolerance=options.get('scbo_failure_tolerance'))
         if optimizer in MOBO_METHODS:
             mobo_settings(optimizer,options.get('bo_initial_points',5),options.get('bo_candidates',2048),
                           options.get('mobo_mc_samples',128),options.get('mobo_reference_point'))
         if optimizer in CONSTRAINED_METHODS:
             constrained_settings(optimizer, options.get('cbo_initial_points',10), options.get('cbo_candidates',2048),
-                                 options.get('cbo_batch_size',4), options.get('cbo_mc_samples',128))
+                                 options.get('cbo_batch_size',4), options.get('cbo_mc_samples',128), **scbo_options)
     instances = []
     for identifier in problems:
         problem = create_problem(identifier, **problem_options.get(identifier, {}))
@@ -74,6 +78,9 @@ def plan_benchmark(*, problems, optimizers, seeds, budget, problem_options=None,
         for optimizer in optimizers:
             resolve_optimizer(problem, optimizer)
             selected = optimizer_options.get(optimizer, {})
+            scbo_options = validate_scbo_options(optimizer,
+                scbo_length_initial=selected.get('scbo_length_initial'), scbo_length_min=selected.get('scbo_length_min'),
+                scbo_length_max=selected.get('scbo_length_max'), scbo_failure_tolerance=selected.get('scbo_failure_tolerance'))
             initialization = initialization_settings(problem, optimizer,
                 initialization=selected.get('initialization', 'native'),
                 initialization_points=selected.get('initialization_points', 10),
@@ -85,10 +92,11 @@ def plan_benchmark(*, problems, optimizers, seeds, budget, problem_options=None,
                 settings = constrained_evolution_settings(optimizer, problem, selected.get('population',4), selected.get('sigma',.1))
             elif optimizer in CONSTRAINED_METHODS:
                 settings = constrained_settings(optimizer, selected.get('cbo_initial_points',10),
-                    selected.get('cbo_candidates',2048), selected.get('cbo_batch_size',4), selected.get('cbo_mc_samples',128))
+                    selected.get('cbo_candidates',2048), selected.get('cbo_batch_size',4), selected.get('cbo_mc_samples',128),
+                    **scbo_options)
             else:
                 settings = {}
-            if initialization is not None:
+            if initialization is not None or scbo_options:
                 local_optimizer_settings[optimizer] = with_initialization_settings(settings, optimizer, initialization)
         instance = dict(problem=identifier, instance=problem.ioh_name,
                         dimension=problem.dimension,

@@ -9,13 +9,15 @@ fi
 set +e +u
 set -o pipefail
 flowfield_check_only=false
-case "${1:-}" in
+flowfield_tuned=false
+while (( $# )); do
+case "$1" in
     --help|-h)
         cat <<'HELP'
-Usage: bash scripts/p003_constrained_local.sh [--check-only]
+Usage: bash scripts/p003_constrained_local.sh [--tuned-sres-scbo] [--check-only]
 
 Load the project Python environment, optional MPI module, and OpenFOAM v2312.
-Validate the native runtime and five-core launch plan. With --check-only,
+Validate the native runtime and launch plan. With --check-only,
 stop without CFD, files, or background jobs. Otherwise verify one baseline
 CFD case, then launch AL-CMA-ES, SRES, FuRBO, SCBO and qnei with nohup.
 
@@ -24,6 +26,10 @@ shared p003-local initialization (10 points, radius .003, offset .001),
 ES population 4/sigma .1, BO batch 4, failure penalty 1000000, IOH enabled.
 Each optimizer gets a different physical core and runs its seeds sequentially.
 
+With --tuned-sres-scbo, launch only SRES and SCBO on two physical cores:
+  SRES sigma .003; SCBO length initial .02, minimum .0001, maximum .08,
+  failure tolerance 3 complete batches. All other campaign controls are retained.
+
 Optional environment overrides:
   FLOWFIELD_VENV             Python environment (default: project/.venv)
   FLOWFIELD_OPENFOAM_BASHRC   OpenFOAM etc/bashrc
@@ -31,17 +37,24 @@ Optional environment overrides:
   FLOWFIELD_MPI_MODULE       MPI module (default: mpi/openmpi-x86_64)
   FLOWFIELD_RUNS_DIR         Parent for fresh result folders
                             (default: project/runs/p003/2145d)
+  FLOWFIELD_CPUS             Space-separated allowed CPU IDs, one per optimizer
+                            (default: one CPU per physical core, in CPU order)
 HELP
         exit 0 ;;
     --check-only) flowfield_check_only=true ;;
-    '') ;;
+    --tuned-sres-scbo) flowfield_tuned=true ;;
     *) printf 'Unknown argument: %s. Use --help.\n' "$1" >&2; exit 2 ;;
 esac
-if (( $# > 1 )); then
-    printf 'Use no arguments or --check-only.\n' >&2
-    exit 2
-fi
+shift
+done
 set --  # OpenFOAM treats positional arguments as configuration overrides.
+flowfield_methods=(alcmaes sres furbo scbo qnei)
+flowfield_prefix=constrained-local
+if [[ "$flowfield_tuned" == true ]]; then
+    flowfield_methods=(sres scbo)
+    flowfield_prefix=constrained-local-tuned
+fi
+flowfield_core_count=${#flowfield_methods[@]}
 
 flowfield_stage='locating the project'
 trap 'flowfield_code=$?; if (( flowfield_code != 0 )); then printf "Launcher stopped while %s (exit %s).\n" "$flowfield_stage" "$flowfield_code" >&2; fi' EXIT
@@ -98,26 +111,46 @@ set -euo pipefail
 export PYTHONUNBUFFERED=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 export MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 
-flowfield_stage='selecting five allowed physical cores'
-flowfield_cpu_list="$("$flowfield_venv/bin/python" - <<'PY'
+flowfield_stage="selecting $flowfield_core_count allowed physical cores"
+flowfield_cpu_list="$("$flowfield_venv/bin/python" - "$flowfield_core_count" <<'PY'
 import os
 from pathlib import Path
+import sys
 
 if not hasattr(os, 'sched_getaffinity'):
     raise SystemExit('This native CPU-pinned launcher requires Linux.')
+count = int(sys.argv[1])
+allowed = sorted(os.sched_getaffinity(0))
 cores = {}
-for cpu in sorted(os.sched_getaffinity(0)):
+identities = {}
+for cpu in allowed:
     topology = Path(f'/sys/devices/system/cpu/cpu{cpu}/topology')
     key = tuple((topology / name).read_text().strip()
                 for name in ('physical_package_id', 'core_id'))
     cores.setdefault(key, cpu)
-if len(cores) < 5:
-    raise SystemExit(f'Need five allowed physical cores; found {len(cores)}.')
-print(*list(cores.values())[:5])
+    identities[cpu] = key
+override = os.environ.get('FLOWFIELD_CPUS')
+if override is not None:
+    try:
+        selected = [int(value) for value in override.split()]
+    except ValueError:
+        raise SystemExit('FLOWFIELD_CPUS must contain space-separated integer CPU IDs.')
+    if len(selected) != count or len(set(selected)) != count:
+        raise SystemExit(f'FLOWFIELD_CPUS must contain exactly {count} distinct CPU IDs.')
+    if any(cpu not in identities for cpu in selected):
+        raise SystemExit(f'FLOWFIELD_CPUS must use allowed CPUs: {allowed}.')
+    if len({identities[cpu] for cpu in selected}) != count:
+        raise SystemExit('FLOWFIELD_CPUS must select distinct physical cores, not sibling threads.')
+else:
+    if len(cores) < count:
+        raise SystemExit(f'Need {count} allowed physical cores; found {len(cores)}.')
+    selected = list(cores.values())[:count]
+print(*selected)
 PY
 )"
 read -r -a flowfield_cpus <<< "$flowfield_cpu_list"
-[[ ${#flowfield_cpus[@]} == 5 ]] || flowfield_fail 'CPU selection did not return five CPUs.'
+[[ ${#flowfield_cpus[@]} == "$flowfield_core_count" ]] ||
+    flowfield_fail "CPU selection did not return $flowfield_core_count CPUs."
 printf 'OpenFOAM %s; selected CPUs: %s\n' "$WM_PROJECT_VERSION" "$flowfield_cpu_list"
 
 flowfield_common=(
@@ -128,8 +161,15 @@ flowfield_common=(
     --failure-penalty 1000000 --backend native --timeout 1800
 )
 flowfield_stage='validating optimizer arguments'
+flowfield_plan_options=(--population 4 --sigma 0.1)
+flowfield_scbo_options=()
+if [[ "$flowfield_tuned" == true ]]; then
+    flowfield_scbo_options=(--scbo-length-initial 0.02 --scbo-length-min 0.0001
+        --scbo-length-max 0.08 --scbo-failure-tolerance 3)
+    flowfield_plan_options=(--population 4 --sigma 0.003 "${flowfield_scbo_options[@]}")
+fi
 "$flowfield_venv/bin/flowfield-benchmark" "${flowfield_common[@]}" \
-    --optimizers alcmaes sres furbo scbo qnei --population 4 --sigma 0.1 \
+    --optimizers "${flowfield_methods[@]}" "${flowfield_plan_options[@]}" \
     --output "$flowfield_runs/plan-only" --dry-run >/dev/null
 if [[ "$flowfield_check_only" == true ]]; then
     printf 'Setup and launch plan passed. No CFD, result files, or jobs were started.\n'
@@ -138,7 +178,7 @@ fi
 
 flowfield_stage='creating the result directory'
 mkdir -p "$flowfield_runs"
-flowfield_results="$(mktemp -d "$flowfield_runs/constrained-local-$(date +%Y%m%d-%H%M%S)-XXXXXX")"
+flowfield_results="$(mktemp -d "$flowfield_runs/$flowfield_prefix-$(date +%Y%m%d-%H%M%S)-XXXXXX")"
 printf 'Results: %s\n' "$flowfield_results"
 flowfield_stage='verifying the baseline CFD case'
 printf 'Running one baseline CFD check outside optimizer budgets. Log: %s/preflight.log\n' "$flowfield_results"
@@ -163,9 +203,14 @@ flowfield_launch() {
 }
 flowfield_stage='launching optimizer jobs'
 printf 'optimizer\tcpu\tpid\n' > "$flowfield_results/cpu-map.tsv"
-flowfield_launch alcmaes "${flowfield_cpus[0]}" --population 4 --sigma 0.1
-flowfield_launch sres    "${flowfield_cpus[1]}" --population 4 --sigma 0.1
-flowfield_launch furbo   "${flowfield_cpus[2]}"
-flowfield_launch scbo    "${flowfield_cpus[3]}"
-flowfield_launch qnei    "${flowfield_cpus[4]}"
-printf '\nFive jobs launched. Monitor logs:\n  tail -f "%s"/*.log\n' "$flowfield_results"
+if [[ "$flowfield_tuned" == true ]]; then
+    flowfield_launch sres "${flowfield_cpus[0]}" --population 4 --sigma 0.003
+    flowfield_launch scbo "${flowfield_cpus[1]}" "${flowfield_scbo_options[@]}"
+else
+    flowfield_launch alcmaes "${flowfield_cpus[0]}" --population 4 --sigma 0.1
+    flowfield_launch sres    "${flowfield_cpus[1]}" --population 4 --sigma 0.1
+    flowfield_launch furbo   "${flowfield_cpus[2]}"
+    flowfield_launch scbo    "${flowfield_cpus[3]}"
+    flowfield_launch qnei    "${flowfield_cpus[4]}"
+fi
+printf '\n%s jobs launched. Monitor logs:\n  tail -f "%s"/*.log\n' "$flowfield_core_count" "$flowfield_results"

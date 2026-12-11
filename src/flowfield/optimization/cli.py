@@ -21,7 +21,7 @@ from .pso import pso_settings
 from .de import de_settings
 from .repair import evaluation_repair_settings
 from .mobo import MOBO_METHODS, mobo_settings
-from .constrained import CONSTRAINED_METHODS, constrained_settings
+from .constrained import CONSTRAINED_METHODS, constrained_settings, validate_scbo_options
 from .constrained_evolution import CONSTRAINED_EVOLUTION_METHODS, constrained_evolution_settings
 from .initialization import initialization_settings, with_initialization_settings
 from .registry import create_sampler, list_optimizers, optimizer_label, optimizer_revision, resolve_regime
@@ -38,7 +38,14 @@ LONG_COMMAND_TIMEOUT_S = 14400
 
 def _cbo_options(args):
     return dict(cbo_initial_points=args.cbo_initial_points, cbo_candidates=args.cbo_candidates,
-                cbo_batch_size=args.cbo_batch_size, cbo_mc_samples=args.cbo_mc_samples)
+                cbo_batch_size=args.cbo_batch_size, cbo_mc_samples=args.cbo_mc_samples,
+                **_scbo_options(args))
+
+
+def _scbo_options(args):
+    return {name: getattr(args, name) for name in (
+        'scbo_length_initial', 'scbo_length_min', 'scbo_length_max', 'scbo_failure_tolerance')
+        if getattr(args, name) is not None}
 
 
 def _initialization_options(args):
@@ -125,6 +132,14 @@ def main(argv=None):
                         help='Constrained BO batch size (default 4); evaluations count individually')
     parser.add_argument('--cbo-mc-samples', type=int, default=128,
                         help='qnei posterior MC samples, power of two >= 16 (default 128)')
+    parser.add_argument('--scbo-length-initial', type=float,
+                        help='SCBO initial trust-region length in normalized coordinates (default .8)')
+    parser.add_argument('--scbo-length-min', type=float,
+                        help='SCBO restart threshold for trust-region length (default 2**-7)')
+    parser.add_argument('--scbo-length-max', type=float,
+                        help='SCBO maximum trust-region length (default 1.6)')
+    parser.add_argument('--scbo-failure-tolerance', type=int,
+                        help='SCBO unsuccessful complete batches before halving the region (default dimension-based)')
     parser.add_argument('--initialization', choices=('native', 'p003-local'), default='native',
                         help='Use native initialization or a shared local P003 design prefix (default native)')
     parser.add_argument('--initialization-points', type=int, default=10,
@@ -272,6 +287,7 @@ def _run_suite_impl(args):
                 continue
         method = _method(problem,args.method)
         selected_regime = resolve_regime(method, args.regime)
+        validate_scbo_options(method, **_scbo_options(args))
         initialization = initialization_settings(problem, method, **_initialization_options(args),
             population=args.population, cbo_initial_points=args.cbo_initial_points,
             initial=_initial(problem) if args.initialization != 'native' else None)
@@ -305,7 +321,8 @@ def _run_suite_impl(args):
         if method in CONSTRAINED_METHODS:
             entries[-1].update(optimization_mode='constrained',
                 optimizer_settings=constrained_settings(method, args.cbo_initial_points, args.cbo_candidates,
-                                                        args.cbo_batch_size, args.cbo_mc_samples),
+                                                        args.cbo_batch_size, args.cbo_mc_samples,
+                                                        **_scbo_options(args)),
                 optimizer_revision=optimizer_revision(method, problem),
                 constraint_names=list(getattr(problem, 'constraint_names', ())),
                 candidate_repair=None)
@@ -422,6 +439,9 @@ def _run_suite_impl(args):
 
 def _saved_options(args):
     omitted = {'output', 'resume', 'dry_run', 'extend_budget', 'command_timeouts'}
+    omitted.update(name for name in (
+        'scbo_length_initial', 'scbo_length_min', 'scbo_length_max', 'scbo_failure_tolerance')
+        if getattr(args, name) is None)
     if args.initialization == 'native':
         # Older run-options files have no shared-prefix controls. Keep the
         # native schema unchanged; parser defaults restore the same behavior.

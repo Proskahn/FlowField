@@ -30,9 +30,25 @@ class P003ConstrainedLauncherTests(unittest.TestCase):
 export WM_PROJECT_VERSION="${FLOWFIELD_TEST_VERSION:-v2312}"
 export PATH="$FLOWFIELD_TEST_FOAM/bin:$PATH"
 ''')
-        self.executable(self.venv / 'bin/python', '''cat >/dev/null
-[[ ${FLOWFIELD_TEST_CORE_EXIT:-0} == 0 ]] || exit "$FLOWFIELD_TEST_CORE_EXIT"
-printf '2 4 6 8 10\\n'
+        # Execute the launcher's real CPU selector against a simulated Linux
+        # topology, including affinity and sibling-thread rejection.
+        self.python_executable(self.venv / 'bin/python', '''
+import os, re, sys
+from pathlib import Path
+code = int(os.environ.get('FLOWFIELD_TEST_CORE_EXIT', '0'))
+if code:
+    sys.exit(code)
+os.sched_getaffinity = lambda pid: {int(cpu) for cpu in
+    os.environ.get('FLOWFIELD_TEST_ALLOWED_CPUS', '2 4 6 8 10').split()}
+original_read_text = Path.read_text
+def read_text(path, *args, **kwargs):
+    if str(path).startswith('/sys/devices/system/cpu/'):
+        cpu = int(re.search(r'/cpu([0-9]+)/', str(path)).group(1))
+        return '0' if path.name == 'physical_package_id' else str(cpu//2)
+    return original_read_text(path, *args, **kwargs)
+Path.read_text = read_text
+sys.argv = sys.argv[1:]
+exec(compile(sys.stdin.read(), '<launcher CPU selector>', 'exec'))
 ''')
         self.executable(self.foam / 'bin/wmake', 'exit 0')
         self.executable(self.foam / 'bin/checkMesh', 'exit "${FLOWFIELD_TEST_CHECK_EXIT:-0}"')
@@ -136,6 +152,29 @@ exec bash "$@"
         self.assert_no_evaluations()
         self.assertFalse(self.runs.exists())
 
+    def test_tuned_check_only_accepts_both_flag_orders_and_only_two_cores(self):
+        for args in (('--tuned-sres-scbo', '--check-only'), ('--check-only', '--tuned-sres-scbo')):
+            with self.subTest(args=args):
+                result = self.launch(*args, FLOWFIELD_TEST_ALLOWED_CPUS='2 4')
+                self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+                plan = json.loads((self.records/'plans.jsonl').read_text().splitlines()[-1])['args']
+                start = plan.index('--optimizers')+1
+                self.assertEqual(plan[start:start+2], ['sres', 'scbo'])
+                self.assertEqual(plan[plan.index('--sigma')+1], '0.003')
+                self.assertEqual(plan[plan.index('--scbo-failure-tolerance')+1], '3')
+                self.assert_no_evaluations()
+                self.assertFalse(self.runs.exists())
+
+    def test_cpu_overrides_reject_wrong_count_disallowed_and_sibling_cpus(self):
+        for cpus in ('2', '2 2', '2 4 6', '2 99', '2 3', '2 x', ''):
+            with self.subTest(cpus=cpus):
+                result = self.launch('--tuned-sres-scbo', FLOWFIELD_CPUS=cpus,
+                                     FLOWFIELD_TEST_ALLOWED_CPUS='2 3 4 6 8 10')
+                self.assertNotEqual(result.returncode, 0, result.stdout+result.stderr)
+                self.assertIn('FLOWFIELD_CPUS', result.stderr)
+                self.assert_no_evaluations()
+                self.assertFalse(self.runs.exists())
+
     def test_bad_runtime_core_selection_or_plan_stops_before_cfd(self):
         for options in ({'FLOWFIELD_TEST_VERSION': 'v2406'},
                         {'FLOWFIELD_TEST_CHECK_EXIT': '127'},
@@ -196,6 +235,43 @@ exec bash "$@"
             self.assertGreater(int((campaign/(method+'.pid')).read_text()), 0)
         self.assertEqual(cpus, {'2', '4', '6', '8', '10'})
         self.assertTrue((campaign/'cpu-map.tsv').is_file())
+
+    def test_tuned_launches_only_sres_scbo_with_separate_controls_and_cpu_override(self):
+        result = self.launch('--tuned-sres-scbo', FLOWFIELD_CPUS='8 10')
+        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+        deadline = time.monotonic()+5
+        while not all((self.records/(method+'.json')).is_file() for method in ('sres', 'scbo')):
+            if time.monotonic() >= deadline:
+                self.fail('Tuned background fake jobs did not start: '+result.stdout+result.stderr)
+            time.sleep(.02)
+        campaign, = self.runs.iterdir()
+        self.assertTrue(campaign.name.startswith('constrained-local-tuned-'))
+        for method in ('alcmaes', 'furbo', 'qnei'):
+            self.assertFalse((self.records/(method+'.json')).exists())
+            self.assertFalse((campaign/(method+'.pid')).exists())
+        for method, cpu in (('sres', '8'), ('scbo', '10')):
+            payload = json.loads((self.records/(method+'.json')).read_text())
+            args = payload['args']
+            self.assertEqual(payload['cpu'], cpu)
+            for flag, value in (('--problem', 'P003'), ('--budget', '100'), ('--initialization', 'p003-local'),
+                                ('--initialization-points', '10'), ('--initialization-radius', '0.003'),
+                                ('--initialization-offset', '0.001'), ('--failure-penalty', '1000000')):
+                self.assertEqual(args[args.index(flag)+1], value)
+            self.assertEqual(args[args.index('--seeds')+1:args.index('--seeds')+6], ['42', '43', '44', '45', '46'])
+            self.assertEqual(Path(args[args.index('--output')+1]), campaign/method)
+            self.assertTrue((campaign/(method+'.log')).exists())
+            self.assertGreater(int((campaign/(method+'.pid')).read_text()), 0)
+            if method == 'sres':
+                self.assertEqual(args[args.index('--population')+1], '4')
+                self.assertEqual(args[args.index('--sigma')+1], '0.003')
+                self.assertFalse(any(arg.startswith('--scbo-') for arg in args))
+            else:
+                self.assertNotIn('--sigma', args)
+                self.assertNotIn('--population', args)
+                for flag, value in (('--scbo-length-initial', '0.02'), ('--scbo-length-min', '0.0001'),
+                                    ('--scbo-length-max', '0.08'), ('--scbo-failure-tolerance', '3')):
+                    self.assertEqual(args[args.index(flag)+1], value)
+        self.assertEqual(len((campaign/'cpu-map.tsv').read_text().splitlines()), 3)
 
 
 if __name__ == '__main__':

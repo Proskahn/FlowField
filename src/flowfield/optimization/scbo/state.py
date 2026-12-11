@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 import math
 
-from ..constrained import _violation, best_index
+from ..constrained import _violation, best_index, validate_scbo_options
 
 
 @dataclass
@@ -19,9 +19,17 @@ class SCBOState:
     best_value: float | None = None
     best_constraints: tuple | None = None
     restart_required: bool = False
+    failure_tolerance_override: int | None = None
+
+    def __post_init__(self):
+        validate_scbo_options('scbo', scbo_length_initial=self.length,
+            scbo_length_min=self.length_min, scbo_length_max=self.length_max,
+            scbo_failure_tolerance=self.failure_tolerance_override)
 
     @property
     def failure_tolerance(self):
+        if self.failure_tolerance_override is not None:
+            return self.failure_tolerance_override
         return math.ceil(max(4./self.batch_size, self.dimension/self.batch_size))
 
     def observe(self, values, constraints, *, adapt=True):

@@ -11,7 +11,11 @@ class SCBOSampler(ConstrainedBayesianSampler):
     method = 'scbo'
 
     def _make_state(self):
-        return SCBOState(self.problem.dimension, self.settings['batch_size'])
+        tolerance = self.settings['failure_tolerance']
+        return SCBOState(self.problem.dimension, self.settings['batch_size'],
+            length=self.settings['length_initial'], length_min=self.settings['length_min'],
+            length_max=self.settings['length_max'], success_tolerance=self.settings['success_tolerance'],
+            failure_tolerance_override=tolerance if isinstance(tolerance, int) else None)
 
     def _state_diagnostics(self):
         if self.state is None:

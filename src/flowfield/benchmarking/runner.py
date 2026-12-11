@@ -8,7 +8,7 @@ from ..evaluation import write_json
 from ..optimization import optimize, list_optimizers
 from ..optimization.state import save_json
 from ..optimization.mobo import MOBO_METHODS
-from ..optimization.constrained import CONSTRAINED_METHODS
+from ..optimization.constrained import CONSTRAINED_METHODS, validate_scbo_options
 from ..optimization.constrained_evolution import CONSTRAINED_EVOLUTION_METHODS
 from ..optimization.initialization import initialization_settings
 from ..problems.level4_high_dimensional_topology.p003.scalability import add_dimension_argument, config_from_dimension
@@ -98,6 +98,14 @@ def main(argv=None):
                         help='SCBO/FuRBO candidate pool (also FuRBO inspectors) / qnei acquisition initialization pool')
     parser.add_argument('--cbo-batch-size',type=int,default=4,help='Constrained BO batch size')
     parser.add_argument('--cbo-mc-samples',type=int,default=128,help='qnei posterior MC samples, power of two >= 16')
+    parser.add_argument('--scbo-length-initial', type=float,
+                        help='SCBO initial trust-region length in normalized coordinates (default .8)')
+    parser.add_argument('--scbo-length-min', type=float,
+                        help='SCBO restart threshold for trust-region length (default 2**-7)')
+    parser.add_argument('--scbo-length-max', type=float,
+                        help='SCBO maximum trust-region length (default 1.6)')
+    parser.add_argument('--scbo-failure-tolerance', type=int,
+                        help='SCBO unsuccessful complete batches before halving the region (default dimension-based)')
     parser.add_argument('--initialization', choices=('native', 'p003-local'), default='native',
                         help='Use native initialization or a shared local P003 design prefix (default native)')
     parser.add_argument('--initialization-points', type=int, default=10,
@@ -118,6 +126,9 @@ def main(argv=None):
     data.add_argument('--model', type=Path, help='Trained surrogate for a single data-backed problem')
     args = parser.parse_args(argv)
     try:
+        scbo_options = validate_scbo_options('scbo' if 'scbo' in args.optimizers else None,
+            scbo_length_initial=args.scbo_length_initial, scbo_length_min=args.scbo_length_min,
+            scbo_length_max=args.scbo_length_max, scbo_failure_tolerance=args.scbo_failure_tolerance)
         if args.initialization == 'native':
             initialization_settings(None, None, initialization=args.initialization,
                 initialization_points=args.initialization_points, initialization_radius=args.initialization_radius,
@@ -167,6 +178,8 @@ def main(argv=None):
             if method in CONSTRAINED_METHODS:
                 settings.update(cbo_initial_points=args.cbo_initial_points, cbo_candidates=args.cbo_candidates,
                                 cbo_batch_size=args.cbo_batch_size, cbo_mc_samples=args.cbo_mc_samples)
+            if method == 'scbo':
+                settings.update(scbo_options)
             if args.initialization != 'native':
                 settings.update(initialization=args.initialization, initialization_points=args.initialization_points,
                                 initialization_radius=args.initialization_radius,
