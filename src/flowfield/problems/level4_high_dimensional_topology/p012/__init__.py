@@ -10,6 +10,11 @@ from .design import decode,volume_gradient,repair_candidates
 class P012Problem(CFDProblem):
     config_type=TopologyConfig
     requires_qualified_baseline=True
+    constraint_names=('fluid_volume',)
+    # Native constrained optimizers receive the raw weighted score and g(x).
+    # Legacy scalar optimizers retain the existing volume-penalized objective.
+    constrained_objective_field='unpenalized_objective'
+    constrained_objective='normalized_weighted_negative_heat_transfer_and_dissipation'
 
     def __init__(self,output_root='runs',*,config=None,runtime=None,failure_penalty=None):
         self.config=config if config is not None else TopologyConfig()

@@ -115,6 +115,15 @@ def plan_benchmark(*, problems, optimizers, seeds, budget, problem_options=None,
         if getattr(problem, 'requires_constraint_handling', False):
             instance.update(constraint_handling_required=True, constraint_names=list(problem.constraint_names),
                             candidate_repair=None, constrained_objective=getattr(problem, 'constrained_objective', None))
+        native_constrained = [method for method in optimizers
+                              if method in (*CONSTRAINED_METHODS, *CONSTRAINED_EVOLUTION_METHODS)]
+        objective_field = getattr(problem, 'constrained_objective_field', None)
+        if native_constrained and objective_field is not None:
+            instance.update(constraint_names=list(problem.constraint_names),
+                            constraint_handling_required=bool(getattr(problem, 'requires_constraint_handling', False)),
+                            constrained_objective=getattr(problem, 'constrained_objective', None),
+                            constrained_objective_field=objective_field,
+                            native_constrained_optimizers=native_constrained)
         if isinstance(problem, CFDProblem):
             instance['runtime'] = dict(backend=problem.runtime.backend, image=problem.runtime.image,
                                        timeout_s=problem.runtime.timeout_s)

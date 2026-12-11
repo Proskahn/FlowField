@@ -69,7 +69,7 @@ def _initial(problem):
 
 
 class _FailurePolicy(AbstractFlowFieldProblem):
-    """Make explicitly penalized CFD failures visible to the same IOH call."""
+    """Expose failure penalties and an opted-in constrained objective to IOH."""
 
     def __init__(self, problem, penalty, *, require_multi=False, require_constraints=False):
         super().__init__(problem.name, problem.dimension, problem.lower_bounds, problem.upper_bounds)
@@ -80,8 +80,13 @@ class _FailurePolicy(AbstractFlowFieldProblem):
         self.objective_names = None
         self.require_constraints = require_constraints
         self.constraint_names = tuple(getattr(problem, 'constraint_names', ()))
+        self.constrained_objective_field = (
+            getattr(problem, 'constrained_objective_field', None) if require_constraints else None)
         if require_constraints and not self.constraint_names:
             raise ValueError('Constrained optimization requires declared problem.constraint_names')
+        if self.constrained_objective_field is not None and (
+                not isinstance(self.constrained_objective_field, str) or not self.constrained_objective_field):
+            raise ValueError('problem.constrained_objective_field must name a scalar result field')
 
     @property
     def ioh_name(self):
@@ -125,6 +130,16 @@ class _FailurePolicy(AbstractFlowFieldProblem):
                 raise ValueError('Constrained evaluation must return every declared constraint as a finite g(x) <= 0 value')
             if not result.get('feasible', True) and all(v <= 1e-12 for v in constraints.values()):
                 raise ValueError('Infeasibility must be represented by the declared constraints')
+            if self.constrained_objective_field is not None:
+                value = result.get(self.constrained_objective_field)
+                if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                    raise ValueError('Constrained evaluation must return a finite scalar '
+                                     f'{self.constrained_objective_field}')
+                # Preserve the problem's legacy scalar without changing its last_result.
+                # A replayed record already contains this diagnostic; do not overwrite it.
+                result = dict(result)
+                result.setdefault('penalized_objective', result['objective'])
+                result['objective'] = float(value)
         return result
 
 
@@ -348,6 +363,9 @@ def _experiment(problem, x0, method, *, budget, seed, population, sigma, with_io
         if experiment['regime'] == 'single':
             experiment.update(optimization_mode='constrained',
                               objective_source='unpenalized scalar objective with explicit g(x) <= 0 constraints')
+        objective_field = getattr(problem, 'constrained_objective_field', None)
+        if objective_field is not None:
+            experiment['constrained_objective_field'] = objective_field
     if method == 'cobyla':
         experiment['optimizer_settings'] = dict(rhobeg_normalized=.1, trust_region_tolerance=1e-5,
             constraint_tolerance=1e-8, relative_objective_tolerance=1e-5,

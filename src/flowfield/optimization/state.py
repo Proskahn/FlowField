@@ -234,7 +234,8 @@ def validate_experiment(saved, current, *, allow_budget_extension=False):
             'initial_design', 'population', 'sigma_normalized', 'diagonal_covariance',
             'lower_bounds', 'upper_bounds', 'failure_penalty', 'ioh_enabled', 'config',
             'max_seconds_soft', 'optimization_mode', 'objective_source', 'constraint_names',
-            'constraint_handling_required', 'constrained_objective', 'candidate_repair_policy')
+            'constraint_handling_required', 'constrained_objective', 'constrained_objective_field',
+            'candidate_repair_policy')
     for key in keys:
         if key == 'budget' and allow_budget_extension:
             validate_budget_extension(saved[key], current[key])

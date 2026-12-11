@@ -335,6 +335,11 @@ def _run_suite_impl(args):
         if getattr(problem, 'requires_constraint_handling', False):
             entries[-1].update(constraint_handling_required=True, problem_name=problem.ioh_name,
                                constraint_names=list(problem.constraint_names), candidate_repair=None)
+        if (method in (*CONSTRAINED_METHODS, *CONSTRAINED_EVOLUTION_METHODS)
+                or getattr(problem, 'requires_constraint_handling', False)):
+            objective_field = getattr(problem, 'constrained_objective_field', None)
+            if objective_field is not None:
+                entries[-1]['constrained_objective_field'] = objective_field
         repair_settings = evaluation_repair_settings(problem, method)
         if repair_settings:
             entries[-1].setdefault('optimizer_settings', {}).update(repair_settings)

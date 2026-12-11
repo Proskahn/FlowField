@@ -119,6 +119,54 @@ flowfield optimize --problem P012 --optimizer cmaes --population 8 \
 bash scripts/p012_native.sh evaluate --output runs/p012-native-001
 ```
 
+### P007/P012 constrained optimization campaigns
+
+P007 and P012 support `alcmaes`, `furbo`, `qnei`, `scbo` and `sres` with
+the unpenalized weighted objective and the explicit constraint
+`fluid_volume = projected_volume_fraction - volume_limit <= 0`. The default
+limits are 0.635 for P007 and 0.5 for P012. These methods can evaluate infeasible
+designs during their search; their best feasible result is recorded separately.
+The JSON journal preserves the legacy scalar as `penalized_objective`.
+
+Install the numerical dependencies in the checkout's virtual environment:
+
+```bash
+.venv/bin/python -m pip install -e '.[p007,p012,optim,cbo,ioh]'
+```
+
+The Linux/native launcher below runs five optimizer workers in parallel, each
+pinned to a distinct physical core allowed by the session's CPU affinity.
+Each worker evaluates P007 and P012, with seeds 42–46 sequentially. Every run
+gets 200 evaluation attempts, including its baseline and failed attempts:
+50 runs and at most 10,000 attempts overall. It uses the default coarse meshes,
+P007 scheme 4 (128 controls) and P012 SC scheme 3 (400 controls). P012 remains
+a provisional reconstruction; optimization on its default mesh is a screening
+study. Each campaign uses a fresh directory and preserves earlier results.
+
+```bash
+mkdir -p runs
+flowfield_campaign="runs/p007-p012-constrained-$(date +%Y%m%d-%H%M%S)-$$"
+nohup bash scripts/p007_p012_constrained.sh --parallel \
+  --budget 200 --seeds 42 43 44 45 46 --backend native \
+  --timeout 14400 --failure-penalty 1000000 \
+  --output "$flowfield_campaign" > "${flowfield_campaign}.log" 2>&1 < /dev/null &
+echo $! > "${flowfield_campaign}.pid"
+tail -n 30 -f "${flowfield_campaign}.log"
+```
+
+The launcher checks dependencies, constraints, OpenFOAM and CPU availability
+before starting any CFD. Add `--check-only` to run only these checks.
+Set `FLOWFIELD_OPENFOAM_BASHRC` if OpenCFD v2312 is installed outside
+`$HOME/OpenFOAM/OpenFOAM-v2312/etc/bashrc`. Omit `--parallel` for sequential
+execution, which also supports `--backend docker`. Use `--problems P012`
+and `--config benchmarks/P012/dc-config.json` for a separate DC campaign.
+Per-optimizer `campaign.log` and `campaign.pid` files sit under the campaign
+directory; each problem/seed also gets its own log. A failed baseline stops
+that optimization run before further proposals. The parallel worker continues
+with the next seed and reports an overall failure status if any run failed.
+The explicit failure penalty allows later failed CFD attempts to count toward
+the budget without becoming valid objective observations or feasible winners.
+
 ## P011 tapered PEMFC channels
 
 P011 reconstructs the coupled 3D two-phase tapered-channel model from Li et al.,
