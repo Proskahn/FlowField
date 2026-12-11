@@ -1,0 +1,954 @@
+{
+  "problem": "P012",
+  "paper_doi": "10.1016/j.applthermaleng.2024.123633",
+  "verification_date": "2026-12-11",
+  "scope": "2D density-based NS-Brinkman and conservative-conduction cooling reconstruction; uniform initial gamma=0.5",
+  "paper_validated": false,
+  "three_dimensional_paper_comparison_completed": false,
+  "all_seven_cases_numerically_qualified": true,
+  "mesh_independence_established": false,
+  "mesh_assessment": "A three-level sensitivity screen was completed. Coarse-to-medium dissipation changes by 7.40%, so the default coarse case is not demonstrated grid independent. No Richardson extrapolation, GCI, or nonuniform topology mesh study is supplied.",
+  "notes": [
+    "Every case passed checkMesh and independent saved-field continuity/thermal/material/objective verification.",
+    "Cases measure numerical behavior of a declared reconstruction; they do not validate missing source inputs or reproduce 3D PEC.",
+    "The uniform gamma=0.5 baseline is a gray material distribution, not a resolved manufacturable cooling-channel layout.",
+    "SC uses a 20 mm port reference length for Re=100. DC/ODC use 10 mm; their speeds and total per-depth flow are double SC under this explicit inferred convention.",
+    "The tighter case uses outer_tolerance=1e-8 and balance_tolerance=1e-6; all other numerical and physical controls are unchanged.",
+    "A fresh repeated SC solve returned identical extracted numerical metrics; wall-clock times vary."
+  ],
+  "python_environment": {
+    "python": "3.13.12",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  },
+  "cases": {
+    "sc-baseline": {
+      "case_path": "runs/p012-sc-baseline-001",
+      "result_path": "runs/p012-sc-baseline-001/result.json",
+      "result_sha256": "2bc52a600ab76ae0fea17d580caab243589b9c3c942dff83ae5e6168dc12ffcb",
+      "status": "ok",
+      "config": {
+        "geometry": "SC",
+        "length": 0.1,
+        "stub_length": 0.02,
+        "depth": 0.004,
+        "density": 983.1,
+        "specific_heat": 4179.0,
+        "dynamic_viscosity": 0.0004699,
+        "fluid_conductivity": 0.659,
+        "solid_conductivity": 237.0,
+        "reynolds": 100.0,
+        "darcy": 0.0001,
+        "ramp_q": 0.05,
+        "projection_beta": 16.0,
+        "projection_threshold": 0.5,
+        "heat_coefficient": 1000000.0,
+        "inlet_temperature": 333.15,
+        "source_temperature": 353.15,
+        "filter_radius": 0.005,
+        "mesh": "coarse",
+        "design_nx": 20,
+        "design_ny": 20,
+        "scheme": 3,
+        "volume_limit": 0.5,
+        "volume_penalty": 100.0,
+        "iterations": 4000,
+        "outer_tolerance": 1e-07,
+        "balance_tolerance": 1e-05,
+        "velocity_relaxation": 0.6,
+        "pressure_relaxation": 0.3,
+        "write_interval": 200,
+        "diagnostic_interval": 10
+      },
+      "config_sha256": "f59a216885d8e94ba392462fa51f4f7cb9fcd8144b595c3bc117769a36fd75d4",
+      "model_revision": "liu-dimensional-cooling-topology-v1",
+      "source_sha256": {
+        "solver/Make/files": "788f603a7302d6d9f34b160b74f7565a81387f587a74bbdd884b260698841190",
+        "solver/Make/options": "f8a8c5d173658f2e0639e8ea5e9c7c793783bf1827dfbf9ec17e115ddb4d8dab",
+        "solver/flowfieldP012Foam.C": "ac2eddec219ccce025e0b63239ea4609520411f63763f8d21ea74345d966fc3d"
+      },
+      "runtime": {
+        "backend": "docker",
+        "image": "opencfd/openfoam-default:2312",
+        "image_id": "sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2",
+        "repo_digests": [
+          "opencfd/openfoam-default@sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2"
+        ],
+        "architecture": "arm64"
+      },
+      "solver_binary_sha256": "ca0d1915b5efaac93ab6389c9bf2e8ec10265856e691a3ff2a7377ce7e3f313b",
+      "wall_time_s": 10.096060374984518,
+      "mesh_validation": {
+        "openfoam_all_checks_passed": true
+      },
+      "objective": -0.005580605278933344,
+      "objectives": {
+        "negative_heat_transfer": -2772.2235069742405,
+        "dissipation": 1.8358086382511286e-07
+      },
+      "constraints": {
+        "fluid_volume": 9.43689570931383e-15
+      },
+      "feasible": true,
+      "metrics": {
+        "heat_transfer": 2772.2235069742405,
+        "dissipation": 1.8358086382511286e-07,
+        "inlet_flow": 4.779778252466599e-05,
+        "outlet_flow": 4.7797782524667104e-05,
+        "pressure_drop": 0.00798717925867767,
+        "pumping_power": 3.817694571917982e-07,
+        "volume_fraction": 0.5000000000000094,
+        "min_temperature": 333.15000000004,
+        "max_temperature": 353.13596043419,
+        "iteration": 155,
+        "cells": 1728,
+        "checks": {
+          "saved_local_continuity": 3.4732170885963083e-12,
+          "saved_energy_balance": 7.410366156548407e-10,
+          "global_mass_error": 2.3250183755368844e-14,
+          "imposed_flow_error": 1.786294605595411e-14,
+          "sealed_wall_flux": 0.0,
+          "inlet_velocity_error": 1.796502003341638e-14,
+          "heat_history_error": 3.329952004148055e-14,
+          "dissipation_history_error": 4.1813922892338136e-15,
+          "power_history_error": 1.5114912532855944e-14,
+          "pressure_history_error": 2.6062619903147164e-15,
+          "flow_history_error": 1.786294605595411e-14,
+          "volume_history_error": 7.327471962526033e-15,
+          "temperature_history_error": 1.5063505998114123e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "last_solver_diagnostics": {
+        "iteration": 155.0,
+        "heat_transfer": 2772.223506974148,
+        "dissipation": 1.835808638251121e-07,
+        "pumping_power": 3.81769457191804e-07,
+        "inlet_flow": 4.779778252466685e-05,
+        "outlet_flow": 4.779778252466734e-05,
+        "pressure_drop": 0.00798717925867765,
+        "volume_error": 1.020739774625931e-14,
+        "local_continuity": 2.958064388236186e-12,
+        "momentum_residual": 9.482830543221989e-07,
+        "energy_balance": 1.791720592075343e-11,
+        "field_change": 7.519031749066535e-08,
+        "min_T": 333.150000000043,
+        "max_T": 353.13596043419,
+        "volume_fraction": 0.5000000000000021
+      }
+    },
+    "dc-baseline": {
+      "case_path": "runs/p012-dc-baseline-001",
+      "result_path": "runs/p012-dc-baseline-001/result.json",
+      "result_sha256": "ba0fbf6892ffb19bfbbcdd3887d98ffd237bbc89bdde368a7e7bf44708fa703f",
+      "status": "ok",
+      "config": {
+        "geometry": "DC",
+        "length": 0.1,
+        "stub_length": 0.02,
+        "depth": 0.004,
+        "density": 983.1,
+        "specific_heat": 4179.0,
+        "dynamic_viscosity": 0.0004699,
+        "fluid_conductivity": 0.659,
+        "solid_conductivity": 237.0,
+        "reynolds": 100.0,
+        "darcy": 0.0001,
+        "ramp_q": 0.05,
+        "projection_beta": 16.0,
+        "projection_threshold": 0.5,
+        "heat_coefficient": 1000000.0,
+        "inlet_temperature": 333.15,
+        "source_temperature": 353.15,
+        "filter_radius": 0.005,
+        "mesh": "coarse",
+        "design_nx": 20,
+        "design_ny": 20,
+        "scheme": 3,
+        "volume_limit": 0.5,
+        "volume_penalty": 100.0,
+        "iterations": 4000,
+        "outer_tolerance": 1e-07,
+        "balance_tolerance": 1e-05,
+        "velocity_relaxation": 0.6,
+        "pressure_relaxation": 0.3,
+        "write_interval": 200,
+        "diagnostic_interval": 10
+      },
+      "config_sha256": "a3966ebb115bc53b574631c16fdb2b652cd4e49a9ad07670ded2d29c00c0a6dd",
+      "model_revision": "liu-dimensional-cooling-topology-v1",
+      "source_sha256": {
+        "solver/Make/files": "788f603a7302d6d9f34b160b74f7565a81387f587a74bbdd884b260698841190",
+        "solver/Make/options": "f8a8c5d173658f2e0639e8ea5e9c7c793783bf1827dfbf9ec17e115ddb4d8dab",
+        "solver/flowfieldP012Foam.C": "ac2eddec219ccce025e0b63239ea4609520411f63763f8d21ea74345d966fc3d"
+      },
+      "runtime": {
+        "backend": "docker",
+        "image": "opencfd/openfoam-default:2312",
+        "image_id": "sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2",
+        "repo_digests": [
+          "opencfd/openfoam-default@sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2"
+        ],
+        "architecture": "arm64"
+      },
+      "solver_binary_sha256": "ca0d1915b5efaac93ab6389c9bf2e8ec10265856e691a3ff2a7377ce7e3f313b",
+      "wall_time_s": 15.222749292035587,
+      "mesh_validation": {
+        "openfoam_all_checks_passed": true
+      },
+      "objective": -0.011563507007165902,
+      "objectives": {
+        "negative_heat_transfer": -5030.530588703011,
+        "dissipation": 9.468909407615958e-07
+      },
+      "constraints": {
+        "fluid_volume": 9.547918011776346e-15
+      },
+      "feasible": true,
+      "metrics": {
+        "heat_transfer": 5030.530588703011,
+        "dissipation": 9.468909407615958e-07,
+        "inlet_flow": 9.5595565049334e-05,
+        "outlet_flow": 9.559556504933399e-05,
+        "pressure_drop": 0.029808776616525798,
+        "pumping_power": 2.849586844086159e-06,
+        "volume_fraction": 0.5000000000000095,
+        "min_temperature": 333.14999999999,
+        "max_temperature": 353.11279961045,
+        "iteration": 428,
+        "cells": 1728,
+        "checks": {
+          "saved_local_continuity": 3.939591822143019e-12,
+          "saved_energy_balance": 4.1695519431281415e-10,
+          "global_mass_error": 1.4176941314248995e-16,
+          "imposed_flow_error": 3.260696502277269e-15,
+          "sealed_wall_flux": 0.0,
+          "inlet_velocity_error": 2.903437581158203e-15,
+          "heat_history_error": 5.315372555764157e-14,
+          "dissipation_history_error": 4.360888292524459e-15,
+          "power_history_error": 2.972476339902311e-16,
+          "pressure_history_error": 3.142533117270392e-15,
+          "flow_history_error": 3.260696502277269e-15,
+          "volume_history_error": 7.438494264988549e-15,
+          "temperature_history_error": 1.6484591469634324e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "last_solver_diagnostics": {
+        "iteration": 428.0,
+        "heat_transfer": 5030.530588702743,
+        "dissipation": 9.468909407615916e-07,
+        "pumping_power": 2.849586844086158e-06,
+        "inlet_flow": 9.55955650493337e-05,
+        "outlet_flow": 9.559556504933395e-05,
+        "pressure_drop": 0.02980877661652589,
+        "volume_error": 2.693618849707318e-15,
+        "local_continuity": 3.758746427472235e-12,
+        "momentum_residual": 1.021637160344959e-06,
+        "energy_balance": 1.001661924150364e-11,
+        "field_change": 8.673652544738674e-08,
+        "min_T": 333.1499999999867,
+        "max_T": 353.1127996104529,
+        "volume_fraction": 0.5000000000000021
+      }
+    },
+    "odc-baseline": {
+      "case_path": "runs/p012-odc-baseline-001",
+      "result_path": "runs/p012-odc-baseline-001/result.json",
+      "result_sha256": "bbeb9968e8e834e5b2357a929b0c57224a1573f4b6e232b2dddfe05841baa6da",
+      "status": "ok",
+      "config": {
+        "geometry": "ODC",
+        "length": 0.1,
+        "stub_length": 0.02,
+        "depth": 0.004,
+        "density": 983.1,
+        "specific_heat": 4179.0,
+        "dynamic_viscosity": 0.0004699,
+        "fluid_conductivity": 0.659,
+        "solid_conductivity": 237.0,
+        "reynolds": 100.0,
+        "darcy": 0.0001,
+        "ramp_q": 0.05,
+        "projection_beta": 16.0,
+        "projection_threshold": 0.5,
+        "heat_coefficient": 1000000.0,
+        "inlet_temperature": 333.15,
+        "source_temperature": 353.15,
+        "filter_radius": 0.005,
+        "mesh": "coarse",
+        "design_nx": 20,
+        "design_ny": 20,
+        "scheme": 3,
+        "volume_limit": 0.5,
+        "volume_penalty": 100.0,
+        "iterations": 4000,
+        "outer_tolerance": 1e-07,
+        "balance_tolerance": 1e-05,
+        "velocity_relaxation": 0.6,
+        "pressure_relaxation": 0.3,
+        "write_interval": 200,
+        "diagnostic_interval": 10
+      },
+      "config_sha256": "2e84e14e9df30656e3871346c52b4e55c608f33948d27ebded1510b5c23452cb",
+      "model_revision": "liu-dimensional-cooling-topology-v1",
+      "source_sha256": {
+        "solver/Make/files": "788f603a7302d6d9f34b160b74f7565a81387f587a74bbdd884b260698841190",
+        "solver/Make/options": "f8a8c5d173658f2e0639e8ea5e9c7c793783bf1827dfbf9ec17e115ddb4d8dab",
+        "solver/flowfieldP012Foam.C": "ac2eddec219ccce025e0b63239ea4609520411f63763f8d21ea74345d966fc3d"
+      },
+      "runtime": {
+        "backend": "docker",
+        "image": "opencfd/openfoam-default:2312",
+        "image_id": "sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2",
+        "repo_digests": [
+          "opencfd/openfoam-default@sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2"
+        ],
+        "architecture": "arm64"
+      },
+      "solver_binary_sha256": "ca0d1915b5efaac93ab6389c9bf2e8ec10265856e691a3ff2a7377ce7e3f313b",
+      "wall_time_s": 13.911648333072662,
+      "mesh_validation": {
+        "openfoam_all_checks_passed": true
+      },
+      "objective": -0.011796170101864843,
+      "objectives": {
+        "negative_heat_transfer": -5019.07349265485,
+        "dissipation": 8.752224703816603e-07
+      },
+      "constraints": {
+        "fluid_volume": 9.43689570931383e-15
+      },
+      "feasible": true,
+      "metrics": {
+        "heat_transfer": 5019.07349265485,
+        "dissipation": 8.752224703816603e-07,
+        "inlet_flow": 9.5595565049334e-05,
+        "outlet_flow": 9.559556504933325e-05,
+        "pressure_drop": 0.028845558090183666,
+        "pumping_power": 2.7575074247944954e-06,
+        "volume_fraction": 0.5000000000000094,
+        "min_temperature": 333.14999999999,
+        "max_temperature": 352.94966090653,
+        "iteration": 124,
+        "cells": 1728,
+        "checks": {
+          "saved_local_continuity": 3.927838585945341e-12,
+          "saved_energy_balance": 4.1391102576148147e-10,
+          "global_mass_error": 7.939087135979437e-15,
+          "imposed_flow_error": 2.551849436564819e-15,
+          "sealed_wall_flux": 0.0,
+          "inlet_velocity_error": 2.903437581158203e-15,
+          "heat_history_error": 9.24159207038913e-14,
+          "dissipation_history_error": 3.387270569158564e-15,
+          "power_history_error": 9.215202174667862e-16,
+          "pressure_history_error": 1.8041496758911505e-15,
+          "flow_history_error": 2.835388262849799e-15,
+          "volume_history_error": 7.327471962526033e-15,
+          "temperature_history_error": 1.3642420526593923e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "last_solver_diagnostics": {
+        "iteration": 124.0,
+        "heat_transfer": 5019.073492655314,
+        "dissipation": 8.752224703816574e-07,
+        "pumping_power": 2.757507424794493e-06,
+        "inlet_flow": 9.559556504933373e-05,
+        "outlet_flow": 9.559556504933312e-05,
+        "pressure_drop": 0.02884555809018372,
+        "volume_error": 6.379623591412066e-15,
+        "local_continuity": 3.723003455284058e-12,
+        "momentum_residual": 2.798182249681547e-07,
+        "energy_balance": 9.792057969431516e-12,
+        "field_change": 5.46967545717202e-08,
+        "min_T": 333.1499999999907,
+        "max_T": 352.9496609065273,
+        "volume_fraction": 0.5000000000000021
+      }
+    },
+    "sc-medium": {
+      "case_path": "runs/p012-sc-medium-001",
+      "result_path": "runs/p012-sc-medium-001/result.json",
+      "result_sha256": "db67f0b85be3b39231c446c5ade4fb4f48ff83a5f6256ff68edd271cf398fb88",
+      "status": "ok",
+      "config": {
+        "geometry": "SC",
+        "length": 0.1,
+        "stub_length": 0.02,
+        "depth": 0.004,
+        "density": 983.1,
+        "specific_heat": 4179.0,
+        "dynamic_viscosity": 0.0004699,
+        "fluid_conductivity": 0.659,
+        "solid_conductivity": 237.0,
+        "reynolds": 100.0,
+        "darcy": 0.0001,
+        "ramp_q": 0.05,
+        "projection_beta": 16.0,
+        "projection_threshold": 0.5,
+        "heat_coefficient": 1000000.0,
+        "inlet_temperature": 333.15,
+        "source_temperature": 353.15,
+        "filter_radius": 0.005,
+        "mesh": "medium",
+        "design_nx": 20,
+        "design_ny": 20,
+        "scheme": 3,
+        "volume_limit": 0.5,
+        "volume_penalty": 100.0,
+        "iterations": 4000,
+        "outer_tolerance": 1e-07,
+        "balance_tolerance": 1e-05,
+        "velocity_relaxation": 0.6,
+        "pressure_relaxation": 0.3,
+        "write_interval": 200,
+        "diagnostic_interval": 10
+      },
+      "config_sha256": "dc5d3fbe4768d1722379c7164b1c22d36c55f5d2842816ec19cc8478aa319d25",
+      "model_revision": "liu-dimensional-cooling-topology-v1",
+      "source_sha256": {
+        "solver/Make/files": "788f603a7302d6d9f34b160b74f7565a81387f587a74bbdd884b260698841190",
+        "solver/Make/options": "f8a8c5d173658f2e0639e8ea5e9c7c793783bf1827dfbf9ec17e115ddb4d8dab",
+        "solver/flowfieldP012Foam.C": "ac2eddec219ccce025e0b63239ea4609520411f63763f8d21ea74345d966fc3d"
+      },
+      "runtime": {
+        "backend": "docker",
+        "image": "opencfd/openfoam-default:2312",
+        "image_id": "sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2",
+        "repo_digests": [
+          "opencfd/openfoam-default@sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2"
+        ],
+        "architecture": "arm64"
+      },
+      "solver_binary_sha256": "ca0d1915b5efaac93ab6389c9bf2e8ec10265856e691a3ff2a7377ce7e3f313b",
+      "wall_time_s": 28.143406291957945,
+      "mesh_validation": {
+        "openfoam_all_checks_passed": true
+      },
+      "objective": -0.005575745203826475,
+      "objectives": {
+        "negative_heat_transfer": -2838.1096882822394,
+        "dissipation": 1.9716918845668118e-07
+      },
+      "constraints": {
+        "fluid_volume": 2.653433028854124e-14
+      },
+      "feasible": true,
+      "metrics": {
+        "heat_transfer": 2838.1096882822394,
+        "dissipation": 1.9716918845668118e-07,
+        "inlet_flow": 4.7797782524668e-05,
+        "outlet_flow": 4.77977825246662e-05,
+        "pressure_drop": 0.008249477989672108,
+        "pumping_power": 3.9430675489238295e-07,
+        "volume_fraction": 0.5000000000000265,
+        "min_temperature": 333.15,
+        "max_temperature": 353.13591402641,
+        "iteration": 388,
+        "cells": 6912,
+        "checks": {
+          "saved_local_continuity": 3.345682810062293e-12,
+          "saved_energy_balance": 2.8842016626999117e-09,
+          "global_mass_error": 3.756889448275905e-14,
+          "imposed_flow_error": 2.410080023422279e-14,
+          "sealed_wall_flux": 0.0,
+          "inlet_velocity_error": 1.796502003341638e-14,
+          "heat_history_error": 9.59771443315349e-14,
+          "dissipation_history_error": 6.712453352596822e-16,
+          "power_history_error": 2.0138975003551138e-14,
+          "pressure_history_error": 4.205656353404629e-15,
+          "flow_history_error": 2.410080023422279e-14,
+          "volume_history_error": 1.0336176359260207e-13,
+          "temperature_history_error": 2.4442670110147445e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "last_solver_diagnostics": {
+        "iteration": 388.0,
+        "heat_transfer": 2838.109688281967,
+        "dissipation": 1.971691884566813e-07,
+        "pumping_power": 3.94306754892375e-07,
+        "inlet_flow": 4.779778252466685e-05,
+        "outlet_flow": 4.779778252466613e-05,
+        "pressure_drop": 0.008249477989672143,
+        "volume_error": 1.516932720624647e-14,
+        "local_continuity": 2.105989774169132e-12,
+        "momentum_residual": 2.677779728306385e-06,
+        "energy_balance": 8.093585640152879e-11,
+        "field_change": 9.001824414716287e-08,
+        "min_T": 333.1499999999956,
+        "max_T": 353.1359140264051,
+        "volume_fraction": 0.5000000000001299
+      }
+    },
+    "sc-fine": {
+      "case_path": "runs/p012-sc-fine-001",
+      "result_path": "runs/p012-sc-fine-001/result.json",
+      "result_sha256": "5a92227239afa4b1947bca3488fe1e4fb3bbce157bccf60e727d221d8ed6b1e1",
+      "status": "ok",
+      "config": {
+        "geometry": "SC",
+        "length": 0.1,
+        "stub_length": 0.02,
+        "depth": 0.004,
+        "density": 983.1,
+        "specific_heat": 4179.0,
+        "dynamic_viscosity": 0.0004699,
+        "fluid_conductivity": 0.659,
+        "solid_conductivity": 237.0,
+        "reynolds": 100.0,
+        "darcy": 0.0001,
+        "ramp_q": 0.05,
+        "projection_beta": 16.0,
+        "projection_threshold": 0.5,
+        "heat_coefficient": 1000000.0,
+        "inlet_temperature": 333.15,
+        "source_temperature": 353.15,
+        "filter_radius": 0.005,
+        "mesh": "fine",
+        "design_nx": 20,
+        "design_ny": 20,
+        "scheme": 3,
+        "volume_limit": 0.5,
+        "volume_penalty": 100.0,
+        "iterations": 4000,
+        "outer_tolerance": 1e-07,
+        "balance_tolerance": 1e-05,
+        "velocity_relaxation": 0.6,
+        "pressure_relaxation": 0.3,
+        "write_interval": 200,
+        "diagnostic_interval": 10
+      },
+      "config_sha256": "2c438889e74164dd47a9569fadf967f9c9fba721c20e8709d452225f58e1dd2c",
+      "model_revision": "liu-dimensional-cooling-topology-v1",
+      "source_sha256": {
+        "solver/Make/files": "788f603a7302d6d9f34b160b74f7565a81387f587a74bbdd884b260698841190",
+        "solver/Make/options": "f8a8c5d173658f2e0639e8ea5e9c7c793783bf1827dfbf9ec17e115ddb4d8dab",
+        "solver/flowfieldP012Foam.C": "ac2eddec219ccce025e0b63239ea4609520411f63763f8d21ea74345d966fc3d"
+      },
+      "runtime": {
+        "backend": "docker",
+        "image": "opencfd/openfoam-default:2312",
+        "image_id": "sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2",
+        "repo_digests": [
+          "opencfd/openfoam-default@sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2"
+        ],
+        "architecture": "arm64"
+      },
+      "solver_binary_sha256": "ca0d1915b5efaac93ab6389c9bf2e8ec10265856e691a3ff2a7377ce7e3f313b",
+      "wall_time_s": 88.75701362499967,
+      "mesh_validation": {
+        "openfoam_all_checks_passed": true
+      },
+      "objective": -0.005592890505329542,
+      "objectives": {
+        "negative_heat_transfer": -2866.6410814466276,
+        "dissipation": 2.01761880037339e-07
+      },
+      "constraints": {
+        "fluid_volume": 4.574118861455645e-14
+      },
+      "feasible": true,
+      "metrics": {
+        "heat_transfer": 2866.6410814466276,
+        "dissipation": 2.01761880037339e-07,
+        "inlet_flow": 4.779778252466693e-05,
+        "outlet_flow": 4.7797782524666596e-05,
+        "pressure_drop": 0.008286654883760349,
+        "pumping_power": 3.9608372799094623e-07,
+        "volume_fraction": 0.5000000000000457,
+        "min_temperature": 333.15,
+        "max_temperature": 353.13585894137,
+        "iteration": 685,
+        "cells": 15552,
+        "checks": {
+          "saved_local_continuity": 2.7791119781061668e-12,
+          "saved_energy_balance": 6.52042122002227e-09,
+          "global_mass_error": 6.946701243982019e-15,
+          "imposed_flow_error": 1.701232957709882e-15,
+          "sealed_wall_flux": 0.0,
+          "inlet_velocity_error": 1.796502003341638e-14,
+          "heat_history_error": 5.076294804588283e-14,
+          "dissipation_history_error": 4.985340266844926e-15,
+          "power_history_error": 2.539492419863998e-15,
+          "pressure_history_error": 8.373576553194733e-16,
+          "flow_history_error": 1.8430023708523722e-15,
+          "volume_history_error": 3.11972669919669e-14,
+          "temperature_history_error": 2.3021584638627245e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "last_solver_diagnostics": {
+        "iteration": 685.0,
+        "heat_transfer": 2866.641081446773,
+        "dissipation": 2.01761880037338e-07,
+        "pumping_power": 3.960837279909452e-07,
+        "inlet_flow": 4.779778252466684e-05,
+        "outlet_flow": 4.779778252466681e-05,
+        "pressure_drop": 0.008286654883760342,
+        "volume_error": 7.088470657124521e-16,
+        "local_continuity": 1.779754568769847e-12,
+        "momentum_residual": 6.003183516106934e-06,
+        "energy_balance": 2.132092904465835e-10,
+        "field_change": 9.101866504638855e-08,
+        "min_T": 333.1499999999954,
+        "max_T": 353.1358589413712,
+        "volume_fraction": 0.5000000000000145
+      }
+    },
+    "sc-numerics": {
+      "case_path": "runs/p012-sc-numerics-001",
+      "result_path": "runs/p012-sc-numerics-001/result.json",
+      "result_sha256": "43ecffbff287fe66bf85955177713d5d0dc395216004adcfb590193d171f4d61",
+      "status": "ok",
+      "config": {
+        "geometry": "SC",
+        "length": 0.1,
+        "stub_length": 0.02,
+        "depth": 0.004,
+        "density": 983.1,
+        "specific_heat": 4179.0,
+        "dynamic_viscosity": 0.0004699,
+        "fluid_conductivity": 0.659,
+        "solid_conductivity": 237.0,
+        "reynolds": 100.0,
+        "darcy": 0.0001,
+        "ramp_q": 0.05,
+        "projection_beta": 16.0,
+        "projection_threshold": 0.5,
+        "heat_coefficient": 1000000.0,
+        "inlet_temperature": 333.15,
+        "source_temperature": 353.15,
+        "filter_radius": 0.005,
+        "mesh": "coarse",
+        "design_nx": 20,
+        "design_ny": 20,
+        "scheme": 3,
+        "volume_limit": 0.5,
+        "volume_penalty": 100.0,
+        "iterations": 4000,
+        "outer_tolerance": 1e-08,
+        "balance_tolerance": 1e-06,
+        "velocity_relaxation": 0.6,
+        "pressure_relaxation": 0.3,
+        "write_interval": 200,
+        "diagnostic_interval": 10
+      },
+      "config_sha256": "d3871960a4a70e0a81b3a228843cc682b9d8dfda944e400c36b69f5851ee14c9",
+      "model_revision": "liu-dimensional-cooling-topology-v1",
+      "source_sha256": {
+        "solver/Make/files": "788f603a7302d6d9f34b160b74f7565a81387f587a74bbdd884b260698841190",
+        "solver/Make/options": "f8a8c5d173658f2e0639e8ea5e9c7c793783bf1827dfbf9ec17e115ddb4d8dab",
+        "solver/flowfieldP012Foam.C": "ac2eddec219ccce025e0b63239ea4609520411f63763f8d21ea74345d966fc3d"
+      },
+      "runtime": {
+        "backend": "docker",
+        "image": "opencfd/openfoam-default:2312",
+        "image_id": "sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2",
+        "repo_digests": [
+          "opencfd/openfoam-default@sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2"
+        ],
+        "architecture": "arm64"
+      },
+      "solver_binary_sha256": "ca0d1915b5efaac93ab6389c9bf2e8ec10265856e691a3ff2a7377ce7e3f313b",
+      "wall_time_s": 10.541880624950863,
+      "mesh_validation": {
+        "openfoam_all_checks_passed": true
+      },
+      "objective": -0.005580605229153817,
+      "objectives": {
+        "negative_heat_transfer": -2772.223507389029,
+        "dissipation": 1.835808672486461e-07
+      },
+      "constraints": {
+        "fluid_volume": 9.43689570931383e-15
+      },
+      "feasible": true,
+      "metrics": {
+        "heat_transfer": 2772.223507389029,
+        "dissipation": 1.835808672486461e-07,
+        "inlet_flow": 4.779778252466599e-05,
+        "outlet_flow": 4.7797782524666826e-05,
+        "pressure_drop": 0.007987182874320244,
+        "pumping_power": 3.8176963001149576e-07,
+        "volume_fraction": 0.5000000000000094,
+        "min_temperature": 333.15000000003,
+        "max_temperature": 353.13596043254,
+        "iteration": 181,
+        "cells": 1728,
+        "checks": {
+          "saved_local_continuity": 3.0862068289196157e-12,
+          "saved_energy_balance": 7.324706471543746e-10,
+          "global_mass_error": 1.743763781652663e-14,
+          "imposed_flow_error": 1.786294605595411e-14,
+          "sealed_wall_flux": 0.0,
+          "inlet_velocity_error": 1.796502003341638e-14,
+          "heat_history_error": 3.5448405319641656e-13,
+          "dissipation_history_error": 4.902321902852496e-15,
+          "power_history_error": 1.9274971477040103e-14,
+          "pressure_history_error": 1.7375072070070186e-15,
+          "flow_history_error": 1.786294605595411e-14,
+          "volume_history_error": 7.327471962526033e-15,
+          "temperature_history_error": 1.7621459846850485e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "last_solver_diagnostics": {
+        "iteration": 181.0,
+        "heat_transfer": 2772.223507388046,
+        "dissipation": 1.835808672486452e-07,
+        "pumping_power": 3.817696300115031e-07,
+        "inlet_flow": 4.779778252466685e-05,
+        "outlet_flow": 4.779778252466709e-05,
+        "pressure_drop": 0.007987182874320257,
+        "volume_error": 4.961929459987164e-15,
+        "local_continuity": 2.531439065755246e-12,
+        "momentum_residual": 6.0283306728044e-08,
+        "energy_balance": 1.442720352121574e-11,
+        "field_change": 4.515196895039329e-09,
+        "min_T": 333.1500000000327,
+        "max_T": 353.1359604325435,
+        "volume_fraction": 0.5000000000000021
+      }
+    },
+    "sc-repeat": {
+      "case_path": "runs/p012-sc-repeat-001",
+      "result_path": "runs/p012-sc-repeat-001/result.json",
+      "result_sha256": "447f624d1f59618b6402be5f54169cc6714e152d85f4a6b235adb8ee79aeebe9",
+      "status": "ok",
+      "config": {
+        "geometry": "SC",
+        "length": 0.1,
+        "stub_length": 0.02,
+        "depth": 0.004,
+        "density": 983.1,
+        "specific_heat": 4179.0,
+        "dynamic_viscosity": 0.0004699,
+        "fluid_conductivity": 0.659,
+        "solid_conductivity": 237.0,
+        "reynolds": 100.0,
+        "darcy": 0.0001,
+        "ramp_q": 0.05,
+        "projection_beta": 16.0,
+        "projection_threshold": 0.5,
+        "heat_coefficient": 1000000.0,
+        "inlet_temperature": 333.15,
+        "source_temperature": 353.15,
+        "filter_radius": 0.005,
+        "mesh": "coarse",
+        "design_nx": 20,
+        "design_ny": 20,
+        "scheme": 3,
+        "volume_limit": 0.5,
+        "volume_penalty": 100.0,
+        "iterations": 4000,
+        "outer_tolerance": 1e-07,
+        "balance_tolerance": 1e-05,
+        "velocity_relaxation": 0.6,
+        "pressure_relaxation": 0.3,
+        "write_interval": 200,
+        "diagnostic_interval": 10
+      },
+      "config_sha256": "f59a216885d8e94ba392462fa51f4f7cb9fcd8144b595c3bc117769a36fd75d4",
+      "model_revision": "liu-dimensional-cooling-topology-v1",
+      "source_sha256": {
+        "solver/Make/files": "788f603a7302d6d9f34b160b74f7565a81387f587a74bbdd884b260698841190",
+        "solver/Make/options": "f8a8c5d173658f2e0639e8ea5e9c7c793783bf1827dfbf9ec17e115ddb4d8dab",
+        "solver/flowfieldP012Foam.C": "ac2eddec219ccce025e0b63239ea4609520411f63763f8d21ea74345d966fc3d"
+      },
+      "runtime": {
+        "backend": "docker",
+        "image": "opencfd/openfoam-default:2312",
+        "image_id": "sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2",
+        "repo_digests": [
+          "opencfd/openfoam-default@sha256:097e45046a74ee1dae3e6135df0c42723ba55092d246e7c9932f3bfa1e89b7b2"
+        ],
+        "architecture": "arm64"
+      },
+      "solver_binary_sha256": "ca0d1915b5efaac93ab6389c9bf2e8ec10265856e691a3ff2a7377ce7e3f313b",
+      "wall_time_s": 12.002578957937658,
+      "mesh_validation": {
+        "openfoam_all_checks_passed": true
+      },
+      "objective": -0.005580605278933344,
+      "objectives": {
+        "negative_heat_transfer": -2772.2235069742405,
+        "dissipation": 1.8358086382511286e-07
+      },
+      "constraints": {
+        "fluid_volume": 9.43689570931383e-15
+      },
+      "feasible": true,
+      "metrics": {
+        "heat_transfer": 2772.2235069742405,
+        "dissipation": 1.8358086382511286e-07,
+        "inlet_flow": 4.779778252466599e-05,
+        "outlet_flow": 4.7797782524667104e-05,
+        "pressure_drop": 0.00798717925867767,
+        "pumping_power": 3.817694571917982e-07,
+        "volume_fraction": 0.5000000000000094,
+        "min_temperature": 333.15000000004,
+        "max_temperature": 353.13596043419,
+        "iteration": 155,
+        "cells": 1728,
+        "checks": {
+          "saved_local_continuity": 3.4732170885963083e-12,
+          "saved_energy_balance": 7.410366156548407e-10,
+          "global_mass_error": 2.3250183755368844e-14,
+          "imposed_flow_error": 1.786294605595411e-14,
+          "sealed_wall_flux": 0.0,
+          "inlet_velocity_error": 1.796502003341638e-14,
+          "heat_history_error": 3.329952004148055e-14,
+          "dissipation_history_error": 4.1813922892338136e-15,
+          "power_history_error": 1.5114912532855944e-14,
+          "pressure_history_error": 2.6062619903147164e-15,
+          "flow_history_error": 1.786294605595411e-14,
+          "volume_history_error": 7.327471962526033e-15,
+          "temperature_history_error": 1.5063505998114123e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "last_solver_diagnostics": {
+        "iteration": 155.0,
+        "heat_transfer": 2772.223506974148,
+        "dissipation": 1.835808638251121e-07,
+        "pumping_power": 3.81769457191804e-07,
+        "inlet_flow": 4.779778252466685e-05,
+        "outlet_flow": 4.779778252466734e-05,
+        "pressure_drop": 0.00798717925867765,
+        "volume_error": 1.020739774625931e-14,
+        "local_continuity": 2.958064388236186e-12,
+        "momentum_residual": 9.482830543221989e-07,
+        "energy_balance": 1.791720592075343e-11,
+        "field_change": 7.519031749066535e-08,
+        "min_T": 333.150000000043,
+        "max_T": 353.13596043419,
+        "volume_fraction": 0.5000000000000021
+      }
+    }
+  },
+  "comparisons": {
+    "coarse_to_medium": {
+      "baseline": "sc-baseline",
+      "comparison": "sc-medium",
+      "relative_change_percent": {
+        "heat_transfer": 2.376654737334327,
+        "dissipation": 7.401819747679772,
+        "pressure_drop": 3.283997047010856,
+        "pumping_power": 3.28399704701523,
+        "inlet_flow": 4.196643033083092e-12,
+        "min_temperature": -1.2012613126444194e-11,
+        "max_temperature": -1.3141618304679525e-05
+      }
+    },
+    "medium_to_fine": {
+      "baseline": "sc-medium",
+      "comparison": "sc-fine",
+      "relative_change_percent": {
+        "heat_transfer": 1.0052956473876273,
+        "dissipation": 2.3293150499865467,
+        "pressure_drop": 0.4506575341468144,
+        "pumping_power": 0.45065753414452736,
+        "inlet_flow": -2.2426505097428162e-12,
+        "min_temperature": 0.0,
+        "max_temperature": -1.5598821245799144e-05
+      }
+    },
+    "coarse_to_fine": {
+      "baseline": "sc-baseline",
+      "comparison": "sc-fine",
+      "relative_change_percent": {
+        "heat_transfer": 3.4058427913498113,
+        "dissipation": 9.903546499021921,
+        "pressure_drop": 3.749454161271193,
+        "pumping_power": 3.7494541612732135,
+        "inlet_flow": 1.9539925233402755e-12,
+        "min_temperature": -1.2012613126444194e-11,
+        "max_temperature": -2.8740437507668304e-05
+      }
+    },
+    "tighter_numerics": {
+      "baseline": "sc-baseline",
+      "comparison": "sc-numerics",
+      "relative_change_percent": {
+        "heat_transfer": 1.4962298067189295e-08,
+        "dissipation": 1.8648638855367494e-06,
+        "pressure_drop": 4.526807846350067e-05,
+        "pumping_power": 4.526807848570513e-05,
+        "inlet_flow": 0.0,
+        "min_temperature": -2.9976021664879227e-12,
+        "max_temperature": -4.672373599134971e-10
+      }
+    },
+    "repeatability": {
+      "baseline": "sc-baseline",
+      "comparison": "sc-repeat",
+      "relative_change_percent": {
+        "heat_transfer": 0.0,
+        "dissipation": 0.0,
+        "pressure_drop": 0.0,
+        "pumping_power": 0.0,
+        "inlet_flow": 0.0,
+        "min_temperature": 0.0,
+        "max_temperature": 0.0
+      }
+    }
+  }
+}

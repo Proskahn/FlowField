@@ -29,6 +29,7 @@ p011 = ["numpy>=1.24", "scipy>=1.10", "cmeel-eigen==3.4.1"]
 p009 = ["gmsh==4.13.1", "numpy>=1.24", "scipy>=1.10"]
 p008 = ["numpy>=1.24", "cmeel-eigen==3.4.1"]
 p007 = ["numpy>=1.24", "scipy>=1.10"]
+p012 = ["numpy>=1.24", "scipy>=1.10"]
 
 [project.scripts]
 flowfield-p000 = "flowfield.problems.p000.cli:main"
@@ -38,6 +39,7 @@ flowfield-p009 = "flowfield.problems.level1_small_continuous.p009.cli:main"
 flowfield-p008 = "flowfield.problems.level1_small_continuous.p008.cli:main"
 flowfield-check = "flowfield.stability.cli:main"
 flowfield-p007 = "flowfield.problems.level4_high_dimensional_topology.p007.cli:main"
+flowfield-p012 = "flowfield.problems.level4_high_dimensional_topology.p012.cli:main"
 flowfield-p005 = "flowfield.problems.level1_small_continuous.p005.cli:main"
 flowfield-p006 = "flowfield.problems.level1_small_continuous.p006.cli:main"
 flowfield-optimize = "flowfield.optimization.cli:main"
@@ -63,6 +65,7 @@ where = ["src"]
 "flowfield.problems.level1_small_continuous.p005" = ["monitor/*.C", "monitor/*.H", "monitor/Make/files", "monitor/Make/options", "data/*.json"]
 "flowfield.problems.level1_small_continuous.p006" = ["solver/*.C", "solver/*.H", "solver/Make/files", "solver/Make/options"]
 "flowfield.problems.level4_high_dimensional_topology.p007" = ["solver/*.C", "solver/Make/files", "solver/Make/options"]
+"flowfield.problems.level4_high_dimensional_topology.p012" = ["solver/*.C", "solver/Make/files", "solver/Make/options"]
 
 "flowfield.problems.level1_small_continuous.p008" = ["solver/*.C", "solver/*.H", "solver/Make/files", "solver/Make/options"]
 

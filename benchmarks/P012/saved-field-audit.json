@@ -1,0 +1,168 @@
+{
+  "status": "passed",
+  "scope": "Saved-field qualification and corruption rejection; no CFD rerun",
+  "cases": [
+    {
+      "case": "/Users/zhuang/FlowField/runs/p012-sc-baseline-001",
+      "config_sha256": "f59a216885d8e94ba392462fa51f4f7cb9fcd8144b595c3bc117769a36fd75d4",
+      "objective": -0.005580605278933344,
+      "baseline_checks": {
+        "saved_local_continuity": 3.4732170885963083e-12,
+        "saved_energy_balance": 7.410366156548407e-10,
+        "saved_momentum_residual": 9.482830540510611e-07,
+        "global_mass_error": 2.3250183755368844e-14,
+        "imposed_flow_error": 1.786294605595411e-14,
+        "sealed_wall_flux": 0.0,
+        "outlet_backflow": 0.0,
+        "wall_velocity_error": 0.0,
+        "inlet_flux_error": 6.74927626044583e-16,
+        "inlet_temperature_error": 0.0,
+        "inlet_velocity_error": 1.796502003341638e-14,
+        "heat_history_error": 3.329952004148055e-14,
+        "dissipation_history_error": 4.1813922892338136e-15,
+        "power_history_error": 1.5114912532855944e-14,
+        "pressure_history_error": 2.6062619903147164e-15,
+        "flow_history_error": 1.786294605595411e-14,
+        "volume_history_error": 7.327471962526033e-15,
+        "temperature_history_error": 1.5063505998114123e-13,
+        "outlet_pressure": 0.0
+      },
+      "final_field_sha256": {
+        "p": "2a562733daae4f1b459eaa074d7bb8315b8f5f0be7af12d3e1b5081b461d7d5d",
+        "U": "51d43701d40caba2b738266d5be320c8a8bed640df521874442445611cbce342",
+        "T": "1c45a270fe8d237e9fe761c8cbe7daa8ac580416d30ca56ec6ac15fc5a0b95c8",
+        "phi": "c36711b097b362dcd48ad98748bd42fc2f92a2f61df32ad103068187f73982a3"
+      },
+      "mutations": {
+        "interior_pressure": {
+          "rejected": true,
+          "reason": "P012 saved-field verification failed: {'saved_local_continuity': 3.4732170885963083e-12, 'saved_energy_balance': 7.410366156548407e-10, 'saved_momentum_residual': 0.9999228388469564, 'global_mass_error': 2.3250183755368844e-14, 'imposed_flow_error': np.float64(1.786294605595411e-14), 'sealed_wall_flux': 0.0, 'outlet_backflow': 0.0, 'wall_velocity_error': 0.0, 'inlet_flux_error': 6.74927626044583e-16, 'inlet_temperature_error': 0.0, 'inlet_velocity_error': 1.796502003341638e-14, 'heat_history_error': 3.329952004148055e-14, 'dissipation_history_error': 4.1813922892338136e-15, 'power_history_error': 1.5114912532855944e-14, 'pressure_history_error': 2.6062619903147164e-15, 'flow_history_error': 1.786294605595411e-14, 'volume_history_error': 7.327471962526033e-15, 'temperature_history_error': np.float64(1.5063505998114123e-13), 'outlet_pressure': 0.0}"
+        },
+        "stub_wall_velocity": {
+          "rejected": true,
+          "reason": "P012 saved-field verification failed: {'saved_local_continuity': 3.4732170885963083e-12, 'saved_energy_balance': 7.410366156548407e-10, 'saved_momentum_residual': 0.3046871864516772, 'global_mass_error': 2.3250183755368844e-14, 'imposed_flow_error': np.float64(1.786294605595411e-14), 'sealed_wall_flux': 0.0, 'outlet_backflow': 0.0, 'wall_velocity_error': 51.46682272824006, 'inlet_flux_error': 6.74927626044583e-16, 'inlet_temperature_error': 0.0, 'inlet_velocity_error': 1.796502003341638e-14, 'heat_history_error': 3.329952004148055e-14, 'dissipation_history_error': 4.1813922892338136e-15, 'power_history_error': 1.5114912532855944e-14, 'pressure_history_error': 2.6062619903147164e-15, 'flow_history_error': 1.786294605595411e-14, 'volume_history_error': 7.327471962526033e-15, 'temperature_history_error': np.float64(1.5063505998114123e-13), 'outlet_pressure': 0.0}"
+        },
+        "inlet_temperature": {
+          "rejected": true,
+          "reason": "P012 saved-field verification failed: {'saved_local_continuity': 3.4732170885963083e-12, 'saved_energy_balance': 0.018659680369137257, 'saved_momentum_residual': 9.482830540510611e-07, 'global_mass_error': 2.3250183755368844e-14, 'imposed_flow_error': np.float64(1.786294605595411e-14), 'sealed_wall_flux': 0.0, 'outlet_backflow': 0.0, 'wall_velocity_error': 0.0, 'inlet_flux_error': 6.74927626044583e-16, 'inlet_temperature_error': 0.0125, 'inlet_velocity_error': 1.796502003341638e-14, 'heat_history_error': 3.329952004148055e-14, 'dissipation_history_error': 4.1813922892338136e-15, 'power_history_error': 1.5114912532855944e-14, 'pressure_history_error': 2.6062619903147164e-15, 'flow_history_error': 1.786294605595411e-14, 'volume_history_error': 7.327471962526033e-15, 'temperature_history_error': np.float64(1.5063505998114123e-13), 'outlet_pressure': 0.0}"
+        },
+        "outlet_backflow": {
+          "rejected": true,
+          "reason": "P012 saved-field verification failed: {'saved_local_continuity': 0.20274203057524637, 'saved_energy_balance': 5.07137677650603, 'saved_momentum_residual': 0.04124588334978905, 'global_mass_error': 2.3250183755368844e-14, 'imposed_flow_error': np.float64(1.786294605595411e-14), 'sealed_wall_flux': 0.0, 'outlet_backflow': 0.050685507642943294, 'wall_velocity_error': 0.0, 'inlet_flux_error': 6.74927626044583e-16, 'inlet_temperature_error': 0.0, 'inlet_velocity_error': 1.796502003341638e-14, 'heat_history_error': 3.329952004148055e-14, 'dissipation_history_error': 4.1813922892338136e-15, 'power_history_error': 1.5114912532855944e-14, 'pressure_history_error': 2.6062619903147164e-15, 'flow_history_error': 1.786294605595411e-14, 'volume_history_error': 7.327471962526033e-15, 'temperature_history_error': np.float64(1.5063505998114123e-13), 'outlet_pressure': 0.0}"
+        },
+        "pressure_dimensions": {
+          "rejected": true,
+          "reason": "Unexpected physical dimensions for saved p"
+        }
+      }
+    },
+    {
+      "case": "/Users/zhuang/FlowField/runs/p012-dc-baseline-001",
+      "config_sha256": "a3966ebb115bc53b574631c16fdb2b652cd4e49a9ad07670ded2d29c00c0a6dd",
+      "objective": -0.011563507007165902,
+      "baseline_checks": {
+        "saved_local_continuity": 3.939591822143019e-12,
+        "saved_energy_balance": 4.1695519431281415e-10,
+        "saved_momentum_residual": 1.0216371602138398e-06,
+        "global_mass_error": 1.4176941314248995e-16,
+        "imposed_flow_error": 3.260696502277269e-15,
+        "sealed_wall_flux": 0.0,
+        "outlet_backflow": 0.0,
+        "wall_velocity_error": 0.0,
+        "inlet_flux_error": 1.7478894930897808e-15,
+        "inlet_temperature_error": 0.0,
+        "inlet_velocity_error": 2.903437581158203e-15,
+        "heat_history_error": 5.315372555764157e-14,
+        "dissipation_history_error": 4.360888292524459e-15,
+        "power_history_error": 2.972476339902311e-16,
+        "pressure_history_error": 3.142533117270392e-15,
+        "flow_history_error": 3.260696502277269e-15,
+        "volume_history_error": 7.438494264988549e-15,
+        "temperature_history_error": 1.6484591469634324e-13,
+        "outlet_pressure": 0.0
+      },
+      "final_field_sha256": {
+        "p": "d9de8b0665d646ca9ddd782b3637cedc2c029b3f52a6de8a466db5ac9985ac60",
+        "U": "972de43a0dd369a4c62e483a84dc4f1b5153f7fc737e054c3453d861bd32f85a",
+        "T": "3f83c0496f747c2b58c72ba99c3dc63cbfe5ed0163c268938f2b9d2199e57b46",
+        "phi": "8a150ffa876013dde20aadc3e9e3fcab31b76c938ff67c913f9106c888768a55"
+      },
+      "mutations": {
+        "interior_pressure": {
+          "rejected": true,
+          "reason": "P012 saved-field verification failed: {'saved_local_continuity': 3.939591822143019e-12, 'saved_energy_balance': 4.1695519431281415e-10, 'saved_momentum_residual': 0.9997372869578637, 'global_mass_error': 1.4176941314248995e-16, 'imposed_flow_error': np.float64(3.260696502277269e-15), 'sealed_wall_flux': 0.0, 'outlet_backflow': 0.0, 'wall_velocity_error': 0.0, 'inlet_flux_error': 1.7478894930897808e-15, 'inlet_temperature_error': 0.0, 'inlet_velocity_error': 2.903437581158203e-15, 'heat_history_error': 5.315372555764157e-14, 'dissipation_history_error': 4.360888292524459e-15, 'power_history_error': 2.972476339902311e-16, 'pressure_history_error': 3.142533117270392e-15, 'flow_history_error': 3.260696502277269e-15, 'volume_history_error': 7.438494264988549e-15, 'temperature_history_error': np.float64(1.6484591469634324e-13), 'outlet_pressure': 0.0}"
+        },
+        "stub_wall_velocity": {
+          "rejected": true,
+          "reason": "P012 saved-field verification failed: {'saved_local_continuity': 3.939591822143019e-12, 'saved_energy_balance': 4.1695519431281415e-10, 'saved_momentum_residual': 0.08946591331778797, 'global_mass_error': 1.4176941314248995e-16, 'imposed_flow_error': np.float64(3.260696502277269e-15), 'sealed_wall_flux': 0.0, 'outlet_backflow': 0.0, 'wall_velocity_error': 25.73341136412003, 'inlet_flux_error': 1.7478894930897808e-15, 'inlet_temperature_error': 0.0, 'inlet_velocity_error': 2.903437581158203e-15, 'heat_history_error': 5.315372555764157e-14, 'dissipation_history_error': 4.360888292524459e-15, 'power_history_error': 2.972476339902311e-16, 'pressure_history_error': 3.142533117270392e-15, 'flow_history_error': 3.260696502277269e-15, 'volume_history_error': 7.438494264988549e-15, 'temperature_history_error': np.float64(1.6484591469634324e-13), 'outlet_pressure': 0.0}"
+        },
+        "inlet_temperature": {
+          "rejected": true,
+          "reason": "P012 saved-field verification failed: {'saved_local_continuity': 3.939591822143019e-12, 'saved_energy_balance': 0.020041942955855412, 'saved_momentum_residual': 1.0216371602138398e-06, 'global_mass_error': 1.4176941314248995e-16, 'imposed_flow_error': np.float64(3.260696502277269e-15), 'sealed_wall_flux': 0.0, 'outlet_backflow': 0.0, 'wall_velocity_error': 0.0, 'inlet_flux_error': 1.7478894930897808e-15, 'inlet_temperature_error': 0.0125, 'inlet_velocity_error': 2.903437581158203e-15, 'heat_history_error': 5.315372555764157e-14, 'dissipation_history_error': 4.360888292524459e-15, 'power_history_error': 2.972476339902311e-16, 'pressure_history_error': 3.142533117270392e-15, 'flow_history_error': 3.260696502277269e-15, 'volume_history_error': 7.438494264988549e-15, 'temperature_history_error': np.float64(1.6484591469634324e-13), 'outlet_pressure': 0.0}"
+        },
+        "outlet_backflow": {
+          "rejected": true,
+          "reason": "P012 saved-field verification failed: {'saved_local_continuity': 0.35694257538766616, 'saved_energy_balance': 9.840091363371858, 'saved_momentum_residual': 0.12183647704170375, 'global_mass_error': 1.4176941314248995e-16, 'imposed_flow_error': np.float64(3.260696502277269e-15), 'sealed_wall_flux': 0.0, 'outlet_backflow': 0.08923564384593206, 'wall_velocity_error': 0.0, 'inlet_flux_error': 1.7478894930897808e-15, 'inlet_temperature_error': 0.0, 'inlet_velocity_error': 2.903437581158203e-15, 'heat_history_error': 5.315372555764157e-14, 'dissipation_history_error': 4.360888292524459e-15, 'power_history_error': 2.972476339902311e-16, 'pressure_history_error': 3.142533117270392e-15, 'flow_history_error': 3.260696502277269e-15, 'volume_history_error': 7.438494264988549e-15, 'temperature_history_error': np.float64(1.6484591469634324e-13), 'outlet_pressure': 0.0}"
+        },
+        "pressure_dimensions": {
+          "rejected": true,
+          "reason": "Unexpected physical dimensions for saved p"
+        }
+      }
+    },
+    {
+      "case": "/Users/zhuang/FlowField/runs/p012-odc-baseline-001",
+      "config_sha256": "2e84e14e9df30656e3871346c52b4e55c608f33948d27ebded1510b5c23452cb",
+      "objective": -0.011796170101864843,
+      "baseline_checks": {
+        "saved_local_continuity": 3.927838585945341e-12,
+        "saved_energy_balance": 4.1391102576148147e-10,
+        "saved_momentum_residual": 2.79818233564346e-07,
+        "global_mass_error": 7.939087135979437e-15,
+        "imposed_flow_error": 2.551849436564819e-15,
+        "sealed_wall_flux": 0.0,
+        "outlet_backflow": 0.0,
+        "wall_velocity_error": 0.0,
+        "inlet_flux_error": 8.30680155131777e-16,
+        "inlet_temperature_error": 0.0,
+        "inlet_velocity_error": 2.903437581158203e-15,
+        "heat_history_error": 9.24159207038913e-14,
+        "dissipation_history_error": 3.387270569158564e-15,
+        "power_history_error": 9.215202174667862e-16,
+        "pressure_history_error": 1.8041496758911505e-15,
+        "flow_history_error": 2.835388262849799e-15,
+        "volume_history_error": 7.327471962526033e-15,
+        "temperature_history_error": 1.3642420526593923e-13,
+        "outlet_pressure": 0.0
+      },
+      "final_field_sha256": {
+        "p": "c12f62495099a9b46ad689e622c299e47055e9ebb5a70d5847bebd99cb3be404",
+        "U": "b3854b1ca0531c9c0409962e8226fab380de2e1b24fe70336d3b5a3d3b9ec4ac",
+        "T": "8697468946e9404ccb6a5ebbd3b3ae666fadfb1c609b651b0be0dd88dcb54c42",
+        "phi": "bec8df855382a7af8c441e94459010fe4678bcdd67bb5c01228c8d6428bdf4c7"
+      },
+      "mutations": {
+        "interior_pressure": {
+          "rejected": true,
+          "reason": "P012 saved-field verification failed: {'saved_local_continuity': 3.927838585945341e-12, 'saved_energy_balance': 4.1391102576148147e-10, 'saved_momentum_residual': 0.9996819354031694, 'global_mass_error': 7.939087135979437e-15, 'imposed_flow_error': np.float64(2.551849436564819e-15), 'sealed_wall_flux': 0.0, 'outlet_backflow': 0.0, 'wall_velocity_error': 0.0, 'inlet_flux_error': 8.30680155131777e-16, 'inlet_temperature_error': 0.0, 'inlet_velocity_error': 2.903437581158203e-15, 'heat_history_error': 9.24159207038913e-14, 'dissipation_history_error': 3.387270569158564e-15, 'power_history_error': 9.215202174667862e-16, 'pressure_history_error': 1.8041496758911505e-15, 'flow_history_error': 2.835388262849799e-15, 'volume_history_error': 7.327471962526033e-15, 'temperature_history_error': np.float64(1.3642420526593923e-13), 'outlet_pressure': 0.0}"
+        },
+        "stub_wall_velocity": {
+          "rejected": true,
+          "reason": "P012 saved-field verification failed: {'saved_local_continuity': 3.927838585945341e-12, 'saved_energy_balance': 4.1391102576148147e-10, 'saved_momentum_residual': 0.07385522401444514, 'global_mass_error': 7.939087135979437e-15, 'imposed_flow_error': np.float64(2.551849436564819e-15), 'sealed_wall_flux': 0.0, 'outlet_backflow': 0.0, 'wall_velocity_error': 25.73341136412003, 'inlet_flux_error': 8.30680155131777e-16, 'inlet_temperature_error': 0.0, 'inlet_velocity_error': 2.903437581158203e-15, 'heat_history_error': 9.24159207038913e-14, 'dissipation_history_error': 3.387270569158564e-15, 'power_history_error': 9.215202174667862e-16, 'pressure_history_error': 1.8041496758911505e-15, 'flow_history_error': 2.835388262849799e-15, 'volume_history_error': 7.327471962526033e-15, 'temperature_history_error': np.float64(1.3642420526593923e-13), 'outlet_pressure': 0.0}"
+        },
+        "inlet_temperature": {
+          "rejected": true,
+          "reason": "P012 saved-field verification failed: {'saved_local_continuity': 3.927838585945341e-12, 'saved_energy_balance': 0.0200876929227192, 'saved_momentum_residual': 2.79818233564346e-07, 'global_mass_error': 7.939087135979437e-15, 'imposed_flow_error': np.float64(2.551849436564819e-15), 'sealed_wall_flux': 0.0, 'outlet_backflow': 0.0, 'wall_velocity_error': 0.0, 'inlet_flux_error': 8.30680155131777e-16, 'inlet_temperature_error': 0.0125, 'inlet_velocity_error': 2.903437581158203e-15, 'heat_history_error': 9.24159207038913e-14, 'dissipation_history_error': 3.387270569158564e-15, 'power_history_error': 9.215202174667862e-16, 'pressure_history_error': 1.8041496758911505e-15, 'flow_history_error': 2.835388262849799e-15, 'volume_history_error': 7.327471962526033e-15, 'temperature_history_error': np.float64(1.3642420526593923e-13), 'outlet_pressure': 0.0}"
+        },
+        "outlet_backflow": {
+          "rejected": true,
+          "reason": "P012 saved-field verification failed: {'saved_local_continuity': 0.37198118404686387, 'saved_energy_balance': 10.27347639200592, 'saved_momentum_residual': 0.10680373898746148, 'global_mass_error': 7.939087135979437e-15, 'imposed_flow_error': np.float64(2.551849436564819e-15), 'sealed_wall_flux': 0.0, 'outlet_backflow': 0.0929952960107346, 'wall_velocity_error': 0.0, 'inlet_flux_error': 8.30680155131777e-16, 'inlet_temperature_error': 0.0, 'inlet_velocity_error': 2.903437581158203e-15, 'heat_history_error': 9.24159207038913e-14, 'dissipation_history_error': 3.387270569158564e-15, 'power_history_error': 9.215202174667862e-16, 'pressure_history_error': 1.8041496758911505e-15, 'flow_history_error': 2.835388262849799e-15, 'volume_history_error': 7.327471962526033e-15, 'temperature_history_error': np.float64(1.3642420526593923e-13), 'outlet_pressure': 0.0}"
+        },
+        "pressure_dimensions": {
+          "rejected": true,
+          "reason": "Unexpected physical dimensions for saved p"
+        }
+      }
+    }
+  ]
+}

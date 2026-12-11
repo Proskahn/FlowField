@@ -1,0 +1,677 @@
+{
+  "problem": "P012",
+  "model_revision": "liu-dimensional-cooling-topology-v1",
+  "verification_date": "2026-12-11",
+  "status": "provisional_2d_reconstruction_numerically_qualified",
+  "paper_validated": false,
+  "original_optimized_layouts_reproduced": false,
+  "three_dimensional_PEC_reproduced": false,
+  "numerically_qualified_case_count": 10,
+  "checker_status": "passed",
+  "checker_report": "runs/p012-final-check-001/report.html",
+  "case_provenance_record": "benchmarks/P012/verification-cases.json",
+  "fresh_independent_saved_field_audits": {
+    "runs/p012-dc-baseline-001": {
+      "status": "passed",
+      "iteration": 428.0,
+      "metrics": {
+        "heat_transfer": 5030.530588703011,
+        "dissipation": 9.468909407615958e-07,
+        "inlet_flow": 9.5595565049334e-05,
+        "outlet_flow": 9.559556504933399e-05,
+        "pressure_drop": 0.029808776616525798,
+        "pumping_power": 2.849586844086159e-06,
+        "volume_fraction": 0.5000000000000095,
+        "min_temperature": 333.14999999999,
+        "max_temperature": 353.11279961045,
+        "iteration": 428,
+        "cells": 1728,
+        "checks": {
+          "saved_local_continuity": 3.939591822143019e-12,
+          "saved_energy_balance": 4.1695519431281415e-10,
+          "saved_momentum_residual": 1.0216371602138398e-06,
+          "global_mass_error": 1.4176941314248995e-16,
+          "imposed_flow_error": 3.260696502277269e-15,
+          "sealed_wall_flux": 0.0,
+          "outlet_backflow": 0.0,
+          "wall_velocity_error": 0.0,
+          "inlet_flux_error": 1.7478894930897808e-15,
+          "inlet_temperature_error": 0.0,
+          "inlet_velocity_error": 2.903437581158203e-15,
+          "heat_history_error": 5.315372555764157e-14,
+          "dissipation_history_error": 4.360888292524459e-15,
+          "power_history_error": 2.972476339902311e-16,
+          "pressure_history_error": 3.142533117270392e-15,
+          "flow_history_error": 3.260696502277269e-15,
+          "volume_history_error": 7.438494264988549e-15,
+          "temperature_history_error": 1.6484591469634324e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "objective": -0.011563507007165902,
+      "constraints": {
+        "fluid_volume": 9.547918011776346e-15
+      },
+      "feasible": true
+    },
+    "runs/p012-odc-baseline-001": {
+      "status": "passed",
+      "iteration": 124.0,
+      "metrics": {
+        "heat_transfer": 5019.07349265485,
+        "dissipation": 8.752224703816603e-07,
+        "inlet_flow": 9.5595565049334e-05,
+        "outlet_flow": 9.559556504933325e-05,
+        "pressure_drop": 0.028845558090183666,
+        "pumping_power": 2.7575074247944954e-06,
+        "volume_fraction": 0.5000000000000094,
+        "min_temperature": 333.14999999999,
+        "max_temperature": 352.94966090653,
+        "iteration": 124,
+        "cells": 1728,
+        "checks": {
+          "saved_local_continuity": 3.927838585945341e-12,
+          "saved_energy_balance": 4.1391102576148147e-10,
+          "saved_momentum_residual": 2.79818233564346e-07,
+          "global_mass_error": 7.939087135979437e-15,
+          "imposed_flow_error": 2.551849436564819e-15,
+          "sealed_wall_flux": 0.0,
+          "outlet_backflow": 0.0,
+          "wall_velocity_error": 0.0,
+          "inlet_flux_error": 8.30680155131777e-16,
+          "inlet_temperature_error": 0.0,
+          "inlet_velocity_error": 2.903437581158203e-15,
+          "heat_history_error": 9.24159207038913e-14,
+          "dissipation_history_error": 3.387270569158564e-15,
+          "power_history_error": 9.215202174667862e-16,
+          "pressure_history_error": 1.8041496758911505e-15,
+          "flow_history_error": 2.835388262849799e-15,
+          "volume_history_error": 7.327471962526033e-15,
+          "temperature_history_error": 1.3642420526593923e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "objective": -0.011796170101864843,
+      "constraints": {
+        "fluid_volume": 9.43689570931383e-15
+      },
+      "feasible": true
+    },
+    "runs/p012-random-smoke-001/P012/cases/P012-9347def576b6446da3c0a042ae0bef03": {
+      "status": "passed",
+      "iteration": 142.0,
+      "metrics": {
+        "heat_transfer": 3008.861003713904,
+        "dissipation": 2.6903931233594896e-07,
+        "inlet_flow": 4.779778252466599e-05,
+        "outlet_flow": 4.779778252466915e-05,
+        "pressure_drop": 0.010422850238263752,
+        "pumping_power": 4.98189128975694e-07,
+        "volume_fraction": 0.4999999999989954,
+        "min_temperature": 333.14999999998,
+        "max_temperature": 353.13616520005,
+        "iteration": 142,
+        "cells": 1728,
+        "checks": {
+          "saved_local_continuity": 5.856034988561098e-12,
+          "saved_energy_balance": 6.941185797082498e-10,
+          "saved_momentum_residual": 2.543079414510202e-07,
+          "global_mass_error": 6.606454652440171e-14,
+          "imposed_flow_error": 1.786294605595411e-14,
+          "sealed_wall_flux": 0.0,
+          "outlet_backflow": 0.0,
+          "wall_velocity_error": 0.0,
+          "inlet_flux_error": 6.74927626044583e-16,
+          "inlet_temperature_error": 0.0,
+          "inlet_velocity_error": 1.796502003341638e-14,
+          "heat_history_error": 1.9798821844078498e-14,
+          "dissipation_history_error": 1.7709532064057392e-15,
+          "power_history_error": 1.0626397912824915e-15,
+          "pressure_history_error": 1.930641989602552e-14,
+          "flow_history_error": 1.786294605595411e-14,
+          "volume_history_error": 9.992007221626409e-15,
+          "temperature_history_error": 2.3021584638627245e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "objective": -0.005016856204003067,
+      "constraints": {
+        "fluid_volume": -1.0045853038320729e-12
+      },
+      "feasible": true
+    },
+    "runs/p012-random-smoke-001/P012/cases/P012-98e6e56c3fa445278efd710031b8a5df": {
+      "status": "passed",
+      "iteration": 120.0,
+      "metrics": {
+        "heat_transfer": 2838.196111608369,
+        "dissipation": 3.773592162918828e-07,
+        "inlet_flow": 4.779778252466599e-05,
+        "outlet_flow": 4.779778252466407e-05,
+        "pressure_drop": 0.013102161246308638,
+        "pumping_power": 6.262542538541672e-07,
+        "volume_fraction": 0.499999999998993,
+        "min_temperature": 333.15000000004,
+        "max_temperature": 353.14152670809,
+        "iteration": 120,
+        "cells": 1728,
+        "checks": {
+          "saved_local_continuity": 6.063502373505083e-12,
+          "saved_energy_balance": 7.203504595154016e-10,
+          "saved_momentum_residual": 1.4675333425110468e-07,
+          "global_mass_error": 4.0262513332467996e-14,
+          "imposed_flow_error": 1.786294605595411e-14,
+          "sealed_wall_flux": 0.0,
+          "outlet_backflow": 0.0,
+          "wall_velocity_error": 0.0,
+          "inlet_flux_error": 6.74927626044583e-16,
+          "inlet_temperature_error": 0.0,
+          "inlet_velocity_error": 1.796502003341638e-14,
+          "heat_history_error": 3.6499044624944047e-13,
+          "dissipation_history_error": 1.823764307141749e-15,
+          "power_history_error": 1.572325928523626e-14,
+          "pressure_history_error": 2.118396735763627e-15,
+          "flow_history_error": 1.786294605595411e-14,
+          "volume_history_error": 9.547918011776346e-15,
+          "temperature_history_error": 1.5631940186722204e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "objective": -0.002890475812574167,
+      "constraints": {
+        "fluid_volume": -1.006972283335017e-12
+      },
+      "feasible": true
+    },
+    "runs/p012-random-smoke-001/P012/cases/P012-a6743080e3924ee99fa3dca6425aa211": {
+      "status": "passed",
+      "iteration": 155.0,
+      "metrics": {
+        "heat_transfer": 2772.2235069742405,
+        "dissipation": 1.8358086382511286e-07,
+        "inlet_flow": 4.779778252466599e-05,
+        "outlet_flow": 4.7797782524667104e-05,
+        "pressure_drop": 0.00798717925867767,
+        "pumping_power": 3.817694571917982e-07,
+        "volume_fraction": 0.5000000000000094,
+        "min_temperature": 333.15000000004,
+        "max_temperature": 353.13596043419,
+        "iteration": 155,
+        "cells": 1728,
+        "checks": {
+          "saved_local_continuity": 3.4732170885963083e-12,
+          "saved_energy_balance": 7.410366156548407e-10,
+          "saved_momentum_residual": 9.482830540510611e-07,
+          "global_mass_error": 2.3250183755368844e-14,
+          "imposed_flow_error": 1.786294605595411e-14,
+          "sealed_wall_flux": 0.0,
+          "outlet_backflow": 0.0,
+          "wall_velocity_error": 0.0,
+          "inlet_flux_error": 6.74927626044583e-16,
+          "inlet_temperature_error": 0.0,
+          "inlet_velocity_error": 1.796502003341638e-14,
+          "heat_history_error": 3.329952004148055e-14,
+          "dissipation_history_error": 4.1813922892338136e-15,
+          "power_history_error": 1.5114912532855944e-14,
+          "pressure_history_error": 2.6062619903147164e-15,
+          "flow_history_error": 1.786294605595411e-14,
+          "volume_history_error": 7.327471962526033e-15,
+          "temperature_history_error": 1.5063505998114123e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "objective": -0.005580605278933344,
+      "constraints": {
+        "fluid_volume": 9.43689570931383e-15
+      },
+      "feasible": true
+    },
+    "runs/p012-sc-baseline-001": {
+      "status": "passed",
+      "iteration": 155.0,
+      "metrics": {
+        "heat_transfer": 2772.2235069742405,
+        "dissipation": 1.8358086382511286e-07,
+        "inlet_flow": 4.779778252466599e-05,
+        "outlet_flow": 4.7797782524667104e-05,
+        "pressure_drop": 0.00798717925867767,
+        "pumping_power": 3.817694571917982e-07,
+        "volume_fraction": 0.5000000000000094,
+        "min_temperature": 333.15000000004,
+        "max_temperature": 353.13596043419,
+        "iteration": 155,
+        "cells": 1728,
+        "checks": {
+          "saved_local_continuity": 3.4732170885963083e-12,
+          "saved_energy_balance": 7.410366156548407e-10,
+          "saved_momentum_residual": 9.482830540510611e-07,
+          "global_mass_error": 2.3250183755368844e-14,
+          "imposed_flow_error": 1.786294605595411e-14,
+          "sealed_wall_flux": 0.0,
+          "outlet_backflow": 0.0,
+          "wall_velocity_error": 0.0,
+          "inlet_flux_error": 6.74927626044583e-16,
+          "inlet_temperature_error": 0.0,
+          "inlet_velocity_error": 1.796502003341638e-14,
+          "heat_history_error": 3.329952004148055e-14,
+          "dissipation_history_error": 4.1813922892338136e-15,
+          "power_history_error": 1.5114912532855944e-14,
+          "pressure_history_error": 2.6062619903147164e-15,
+          "flow_history_error": 1.786294605595411e-14,
+          "volume_history_error": 7.327471962526033e-15,
+          "temperature_history_error": 1.5063505998114123e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "objective": -0.005580605278933344,
+      "constraints": {
+        "fluid_volume": 9.43689570931383e-15
+      },
+      "feasible": true
+    },
+    "runs/p012-sc-fine-001": {
+      "status": "passed",
+      "iteration": 685.0,
+      "metrics": {
+        "heat_transfer": 2866.6410814466276,
+        "dissipation": 2.01761880037339e-07,
+        "inlet_flow": 4.779778252466693e-05,
+        "outlet_flow": 4.7797782524666596e-05,
+        "pressure_drop": 0.008286654883760349,
+        "pumping_power": 3.9608372799094623e-07,
+        "volume_fraction": 0.5000000000000457,
+        "min_temperature": 333.15,
+        "max_temperature": 353.13585894137,
+        "iteration": 685,
+        "cells": 15552,
+        "checks": {
+          "saved_local_continuity": 2.7791119781061668e-12,
+          "saved_energy_balance": 6.52042122002227e-09,
+          "saved_momentum_residual": 6.003183519727141e-06,
+          "global_mass_error": 6.946701243982019e-15,
+          "imposed_flow_error": 1.701232957709882e-15,
+          "sealed_wall_flux": 0.0,
+          "outlet_backflow": 0.0,
+          "wall_velocity_error": 0.0,
+          "inlet_flux_error": 1.954694240044466e-14,
+          "inlet_temperature_error": 0.0,
+          "inlet_velocity_error": 1.796502003341638e-14,
+          "heat_history_error": 5.076294804588283e-14,
+          "dissipation_history_error": 4.985340266844926e-15,
+          "power_history_error": 2.539492419863998e-15,
+          "pressure_history_error": 8.373576553194733e-16,
+          "flow_history_error": 1.8430023708523722e-15,
+          "volume_history_error": 3.11972669919669e-14,
+          "temperature_history_error": 2.3021584638627245e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "objective": -0.005592890505329542,
+      "constraints": {
+        "fluid_volume": 4.574118861455645e-14
+      },
+      "feasible": true
+    },
+    "runs/p012-sc-medium-001": {
+      "status": "passed",
+      "iteration": 388.0,
+      "metrics": {
+        "heat_transfer": 2838.1096882822394,
+        "dissipation": 1.9716918845668118e-07,
+        "inlet_flow": 4.7797782524668e-05,
+        "outlet_flow": 4.77977825246662e-05,
+        "pressure_drop": 0.008249477989672108,
+        "pumping_power": 3.9430675489238295e-07,
+        "volume_fraction": 0.5000000000000265,
+        "min_temperature": 333.15,
+        "max_temperature": 353.13591402641,
+        "iteration": 388,
+        "cells": 6912,
+        "checks": {
+          "saved_local_continuity": 3.345682810062293e-12,
+          "saved_energy_balance": 2.8842016626999117e-09,
+          "saved_momentum_residual": 2.6777797276621657e-06,
+          "global_mass_error": 3.756889448275905e-14,
+          "imposed_flow_error": 2.410080023422279e-14,
+          "sealed_wall_flux": 0.0,
+          "outlet_backflow": 0.0,
+          "wall_velocity_error": 0.0,
+          "inlet_flux_error": 4.201857118041484e-14,
+          "inlet_temperature_error": 0.0,
+          "inlet_velocity_error": 1.796502003341638e-14,
+          "heat_history_error": 9.59771443315349e-14,
+          "dissipation_history_error": 6.712453352596822e-16,
+          "power_history_error": 2.0138975003551138e-14,
+          "pressure_history_error": 4.205656353404629e-15,
+          "flow_history_error": 2.410080023422279e-14,
+          "volume_history_error": 1.0336176359260207e-13,
+          "temperature_history_error": 2.4442670110147445e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "objective": -0.005575745203826475,
+      "constraints": {
+        "fluid_volume": 2.653433028854124e-14
+      },
+      "feasible": true
+    },
+    "runs/p012-sc-numerics-001": {
+      "status": "passed",
+      "iteration": 181.0,
+      "metrics": {
+        "heat_transfer": 2772.223507389029,
+        "dissipation": 1.835808672486461e-07,
+        "inlet_flow": 4.779778252466599e-05,
+        "outlet_flow": 4.7797782524666826e-05,
+        "pressure_drop": 0.007987182874320244,
+        "pumping_power": 3.8176963001149576e-07,
+        "volume_fraction": 0.5000000000000094,
+        "min_temperature": 333.15000000003,
+        "max_temperature": 353.13596043254,
+        "iteration": 181,
+        "cells": 1728,
+        "checks": {
+          "saved_local_continuity": 3.0862068289196157e-12,
+          "saved_energy_balance": 7.324706471543746e-10,
+          "saved_momentum_residual": 6.028330929494724e-08,
+          "global_mass_error": 1.743763781652663e-14,
+          "imposed_flow_error": 1.786294605595411e-14,
+          "sealed_wall_flux": 0.0,
+          "outlet_backflow": 0.0,
+          "wall_velocity_error": 0.0,
+          "inlet_flux_error": 6.74927626044583e-16,
+          "inlet_temperature_error": 0.0,
+          "inlet_velocity_error": 1.796502003341638e-14,
+          "heat_history_error": 3.5448405319641656e-13,
+          "dissipation_history_error": 4.902321902852496e-15,
+          "power_history_error": 1.9274971477040103e-14,
+          "pressure_history_error": 1.7375072070070186e-15,
+          "flow_history_error": 1.786294605595411e-14,
+          "volume_history_error": 7.327471962526033e-15,
+          "temperature_history_error": 1.7621459846850485e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "objective": -0.005580605229153817,
+      "constraints": {
+        "fluid_volume": 9.43689570931383e-15
+      },
+      "feasible": true
+    },
+    "runs/p012-sc-repeat-001": {
+      "status": "passed",
+      "iteration": 155.0,
+      "metrics": {
+        "heat_transfer": 2772.2235069742405,
+        "dissipation": 1.8358086382511286e-07,
+        "inlet_flow": 4.779778252466599e-05,
+        "outlet_flow": 4.7797782524667104e-05,
+        "pressure_drop": 0.00798717925867767,
+        "pumping_power": 3.817694571917982e-07,
+        "volume_fraction": 0.5000000000000094,
+        "min_temperature": 333.15000000004,
+        "max_temperature": 353.13596043419,
+        "iteration": 155,
+        "cells": 1728,
+        "checks": {
+          "saved_local_continuity": 3.4732170885963083e-12,
+          "saved_energy_balance": 7.410366156548407e-10,
+          "saved_momentum_residual": 9.482830540510611e-07,
+          "global_mass_error": 2.3250183755368844e-14,
+          "imposed_flow_error": 1.786294605595411e-14,
+          "sealed_wall_flux": 0.0,
+          "outlet_backflow": 0.0,
+          "wall_velocity_error": 0.0,
+          "inlet_flux_error": 6.74927626044583e-16,
+          "inlet_temperature_error": 0.0,
+          "inlet_velocity_error": 1.796502003341638e-14,
+          "heat_history_error": 3.329952004148055e-14,
+          "dissipation_history_error": 4.1813922892338136e-15,
+          "power_history_error": 1.5114912532855944e-14,
+          "pressure_history_error": 2.6062619903147164e-15,
+          "flow_history_error": 1.786294605595411e-14,
+          "volume_history_error": 7.327471962526033e-15,
+          "temperature_history_error": 1.5063505998114123e-13,
+          "outlet_pressure": 0.0
+        },
+        "units": {
+          "heat_transfer": "W/m",
+          "dissipation": "W/m",
+          "inlet_flow": "m2/s",
+          "pressure_drop": "Pa",
+          "pumping_power": "W/m",
+          "temperature": "K"
+        }
+      },
+      "objective": -0.005580605278933344,
+      "constraints": {
+        "fluid_volume": 9.43689570931383e-15
+      },
+      "feasible": true
+    }
+  },
+  "mesh_independence_established": false,
+  "mesh_sensitivity": {
+    "coarse_to_medium": {
+      "baseline": "sc-baseline",
+      "comparison": "sc-medium",
+      "relative_change_percent": {
+        "heat_transfer": 2.376654737334327,
+        "dissipation": 7.401819747679772,
+        "pressure_drop": 3.283997047010856,
+        "pumping_power": 3.28399704701523,
+        "inlet_flow": 4.196643033083092e-12,
+        "min_temperature": -1.2012613126444194e-11,
+        "max_temperature": -1.3141618304679525e-05
+      }
+    },
+    "medium_to_fine": {
+      "baseline": "sc-medium",
+      "comparison": "sc-fine",
+      "relative_change_percent": {
+        "heat_transfer": 1.0052956473876273,
+        "dissipation": 2.3293150499865467,
+        "pressure_drop": 0.4506575341468144,
+        "pumping_power": 0.45065753414452736,
+        "inlet_flow": -2.2426505097428162e-12,
+        "min_temperature": 0.0,
+        "max_temperature": -1.5598821245799144e-05
+      }
+    },
+    "coarse_to_fine": {
+      "baseline": "sc-baseline",
+      "comparison": "sc-fine",
+      "relative_change_percent": {
+        "heat_transfer": 3.4058427913498113,
+        "dissipation": 9.903546499021921,
+        "pressure_drop": 3.749454161271193,
+        "pumping_power": 3.7494541612732135,
+        "inlet_flow": 1.9539925233402755e-12,
+        "min_temperature": -1.2012613126444194e-11,
+        "max_temperature": -2.8740437507668304e-05
+      }
+    },
+    "tighter_numerics": {
+      "baseline": "sc-baseline",
+      "comparison": "sc-numerics",
+      "relative_change_percent": {
+        "heat_transfer": 1.4962298067189295e-08,
+        "dissipation": 1.8648638855367494e-06,
+        "pressure_drop": 4.526807846350067e-05,
+        "pumping_power": 4.526807848570513e-05,
+        "inlet_flow": 0.0,
+        "min_temperature": -2.9976021664879227e-12,
+        "max_temperature": -4.672373599134971e-10
+      }
+    },
+    "repeatability": {
+      "baseline": "sc-baseline",
+      "comparison": "sc-repeat",
+      "relative_change_percent": {
+        "heat_transfer": 0.0,
+        "dissipation": 0.0,
+        "pressure_drop": 0.0,
+        "pumping_power": 0.0,
+        "inlet_flow": 0.0,
+        "min_temperature": 0.0,
+        "max_temperature": 0.0
+      }
+    }
+  },
+  "optimizer_integration": {
+    "algorithm": "RandomSearch",
+    "budget": 3,
+    "seed": 42,
+    "attempts": 3,
+    "successful_evaluations": 3,
+    "failed_evaluations": 0,
+    "baseline_objective": -0.005580605278933344,
+    "best_objective": -0.005580605278933344,
+    "objective_improvement": 0.0,
+    "random_repaired_draws": 2,
+    "wall_time_s": 31.999453250085935
+  },
+  "optimizer_scope": "Three-evaluation random-search integration smoke, including mandatory baseline; no paper optimum reproduced.",
+  "corruption_rejection": {
+    "passed": 15,
+    "attempted": 15,
+    "evidence": "benchmarks/P012/saved-field-audit.json"
+  },
+  "tests": [
+    {
+      "command": ".venv/bin/python -m unittest discover -s tests -p 'test_p012*.py' -v",
+      "tests": 10,
+      "passed": 10
+    },
+    {
+      "command": ".venv/bin/python -m unittest discover -s tests -p test_framework.py -v",
+      "tests": 10,
+      "passed": 10
+    },
+    {
+      "command": ".venv/bin/python -m unittest discover -s tests -p test_p007.py -v",
+      "tests": 10,
+      "passed": 10
+    },
+    {
+      "suite": "test_stability.py",
+      "tests": 27,
+      "errors": 8,
+      "reason": "Pre-existing missing P006Problem export/module"
+    },
+    {
+      "suite": "test_suite.py",
+      "tests": 11,
+      "errors": 2,
+      "reason": "Pre-existing missing P006Problem export/module"
+    },
+    {
+      "suite": "test_architecture.py",
+      "tests": 6,
+      "errors": 1,
+      "reason": "Pre-existing missing P006Problem export/module"
+    }
+  ],
+  "regression_limit": "Full-suite success is not claimed. P006 __init__.py is absent in both the working tree and HEAD; unrelated P006 failures were not modified.",
+  "entrypoints_verified": [
+    "flowfield list/describe P012",
+    "flowfield-p012 --help",
+    "generic optimize P012",
+    "generic checker inspect P012",
+    "native launcher bash syntax"
+  ],
+  "source_sha256": {
+    "src/flowfield/problems/level4_high_dimensional_topology/p012/__init__.py": "0966ad422d5544a5a47544c088476713793fe84a3a780e121b308455410afa3d",
+    "src/flowfield/problems/level4_high_dimensional_topology/p012/case.py": "f0d8f372fc6b68c5c52362ddeef29fd354a472c2e2da511e17314b0eea12dfcc",
+    "src/flowfield/problems/level4_high_dimensional_topology/p012/cli.py": "73c77b810603b910c66e508b9d650b5fc59fd040c7a2681af7defae2f2772f74",
+    "src/flowfield/problems/level4_high_dimensional_topology/p012/config.py": "3b5e1f49d09d6b98a3e66ee42515aa77df91b658fa7d8427703dcabebef66d8a",
+    "src/flowfield/problems/level4_high_dimensional_topology/p012/design.py": "d3e68f6cc42fe34b9b09a75a3975c7df63be3b403fec2e968987f0e1c7d4d991",
+    "src/flowfield/problems/level4_high_dimensional_topology/p012/evaluation.py": "42a86cfd387a30021a7911ed3f9f13680113ac573bb440e6278a76ab7a56c8d3",
+    "src/flowfield/problems/level4_high_dimensional_topology/p012/mesh.py": "3d46844dd42a88bfc56d07646f46015643d7f5258fde8302ccfebf85e9784ff8",
+    "src/flowfield/problems/level4_high_dimensional_topology/p012/metrics.py": "c0c8d4cb91367c13d6143dd51c72da8bfe2b614f203014963b41cbb1f544ef89",
+    "src/flowfield/problems/level4_high_dimensional_topology/p012/runtime.py": "e0a645395b7a2cf356c4bc9d375ba0ffa4ce1e6c64aad4827efc0c5455631398",
+    "src/flowfield/problems/level4_high_dimensional_topology/p012/solver/Make/files": "788f603a7302d6d9f34b160b74f7565a81387f587a74bbdd884b260698841190",
+    "src/flowfield/problems/level4_high_dimensional_topology/p012/solver/Make/options": "f8a8c5d173658f2e0639e8ea5e9c7c793783bf1827dfbf9ec17e115ddb4d8dab",
+    "src/flowfield/problems/level4_high_dimensional_topology/p012/solver/flowfieldP012Foam.C": "ac2eddec219ccce025e0b63239ea4609520411f63763f8d21ea74345d966fc3d"
+  },
+  "limitations": [
+    "Missing source TQ/filter radius/objective normalization/Re reference length; defaults are declared estimates.",
+    "Uses conservative div(k grad T) rather than printed k laplacian(T); retained gamma-weighted advective derivative.",
+    "DC/ODC flow is double SC under the individual-port-width Re convention; comparison is not at matched flow.",
+    "No forced material-field symmetry; no CFD adjoint or SNOPT trajectory reproduction.",
+    "Coarse-to-fine dissipation changes9.90%; the default coarse mesh is a screening model.",
+    "Separate3D study lacks CAD/channel depth/covers/TPC geometry and heat-transfer definitions; no invented PEC."
+  ]
+}

@@ -2,6 +2,7 @@
 from dataclasses import replace
 
 PROFILES = {
+    "P012": ("log.flowfieldP012Foam", "postProcessing/p012/history.csv"),
     "P011": ("log.flowfieldP011Foam", "postProcessing/p011/history.csv"),
     "P010": ("log.flowfieldP010Foam", "postProcessing/p010/history.csv"),
     'P009': ('log.simpleFoam', None),
@@ -19,6 +20,9 @@ PROFILES = {
 
 def limits(name, c):
     """Final physical acceptance limits, not linear-solver residual tolerances."""
+    if name == 'P012':
+        return dict(field_change=c.outer_tolerance, **dict.fromkeys(
+            ('volume_error','local_continuity','momentum_residual','energy_balance'), c.balance_tolerance))
     if name in ('P010','P011'):
         return dict(field_change=c.field_tolerance,charge_residual=1e-7,**dict.fromkeys(
             ('gas_balance','species_balance','liquid_balance','membrane_balance','momentum_residual','energy_balance'),c.balance_tolerance))
@@ -65,7 +69,8 @@ def stricter(name, c):
             'P004-hydraulic':('residual_tolerance','balance_tolerance','steady_tolerance'),
             'P006':('field_tolerance','balance_tolerance'),
             'P008':('field_tolerance','balance_tolerance'),
-            'P007':('outer_tolerance','balance_tolerance')}[name]
+            'P007':('outer_tolerance','balance_tolerance'),
+            'P012':('outer_tolerance','balance_tolerance')}[name]
     return replace(c,**{k:getattr(c,k)/10 for k in keys})
 
 
@@ -99,6 +104,7 @@ def observables(name, extracted):
           'P003':('power_domain_W','current_std_A_m2','inlet_flow_half_cell_m3_s'),
           'P004-hydraulic':('pressure_drop_pa',),
           'P006':('temperature_std_K','current_anode_A','dp_anode_Pa','dp_cathode_Pa','flow_cv'),
-          'P007':('heat_transfer','dissipation','inlet_flow','inlet_pressure')}
+          'P007':('heat_transfer','dissipation','inlet_flow','inlet_pressure'),
+          'P012':('heat_transfer','dissipation','inlet_flow','pressure_drop')}
     if name == 'P005': return {'detachment_time_s':m['detachment_time_s']} if m['detached'] else {}
     return {k:m[k] for k in keys[name]}

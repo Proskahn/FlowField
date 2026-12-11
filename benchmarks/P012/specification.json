@@ -1,0 +1,307 @@
+{
+  "problem": "P012",
+  "title": "Improving the cooling effect of proton exchange membrane fuel cells by using biomimetic capillary cooling channels based on topology optimization method",
+  "authors": [
+    "Yun Liu",
+    "Liang Zeng",
+    "Yunxiang Chen",
+    "Xiaotian Zhang"
+  ],
+  "journal": "Applied Thermal Engineering 251 (2024) 123633",
+  "doi": "10.1016/j.applthermaleng.2024.123633",
+  "source": {
+    "filename": "1-s2.0-S1359431124013012-main.pdf",
+    "sha256": "e47a74e91614cc24b2f203e403e43d2b61b1642b49947a1233ff6c2dc7b923ab",
+    "page_count": 14,
+    "audit": "Text of all pages inspected; equations, Tables 1-2, and Figures 2-10 checked visually. Source PDF is not redistributed.",
+    "data_availability": "The article states that the data used are confidential."
+  },
+  "scope": "Provisional dimensional 2D steady laminar Brinkman flow and heat topology reconstruction, using the existing FlowField black-box optimization framework. The separate explicit-channel 3D conjugate CFD stage and the paper's optimized CAD are not reproduced.",
+  "paper_validated": false,
+  "published_optimized_layouts_reproduced": false,
+  "three_dimensional_comparison_reproduced": false,
+  "published": {
+    "materials_table_1_page_4": {
+      "water": {
+        "density_kg_m3": 983.1,
+        "specific_heat_J_kg_K": 4179.0,
+        "conductivity_W_m_K": 0.659,
+        "dynamic_viscosity_Pa_s": 0.0004699
+      },
+      "aluminum": {
+        "density_kg_m3": 2700.0,
+        "specific_heat_J_kg_K": 880.0,
+        "conductivity_W_m_K": 237.0
+      }
+    },
+    "geometry_section_2_1_figure_2_page_3": {
+      "design_square_side_m": 0.1,
+      "SC": {
+        "inlet_count": 1,
+        "outlet_count": 1,
+        "port_width_m": 0.02,
+        "port_length_m": 0.02,
+        "arrangement": "Centered left inlet and right outlet"
+      },
+      "DC": {
+        "inlet_count": 2,
+        "outlet_count": 2,
+        "port_width_m": 0.01,
+        "port_length_m": 0.02,
+        "arrangement": "Two left inlets and two right outlets; center coordinates are not dimensioned"
+      },
+      "ODC": {
+        "inlet_count": 2,
+        "outlet_count": 2,
+        "port_width_m": 0.01,
+        "port_length_m": 0.02,
+        "arrangement": "Centered left/right inlets and top/bottom outlets"
+      },
+      "symmetry": "Horizontal symmetry centerline is shown in Figure 2; exact numerical enforcement is not described"
+    },
+    "topology_table_2_page_4": {
+      "Re": 100.0,
+      "outlet_pressure_Pa": 0.0,
+      "projection_threshold": 0.5,
+      "ramp_q": 0.05,
+      "interpolation_p": 1.0,
+      "Da": 0.0001,
+      "projection_beta": 16.0,
+      "heat_production_coefficient_theta": 1000000.0,
+      "theta_units_given_in_paper": false
+    },
+    "topology_equations_pages_4_to_8": {
+      "material_convention": "gamma=0 solid; gamma=1 fluid",
+      "continuity": "div(rho U)=0",
+      "momentum": "rho (U.grad)U = -grad(P) + div(mu grad(U)) - alpha U",
+      "drag": "alpha = alpha_f + (alpha_s-alpha_f) q (1-gamma)/(q+gamma)",
+      "solid_drag": "alpha_s = mu/(Da L^2)",
+      "printed_energy": "gamma rho Cp (U.grad)T = ((1-gamma) k_s + gamma k_f) laplacian(T) + (1-gamma) Q",
+      "heat_source": "Q=theta (T_Q-T), following the source description and Eq.15",
+      "heat_objective_maximize": "Jth=integral_Omega (1-gamma) theta (T_Q-T) dOmega",
+      "dissipation_objective_minimize": "Jf=integral_Omega [mu/2 (grad(U)+grad(U)^T):(grad(U)+grad(U)^T) + alpha U.U] dOmega",
+      "printed_combined_objective": "J=omega1 Jth+omega2 Jf after unspecified normalization; maximize/minimize sign transformation not supplied",
+      "solid_volume_constraint": "0.5 V_Omega <= integral_Omega (1-gamma) dOmega <= V_Omega",
+      "filter": "-R_min^2 laplacian(gamma_f)+gamma_f=gamma",
+      "projection": "gamma_p=[tanh(beta (gamma_f-gamma_c))+tanh(beta gamma_c)]/[tanh(beta (1-gamma_c))+tanh(beta gamma_c)]"
+    },
+    "weight_pairs_figure_8": [
+      [
+        0.2,
+        0.8
+      ],
+      [
+        0.4,
+        0.6
+      ],
+      [
+        0.6,
+        0.4
+      ],
+      [
+        0.8,
+        0.2
+      ]
+    ],
+    "original_topology_method_section_2_5": {
+      "software": "COMSOL Multiphysics 6.0",
+      "optimizer": "SNOPT",
+      "maximum_iterations": 1000,
+      "reported_convergence_tolerance": 1e-10
+    },
+    "separate_3d_stage_section_2_5_2_figure_4": {
+      "workflow": "Export 2D topology through AutoCAD 2023, create and mesh a 3D model, solve with Ansys Fluent 2022R2",
+      "plate_overall_height_m": 0.004,
+      "inlet_velocity_m_s": 0.02,
+      "inlet_temperature_K": 333.15,
+      "outlet_pressure_Pa": 0.0,
+      "top_and_bottom_heat_flux_W_m2_each": 5000.0,
+      "side_heat_flux_W_m2": 0.0,
+      "coupling": "SIMPLEC",
+      "advection": "Second-order upwind momentum and energy",
+      "reported_residual_tolerance": 1e-12,
+      "selected_mesh_reported_cells": 627473,
+      "selected_mesh_in_plane_count": 29880,
+      "selected_mesh_z_count": 21,
+      "minimum_mesh_size_m": 2e-05
+    },
+    "performance_metrics_section_2_6": {
+      "PEC": "(Nu/Nu0)/(f/f0)^(1/3)",
+      "Nu": "h l / k_water",
+      "friction_factor": "((deltaP/L)/(rho U^2/2)) l/4; Fanning-style convention",
+      "reference": "Traditional parallel cooling channel (TPC)"
+    },
+    "reported_3d_endpoint_targets_sections_4_2_to_4_4": {
+      "weight1": [
+        0.2,
+        0.8
+      ],
+      "SC": {
+        "mean_surface_temperature_K": [
+          359.3,
+          339.3
+        ],
+        "surface_temperature_difference_K": [
+          79.3,
+          14.3
+        ],
+        "friction_factor": [
+          0.129,
+          0.193
+        ],
+        "PEC": [
+          0.73,
+          2.41
+        ]
+      },
+      "DC": {
+        "mean_surface_temperature_K": [
+          347.5,
+          338.9
+        ],
+        "surface_temperature_difference_K": [
+          55.0,
+          10.7
+        ],
+        "friction_factor": [
+          0.109,
+          0.136
+        ],
+        "PEC": [
+          1.27,
+          2.72
+        ]
+      },
+      "ODC": {
+        "mean_surface_temperature_K": [
+          346.1,
+          339.1
+        ],
+        "surface_temperature_difference_K": [
+          48.1,
+          12.9
+        ],
+        "friction_factor": [
+          0.083,
+          0.097
+        ],
+        "PEC": [
+          1.44,
+          2.79
+        ]
+      },
+      "mean_PEC_results_and_conclusions": {
+        "SC": 1.41,
+        "DC": 2.02,
+        "ODC": 2.06
+      },
+      "mean_PEC_abstract_conflicting": {
+        "SC": 1.72,
+        "DC": 3.03,
+        "ODC": 3.77
+      },
+      "preferred_tradeoff": "ODC, weights (0.6,0.4)"
+    }
+  },
+  "reconstruction_choices": {
+    "scope": "Full 2D design square and explicit fixed-fluid inlet/outlet stems; integrals reported per metre of out-of-plane depth",
+    "reynolds_reference_length": "Individual port width; inferred because the paper does not define the length for Re",
+    "inlet_speed": "U_in = Re mu/(rho port_width), giving about 0.002389889 m/s for SC and 0.004779778 m/s for DC/ODC",
+    "drag_reference_length_m": 0.1,
+    "alpha_fluid_kg_m3_s": 0.0,
+    "alpha_solid_kg_m3_s": 469.9,
+    "DC_port_centers_m": [
+      0.025,
+      0.075
+    ],
+    "DC_port_center_basis": "Inferred quarter-height placement from Figure 2, not printed dimensions",
+    "inlet_temperature_K": 333.15,
+    "inlet_temperature_basis": "Borrowed from the separate 3D stage; no topology-stage value is stated",
+    "source_temperature_K": 353.15,
+    "source_temperature_basis": "Explicit estimate; not reported or fitted to paper outputs",
+    "theta_units": "W/(m^3 K), inferred for dimensional consistency of the volumetric source equation",
+    "filter_radius_m": 0.005,
+    "filter_radius_basis": "Explicit reconstruction estimate",
+    "filter_boundary": "Zero normal gradient on the design region",
+    "flow_boundary": "Uniform fixed inlet velocity, zero outlet gauge pressure, no-slip remaining in-plane walls",
+    "thermal_boundary": "Fixed inlet temperature; insulated in-plane walls; zero-gradient outlet; no imposed 3D surface heat flux in this 2D stage",
+    "conduction": "Conservative div(k(gamma) grad(T)), explicitly replacing the printed k(gamma) laplacian(T) in gray material",
+    "advection": "gamma remains outside the advective derivative; do not replace with div(gamma U T)",
+    "control_grid": [
+      20,
+      20
+    ],
+    "independent_control_count": 400,
+    "forced_symmetry": false,
+    "baseline_raw_control": 0.5,
+    "CFD_square_cells_by_mesh_level": {
+      "coarse": [
+        40,
+        40
+      ],
+      "medium": [
+        80,
+        80
+      ],
+      "fine": [
+        120,
+        120
+      ]
+    },
+    "CFD_cell_count_note": "Counts above describe the square only; explicit stems add cells",
+    "objective_heat_scale_W_per_m": "theta (T_Q-T_in) L^2",
+    "objective_dissipation_scale_W_per_m": "mu U_in^2/Da",
+    "objective_minimize": "-omega1 Jth/heat_scale + omega2 Jf/dissipation_scale",
+    "objective_scale_basis": "Explicit natural scales chosen for this reconstruction; paper normalization is unspecified",
+    "fluid_constraint": "Mean projected fluid fraction over design square <=0.5; fixed port stems excluded",
+    "optimizer": "Existing FlowField black-box optimizers; original SNOPT and CFD adjoint are not reproduced",
+    "numerics": "OpenCFD OpenFOAM v2312, SIMPLE-based 2D finite-volume reconstruction; solver details and qualification evidence are recorded separately",
+    "flow_comparison": "At fixed Re based on individual port width, DC and ODC have twice the total SC flow. Cross-arrangement comparison is not geometry-only at matched flow."
+  },
+  "source_conflicts_and_missing_inputs": [
+    "No final optimized density fields or CAD; exact published layouts cannot be regenerated from a figure alone.",
+    "No T_Q, R_min, alpha_f, topology inlet temperature, Re reference length, objective normalization, filter boundary conditions, precise design mesh, or initial material value.",
+    "Interpolation p=1 is listed but not visibly used in the published equations.",
+    "Printed energy equation uses k(gamma) laplacian(T), not conservative div(k(gamma) grad(T)); the numerical consequences matter where gamma varies.",
+    "Nomenclature labels Q as W/m^2 although the energy equation is volumetric; theta units are unspecified.",
+    "No channel depth, cover thicknesses, exact TPC dimensions, contour threshold, or complete 3D heat-transfer-coefficient and averaging definitions.",
+    "Both full 0.1 m square outer faces at 5000 W/m^2 supply 100 W. If all heat leaves as coolant enthalpy and axial boundary conduction is negligible, 0.02 m/s through total inlet width 0.02 m and maximum open height 0.004 m implies mixed outlet temperature at least 348.36 K. Figure 6 instead shows about 343 K. Omitted heated-area, depth, boundary conductive heat flux or averaging details may explain this; it is a conditional consistency check, not proof of a conservation violation.",
+    "The abstract's mean PEC values conflict with the results and conclusions.",
+    "Figure 10 repeats the 0.2:0.8 label on four plots; Figure 12 includes 0.2:0.4 tick-label typos. Figure 8 and the text establish the four intended weight pairs.",
+    "29880 times 21 is 627480 rather than the reported 627473 elements.",
+    "The separate Li et al. validation geometry is 85x85x20 mm with a reported 5 mm wide, 10 mm high central channel. These are not dimensions of the 100 mm cooling-plate benchmark."
+  ],
+  "verification": {
+    "source_audit_completed": true,
+    "implementation_status": "2D implementation executable; seven numerical verification cases and three real optimizer-integration evaluations completed and passed enhanced independent saved-field extraction. Baseline remained best in the three-evaluation random-search smoke. See replication report and verification.json.",
+    "CFD_execution_claimed_by_this_specification": true,
+    "mesh_independence_established": false,
+    "experimental_validation_established": false,
+    "numerical_verification_cases_completed": 7,
+    "optimizer_integration_evaluations_completed": 3,
+    "optimizer_integration_successes": 3,
+    "optimizer_integration_failures": 0,
+    "paper_optimization_reproduced": false,
+    "saved_field_checks": [
+      "continuity",
+      "NS-Brinkman momentum",
+      "gamma-weighted heat equation",
+      "material fields",
+      "physical dimensions",
+      "inlet velocity, temperature and flux",
+      "no-slip and sealed walls",
+      "outlet backflow",
+      "independent objectives and port metrics"
+    ],
+    "mesh_sensitivity": {
+      "SC_coarse_to_fine_dissipation_change_percent": 9.903546499021921,
+      "SC_medium_to_fine_dissipation_change_percent": 2.3293150499865467,
+      "grid_independence_established": false
+    },
+    "software_tests": {
+      "P012_passed": 10,
+      "framework_passed": 10,
+      "broader_regression_status": "Unqualified: 11 checker/suite/architecture errors from pre-existing missing P006 module implementation"
+    }
+  }
+}

@@ -109,4 +109,9 @@ BUILTINS = (
         "Four endpoint widths with reciprocal heights; provisional coupled 3D two-phase PEMFC reconstruction.",
         "100000 times cathode pumping power divided by electrical output",
         extra="p011", reference="10.1016/j.renene.2026.125531")),
+    ("flowfield.problems.level4_high_dimensional_topology.p012:P012Problem", _info(
+        "P012", "Biomimetic cooling-channel topology", 4,
+        "400 controls; SC/DC/ODC 2D water/aluminum reconstruction with declared estimates; 3D PEC unreplicated.",
+        "Normalized negative heat transfer and viscous dissipation with fluid-volume constraint",
+        extra="p012", reference="10.1016/j.applthermaleng.2024.123633")),
 )

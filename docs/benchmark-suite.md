@@ -42,7 +42,7 @@ geometry = problem.decode(x)            # Pure, no files or solver
 ```
 
 A configuration mapping or JSON file can be supplied to both `create_problem`
-and `describe_problem`. For P003/P007 it also controls the design-field dimension.
+and `describe_problem`. For P003/P007/P012 it also controls the design-field dimension.
 Each problem's `config.py` groups fields by geometry, physical parameters,
 initial conditions, boundary conditions, mesh/discretization, solver controls,
 objectives/constraints, and diagnostics/output. Topology problems also separate
@@ -93,6 +93,31 @@ for current density. P004-hydraulic is a separate CFD benchmark. P008 can run
 baseline diagnostics without calibration, but optimization requires a frozen
 qualified EWM calibration. Setup errors are rejected before starting an
 experiment or creating its output directory.
+
+## P012 biomimetic cooling-channel topology
+
+P012 reconstructs the 2D water/aluminum flow and heat topology problem from
+Liu et al., Applied Thermal Engineering 251 (2024) 123633. It provides SC,
+DC and ODC port arrangements, 400 design controls, Helmholtz filtering,
+tanh projection and a projected fluid-volume cap of 0.5. All three default
+baselines passed actual OpenFOAM v2312 solves and saved-field verification.
+The shared optimization interface was exercised with three real evaluations.
+
+This is a provisional reconstruction: source temperature, filter radius,
+Re reference length and objective normalization are declared assumptions.
+It uses conservative heat conduction in place of the printed k*laplacian(T).
+The original SNOPT layouts and separate 3D PEC study are not reproduced.
+See [setup](../benchmarks/P012/README.md),
+[model specification](../benchmarks/P012/specification.json), and
+[verification](../benchmarks/P012/verification.json).
+
+```bash
+flowfield evaluate --problem P012 --config benchmarks/P012/default-config.json \
+  --output runs/p012-baseline --backend docker
+flowfield optimize --problem P012 --optimizer cmaes --population 8 \
+  --budget 25 --seed 42 --output runs/p012-cmaes-42 --backend docker
+bash scripts/p012_native.sh evaluate --output runs/p012-native-001
+```
 
 ## P011 tapered PEMFC channels
 
