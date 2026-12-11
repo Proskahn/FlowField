@@ -10,11 +10,15 @@ set +e +u
 set -o pipefail
 flowfield_check_only=false
 flowfield_tuned=false
+flowfield_alcmaes_only=false
+flowfield_sigma=''
 while (( $# )); do
 case "$1" in
     --help|-h)
         cat <<'HELP'
-Usage: bash scripts/p003_constrained_local.sh [--tuned-sres-scbo] [--check-only]
+Usage: bash scripts/p003_constrained_local.sh [--check-only]
+       bash scripts/p003_constrained_local.sh --tuned-sres-scbo [--check-only]
+       bash scripts/p003_constrained_local.sh --alcmaes-only [--sigma VALUE] [--check-only]
 
 Load the project Python environment, optional MPI module, and OpenFOAM v2312.
 Validate the native runtime and launch plan. With --check-only,
@@ -30,6 +34,11 @@ With --tuned-sres-scbo, launch only SRES and SCBO on two physical cores:
   SRES sigma .003; SCBO length initial .02, minimum .0001, maximum .08,
   failure tolerance 3 complete batches. All other campaign controls are retained.
 
+With --alcmaes-only, launch only AL-CMA-ES on one physical core:
+  Initial sigma .003, adjustable with --sigma VALUE (finite, 0 < VALUE <= .5).
+  Population 4 and all other campaign controls are retained.
+  The two subset profiles cannot be combined. --sigma requires --alcmaes-only.
+
 Optional environment overrides:
   FLOWFIELD_VENV             Python environment (default: project/.venv)
   FLOWFIELD_OPENFOAM_BASHRC   OpenFOAM etc/bashrc
@@ -43,14 +52,34 @@ HELP
         exit 0 ;;
     --check-only) flowfield_check_only=true ;;
     --tuned-sres-scbo) flowfield_tuned=true ;;
+    --alcmaes-only) flowfield_alcmaes_only=true ;;
+    --sigma)
+        if [[ $# -lt 2 || -z "$2" || "$2" == --* ]]; then
+            printf 'Missing value for --sigma. Use --help.\n' >&2
+            exit 2
+        fi
+        flowfield_sigma="$2"
+        shift ;;
     *) printf 'Unknown argument: %s. Use --help.\n' "$1" >&2; exit 2 ;;
 esac
 shift
 done
 set --  # OpenFOAM treats positional arguments as configuration overrides.
+if [[ "$flowfield_tuned" == true && "$flowfield_alcmaes_only" == true ]]; then
+    printf 'Choose either --tuned-sres-scbo or --alcmaes-only.\n' >&2
+    exit 2
+fi
+if [[ -n "$flowfield_sigma" && "$flowfield_alcmaes_only" != true ]]; then
+    printf '%s\n' '--sigma requires --alcmaes-only.' >&2
+    exit 2
+fi
 flowfield_methods=(alcmaes sres furbo scbo qnei)
 flowfield_prefix=constrained-local
-if [[ "$flowfield_tuned" == true ]]; then
+if [[ "$flowfield_alcmaes_only" == true ]]; then
+    flowfield_methods=(alcmaes)
+    flowfield_prefix=constrained-local-alcmaes
+    flowfield_sigma="${flowfield_sigma:-0.003}"
+elif [[ "$flowfield_tuned" == true ]]; then
     flowfield_methods=(sres scbo)
     flowfield_prefix=constrained-local-tuned
 fi
@@ -163,7 +192,9 @@ flowfield_common=(
 flowfield_stage='validating optimizer arguments'
 flowfield_plan_options=(--population 4 --sigma 0.1)
 flowfield_scbo_options=()
-if [[ "$flowfield_tuned" == true ]]; then
+if [[ "$flowfield_alcmaes_only" == true ]]; then
+    flowfield_plan_options=(--population 4 --sigma "$flowfield_sigma")
+elif [[ "$flowfield_tuned" == true ]]; then
     flowfield_scbo_options=(--scbo-length-initial 0.02 --scbo-length-min 0.0001
         --scbo-length-max 0.08 --scbo-failure-tolerance 3)
     flowfield_plan_options=(--population 4 --sigma 0.003 "${flowfield_scbo_options[@]}")
@@ -203,7 +234,9 @@ flowfield_launch() {
 }
 flowfield_stage='launching optimizer jobs'
 printf 'optimizer\tcpu\tpid\n' > "$flowfield_results/cpu-map.tsv"
-if [[ "$flowfield_tuned" == true ]]; then
+if [[ "$flowfield_alcmaes_only" == true ]]; then
+    flowfield_launch alcmaes "${flowfield_cpus[0]}" --population 4 --sigma "$flowfield_sigma"
+elif [[ "$flowfield_tuned" == true ]]; then
     flowfield_launch sres "${flowfield_cpus[0]}" --population 4 --sigma 0.003
     flowfield_launch scbo "${flowfield_cpus[1]}" "${flowfield_scbo_options[@]}"
 else

@@ -165,6 +165,47 @@ exec bash "$@"
                 self.assert_no_evaluations()
                 self.assertFalse(self.runs.exists())
 
+    def test_alcmaes_check_only_accepts_one_core_and_default_or_custom_sigma(self):
+        cases = (
+            (('--alcmaes-only', '--check-only'), '0.003'),
+            (('--check-only', '--alcmaes-only'), '0.003'),
+            (('--alcmaes-only', '--sigma', '0.005', '--check-only'), '0.005'),
+            (('--sigma', '0.005', '--check-only', '--alcmaes-only'), '0.005'),
+        )
+        for args, sigma in cases:
+            with self.subTest(args=args):
+                result = self.launch(*args, FLOWFIELD_TEST_ALLOWED_CPUS='8')
+                self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+                plan = json.loads((self.records/'plans.jsonl').read_text().splitlines()[-1])['args']
+                start = plan.index('--optimizers')+1
+                stop = next((i for i in range(start, len(plan)) if plan[i].startswith('--')), len(plan))
+                self.assertEqual(plan[start:stop], ['alcmaes'])
+                self.assertEqual(plan[plan.index('--sigma')+1], sigma)
+                self.assertEqual(plan[plan.index('--population')+1], '4')
+                self.assertFalse(any(arg.startswith('--scbo-') for arg in plan))
+                self.assert_no_evaluations()
+                self.assertFalse(self.runs.exists())
+
+    def test_alcmaes_invalid_profile_or_missing_sigma_fails_before_setup(self):
+        cases = (
+            ('--sigma', '0.005'),
+            ('--tuned-sres-scbo', '--sigma', '0.005'),
+            ('--alcmaes-only', '--tuned-sres-scbo'),
+            ('--tuned-sres-scbo', '--alcmaes-only'),
+            ('--sigma',),
+            ('--alcmaes-only', '--sigma'),
+            ('--alcmaes-only', '--sigma', '--check-only'),
+        )
+        for args in cases:
+            with self.subTest(args=args):
+                result = self.launch(*args, FLOWFIELD_OPENFOAM_BASHRC='/missing/openfoam/bashrc')
+                self.assertNotEqual(result.returncode, 0, result.stdout+result.stderr)
+                self.assertNotIn('/missing/openfoam/bashrc', result.stdout+result.stderr)
+                self.assertIn('--sigma' if '--sigma' in args else '--alcmaes-only', result.stderr)
+                self.assertFalse((self.records/'plans.jsonl').exists())
+                self.assert_no_evaluations()
+                self.assertFalse(self.runs.exists())
+
     def test_cpu_overrides_reject_wrong_count_disallowed_and_sibling_cpus(self):
         for cpus in ('2', '2 2', '2 4 6', '2 99', '2 3', '2 x', ''):
             with self.subTest(cpus=cpus):
@@ -272,6 +313,47 @@ exec bash "$@"
                                     ('--scbo-length-max', '0.08'), ('--scbo-failure-tolerance', '3')):
                     self.assertEqual(args[args.index(flag)+1], value)
         self.assertEqual(len((campaign/'cpu-map.tsv').read_text().splitlines()), 3)
+
+    def assert_alcmaes_launch(self, result, sigma, cpu):
+        self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+        record = self.records/'alcmaes.json'
+        deadline = time.monotonic()+5
+        while not record.is_file():
+            if time.monotonic() >= deadline:
+                self.fail('AL-CMA-ES background fake job did not start: '+result.stdout+result.stderr)
+            time.sleep(.02)
+        campaign, = self.runs.iterdir()
+        self.assertTrue(campaign.name.startswith('constrained-local-alcmaes-'))
+        for method in ('sres', 'furbo', 'scbo', 'qnei'):
+            self.assertFalse((self.records/(method+'.json')).exists())
+            self.assertFalse((campaign/(method+'.pid')).exists())
+        payload = json.loads(record.read_text())
+        args = payload['args']
+        self.assertEqual(payload['cpu'], cpu)
+        self.assertEqual(payload['threads'], dict(OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1'))
+        for flag, value in (('--problem', 'P003'), ('--budget', '100'), ('--initialization', 'p003-local'),
+                            ('--initialization-points', '10'), ('--initialization-radius', '0.003'),
+                            ('--initialization-offset', '0.001'), ('--backend', 'native'),
+                            ('--failure-penalty', '1000000'), ('--population', '4'), ('--sigma', sigma)):
+            self.assertEqual(args[args.index(flag)+1], value, flag)
+        self.assertEqual(args[args.index('--seeds')+1:args.index('--seeds')+6], ['42', '43', '44', '45', '46'])
+        self.assertEqual(Path(args[args.index('--output')+1]), campaign/'alcmaes')
+        self.assertNotIn('--dimension', args)
+        self.assertFalse(any(arg.startswith('--scbo-') for arg in args))
+        plan = json.loads((self.records/'plans.jsonl').read_text().splitlines()[-1])['args']
+        self.assertEqual(plan[plan.index('--sigma')+1], sigma)
+        self.assertEqual(plan[plan.index('--optimizers')+1], 'alcmaes')
+        self.assertTrue((campaign/'alcmaes.log').exists())
+        self.assertGreater(int((campaign/'alcmaes.pid').read_text()), 0)
+        self.assertEqual(len((campaign/'cpu-map.tsv').read_text().splitlines()), 2)
+
+    def test_alcmaes_launches_only_one_job_with_default_local_sigma(self):
+        result = self.launch('--alcmaes-only', FLOWFIELD_TEST_ALLOWED_CPUS='8')
+        self.assert_alcmaes_launch(result, '0.003', '8')
+
+    def test_alcmaes_custom_sigma_reaches_plan_and_single_pinned_job(self):
+        result = self.launch('--sigma', '0.005', '--alcmaes-only', FLOWFIELD_CPUS='10')
+        self.assert_alcmaes_launch(result, '0.005', '10')
 
 
 if __name__ == '__main__':

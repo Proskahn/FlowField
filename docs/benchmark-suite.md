@@ -1136,6 +1136,34 @@ fresh `constrained-local-tuned-...` result directory, which contains `sres.log`,
 are `<campaign>/sres/P003/sres/seed-42` and
 `<campaign>/scbo/P003/scbo/seed-42`, with the same layout for seeds 43–46.
 
+To rerun only AL-CMA-ES, use `--alcmaes-only`. This profile needs one allowed
+physical core and defaults to `--sigma 0.003`. It retains population 4, the
+same local initialization, seeds 42–46, budget 100 per seed, failure policy,
+CFD settings and IOH logging. The default five-optimizer campaign and the
+`--tuned-sres-scbo` profile are unchanged. The smaller sigma changes CMA-ES's
+initial search scale; it does not change the augmented-Lagrangian multiplier
+update rules.
+
+```bash
+FLOWFIELD_CPUS=0 bash scripts/p003_constrained_local.sh \
+  --alcmaes-only --sigma 0.003 --check-only || printf 'Setup failed; see the error above.\n'
+
+if mkdir -p runs/p003/2145d/launch-logs && \
+   launch_log="$(mktemp "runs/p003/2145d/launch-logs/alcmaes-$(date +%Y%m%d-%H%M%S)-XXXXXX")"; then
+  nohup env FLOWFIELD_CPUS=0 bash scripts/p003_constrained_local.sh \
+    --alcmaes-only --sigma 0.003 > "$launch_log" 2>&1 < /dev/null &
+  printf 'Launcher PID: %s\nLauncher log: %s\n' "$!" "$launch_log"
+fi
+```
+
+Use a CPU ID allowed for your process and free of other jobs; change `0` in
+both commands when needed. The launcher creates a fresh
+`constrained-local-alcmaes-...` result directory containing `alcmaes.log`,
+`alcmaes.pid`, `cpu-map.tsv`, the baseline check, and seed results at
+`<campaign>/alcmaes/P003/alcmaes/seed-42` through `seed-46`. To try another
+initial step size, edit `--sigma` and start a new run; do not resume an older
+run with changed optimizer settings. This profile starts no other optimizers.
+
 ### FuRBO: feasibility-driven trust regions
 
 Select `--optimizer furbo` to use FuRBO alongside SCBO and qnei. BoTorch provides
